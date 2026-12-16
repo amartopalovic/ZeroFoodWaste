@@ -18,6 +18,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 06-build-order.md: build steps 0 to 12
 - 07-role-pages.md: structure and texts of the three role pages
 - 08-authentication.md: signup and login rules, cookie, build order of step 3
+- 09-settings.md: what each role can edit, the Settings page, build order of step 4
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

@@ -1,10 +1,11 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import request, { type Response } from 'supertest'
+import request from 'supertest'
 import { beforeAll, describe, expect, test } from 'vitest'
 import app from '../src/app.ts'
 import { config } from '../src/config/config.ts'
 import { User } from '../src/models/User.ts'
+import { cookieFrom, cookieLine, withoutHash } from './helpers/answers.ts'
 
 const SEVEN_DAYS_IN_SECONDS = 7 * 24 * 60 * 60
 
@@ -12,14 +13,6 @@ const password = 'Password1'
 const account = { name: 'Test User', email: 'test@example.com', password }
 const volunteer = { ...account, role: 'volunteer' }
 const credentials = { email: account.email, password }
-
-// Every answer in this file goes through here, so none of them can contain a password hash.
-function withoutHash(response: Response) {
-  const answer = response.text + JSON.stringify(response.headers)
-  expect(answer).not.toContain('passwordHash')
-  expect(answer).not.toMatch(/\$2[aby]\$/)
-  return response
-}
 
 async function post(path: string, body?: object, cookie = '') {
   return withoutHash(
@@ -34,16 +27,6 @@ async function getMe(cookie = '') {
   return withoutHash(
     await request(app).get('/api/auth/me').set('Cookie', cookie),
   )
-}
-
-// The whole Set-Cookie line, including the options.
-function cookieLine(response: Response) {
-  return response.get('Set-Cookie')?.[0] ?? ''
-}
-
-// Only the part that a browser sends back: token=...
-function cookieFrom(response: Response) {
-  return cookieLine(response).split(';')[0] ?? ''
 }
 
 function signToken(userId: string, secret: string, expiresIn: number) {
@@ -78,6 +61,8 @@ describe('POST /api/auth/signup', () => {
         name: account.name,
         email: account.email,
         ...roleFields,
+        // A donator starts with a closing time.
+        ...(roleFields.role === 'donator' && { closingTime: '21:00' }),
       },
     })
 

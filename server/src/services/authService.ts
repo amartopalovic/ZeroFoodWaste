@@ -1,7 +1,7 @@
 import type { LoginData, SignupData } from '@zfw/shared'
 import bcrypt from 'bcryptjs'
 import { mongo } from 'mongoose'
-import { User } from '../models/User.ts'
+import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 
 const HASH_ROUNDS = 10
@@ -12,6 +12,12 @@ export const BLOCKED_MESSAGE =
 
 export function hashPassword(password: string) {
   return bcrypt.hash(password, HASH_ROUNDS)
+}
+
+// Checks the password of a user who is already logged in.
+export async function isPasswordOf(user: UserDocument, password: string) {
+  const stored = await User.findById(user._id).select('+passwordHash')
+  return stored !== null && bcrypt.compare(password, stored.passwordHash)
 }
 
 function emailTakenError() {
