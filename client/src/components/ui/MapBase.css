@@ -1,0 +1,2 @@
+/* In a layer, so that Tailwind classes win over Leaflet's own styles */
+@import 'leaflet/dist/leaflet.css' layer(components);

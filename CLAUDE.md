@@ -50,6 +50,7 @@ Use only these libraries. Any other dependency needs my approval first.
   - pages/role/: the three role pages and their shared RolePage
   - pages/auth/: the login and signup pages and their shared parts
   - pages/settings/: the Settings page, its sections and their shared parts
+  - pages/packages/: the main page with the map and the list of packages
   - pages/: pages made of a single file
   - hooks/: shared React hooks
   - utils/: shared code without React, such as api.ts, which talks to the server
@@ -101,6 +102,8 @@ Use only these libraries. Any other dependency needs my approval first.
 - The app is dark and in English. The homepage is the visual reference for
   every other page.
 - Every map shows the credit "© OpenStreetMap contributors".
+- Map components are loaded with lazy(), only where they are shown, so that other
+  pages do not download Leaflet.
 - Brand SVG files are in the folder "brand-assets".
 
 ## Decision rule

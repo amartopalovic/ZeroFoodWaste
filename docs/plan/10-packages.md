@@ -60,6 +60,35 @@ Set by the server, not by the donator:
   and pin, so the client can group packages by business for the map.
 - The pickup deadline travels as a full date and time; the browser shows it in local time.
 
+## Main page (`/packages`), approved 2026-12-16
+1. **Layout**: the map on top and the list below it, on computers and on phones.
+2. **Identical packages**: shown as one card saying how many are available. Packages
+   are identical when they have the same business, title, description, category, price
+   and pickup deadline.
+3. **Filters** above the list: category buttons (All, Bakery, Meals, Groceries, Other)
+   and a "Free only" switch. They apply to the list and to the map.
+4. **A card shows**: title, business name, category, price as "Free" or for example
+   "2.50 KM", "Pick up until 21:00", the address, and a "View" button leading to the
+   package's page.
+
+### Details
+- Page title "Packages"; heading above the list "Available packages".
+- **Map**: one pin per business with the number of its available packages on it. A
+  click opens a small box with the business name, address and its packages, each
+  leading to the package's page. The map shows all pins; with none it shows Sarajevo.
+  Standard OpenStreetMap map with its credit; the mouse wheel scrolls the page.
+- **Donator**: their own business's pin and cards are marked "Yours", and a button
+  "Announce a package" above the list leads to the dashboard.
+- **A deadline tomorrow** is written "Pick up until tomorrow 09:00". Times use the
+  24-hour form. Prices have two decimals.
+- **Refresh**: the page checks for changes every 15 seconds and when the window is
+  opened again.
+- **Texts for the states**: loading "Loading packages…"; nothing available "No packages
+  are available right now. New ones usually appear before closing time."; nothing after
+  filtering "No packages match these filters."; failure: the error message with a
+  "Try again" button.
+- Reserving arrives in step 6 and delivery requests in step 7.
+
 ## Build order inside step 5
 | Prompt | Builds |
 |---|---|
