@@ -4,7 +4,13 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import type { LoginData, RecipientType, Role, SignupData } from '@zfw/shared'
+import type {
+  LoginData,
+  Pin,
+  RecipientType,
+  Role,
+  SignupData,
+} from '@zfw/shared'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { api, ApiError } from '../utils/api.ts'
@@ -20,7 +26,9 @@ export type User = {
   phone?: string
   closingTime?: string
   address?: string
+  pickupPin?: Pin
   deliveryAddress?: string
+  deliveryPin?: Pin
 }
 
 export type UserAnswer = { user: User }

@@ -26,6 +26,7 @@ export function useSettingsForm<Values extends FieldValues, Data, Result>({
 }: SettingsFormOptions<Values, Data, Result>) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -49,6 +50,8 @@ export function useSettingsForm<Values extends FieldValues, Data, Result>({
 
   return {
     register,
+    // For a field that is not an input, such as a pin on the map
+    control,
     errors,
     sectionProps: {
       onSubmit,

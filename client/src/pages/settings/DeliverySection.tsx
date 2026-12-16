@@ -1,3 +1,6 @@
+import type { Pin } from '@zfw/shared'
+import { useController } from 'react-hook-form'
+import PinPicker from '../../components/ui/PinPicker.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { User } from '../../hooks/useAuth.ts'
 import { useUpdateProfile } from '../../hooks/useSettings.ts'
@@ -5,7 +8,11 @@ import { getProfileResolver } from './profileResolver.ts'
 import SettingsSection from './SettingsSection.tsx'
 import { useSettingsForm } from './useSettingsForm.ts'
 
-type DeliveryValues = { organizationName?: string; deliveryAddress: string }
+type DeliveryValues = {
+  organizationName?: string
+  deliveryAddress: string
+  deliveryPin?: Pin
+}
 
 // A citizen's form does not hold an organization name, so it is neither checked nor sent.
 const getValues = (user: User): DeliveryValues => ({
@@ -13,15 +20,17 @@ const getValues = (user: User): DeliveryValues => ({
     organizationName: user.organizationName ?? '',
   }),
   deliveryAddress: user.deliveryAddress ?? '',
+  deliveryPin: user.deliveryPin,
 })
 
 function DeliverySection({ user }: { user: User }) {
-  const { register, errors, sectionProps } = useSettingsForm({
+  const { register, control, errors, sectionProps } = useSettingsForm({
     resolver: getProfileResolver<DeliveryValues>(user),
     defaultValues: getValues(user),
     mutation: useUpdateProfile(),
     getNextValues: getValues,
   })
+  const { field: pin } = useController({ control, name: 'deliveryPin' })
 
   return (
     <SettingsSection
@@ -44,6 +53,12 @@ function DeliverySection({ user }: { user: User }) {
         hint="Optional. Helps the volunteer find you."
         autoComplete="street-address"
         error={errors.deliveryAddress?.message}
+      />
+      <PinPicker
+        label="Delivery location"
+        value={pin.value}
+        onChange={pin.onChange}
+        error={errors.deliveryPin?.message}
       />
     </SettingsSection>
   )

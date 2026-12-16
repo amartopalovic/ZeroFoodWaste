@@ -24,7 +24,8 @@ Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 ## Stack
 TypeScript everywhere, strict mode.
 - client/: React, Vite, React Router, Tailwind CSS v4, TanStack Query,
-  React Hook Form with @hookform/resolvers, React Leaflet with OpenStreetMap
+  React Hook Form with @hookform/resolvers, leaflet and react-leaflet with
+  OpenStreetMap
 - server/: Express, helmet, Mongoose (MongoDB Atlas), Zod, JWT in an httpOnly
   cookie (jsonwebtoken, cookie-parser), bcryptjs, express-rate-limit, node-cron,
   Nodemailer; tests with Vitest and Supertest
@@ -98,6 +99,7 @@ Use only these libraries. Any other dependency needs my approval first.
 - Font: Mona Sans variable from its npm package. No CDN links.
 - The app is dark and in English. The homepage is the visual reference for
   every other page.
+- Every map shows the credit "© OpenStreetMap contributors".
 - Brand SVG files are in the folder "brand-assets".
 
 ## Decision rule
