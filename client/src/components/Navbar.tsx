@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Button from './Button.tsx'
+import Logo from './Logo.tsx'
+
+const links = [
+  { label: 'How it works', to: '/#how' },
+  { label: 'For businesses', to: '/for-businesses' },
+  { label: 'For organizations', to: '/for-organizations' },
+]
+
+// In the menu panel the small buttons take the size of the other menu entries.
+const panelButton = 'max-navbar:px-5 max-navbar:py-3 max-navbar:text-[18px]'
+
+function Navbar() {
+  const [isOpen, setIsOpen] = useState(false)
+  const closeMenu = () => setIsOpen(false)
+
+  return (
+    <header className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4">
+        <Logo onClick={closeMenu} />
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls="main-menu"
+          onClick={() => setIsOpen(!isOpen)}
+          className="ml-auto rounded-md border border-ps-700 px-3.5 py-2.5 text-[15px] font-semibold font-stretch-semi-condensed navbar:hidden"
+        >
+          Menu
+        </button>
+        <nav
+          id="main-menu"
+          aria-label="Main"
+          className={`flex flex-1 items-center gap-7 text-[15px] font-medium max-navbar:absolute max-navbar:inset-x-0 max-navbar:top-[69px] max-navbar:flex-col max-navbar:items-stretch max-navbar:gap-5 max-navbar:border-b max-navbar:border-ps-800 max-navbar:bg-ps-950 max-navbar:px-4 max-navbar:pt-5 max-navbar:pb-7 max-navbar:text-[18px] ${isOpen ? '' : 'max-navbar:hidden'}`}
+        >
+          {links.map(({ label, to }) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={closeMenu}
+              className="hover:text-ps-200"
+            >
+              {label}
+            </Link>
+          ))}
+          <Button
+            to="/login"
+            variant="ghost"
+            size="small"
+            onClick={closeMenu}
+            className={`ml-auto max-navbar:ml-0 ${panelButton}`}
+          >
+            Log in
+          </Button>
+          <Button
+            to="/signup"
+            size="small"
+            onClick={closeMenu}
+            className={panelButton}
+          >
+            Sign up
+          </Button>
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+export default Navbar

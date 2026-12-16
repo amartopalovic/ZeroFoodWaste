@@ -4,6 +4,11 @@
 @theme {
   --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
 
+  /* Phone layout is 720px and below: max-desktop. 721px, in rem like Tailwind's own. */
+  --breakpoint-desktop: 45.0625rem;
+  /* The navbar needs more room: its Menu button shows at 870px and below (max-navbar). */
+  --breakpoint-navbar: 54.4375rem;
+
   /* Brand palette "pumpkin-spice" */
   --color-ps-50: #fff0e5;
   --color-ps-100: #ffe0cc;
@@ -16,4 +21,17 @@
   --color-ps-800: #662900;
   --color-ps-900: #331400;
   --color-ps-950: #240e00;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ps-950);
+    color: var(--color-ps-50);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ps-200);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
 }

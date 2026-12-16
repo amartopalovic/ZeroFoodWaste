@@ -17,7 +17,7 @@ const swatches = [
 
 function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col justify-center gap-6 bg-ps-950 p-8 text-ps-50">
+    <div className="flex flex-col gap-6 p-8">
       <h1 className="text-6xl font-black font-stretch-condensed">
         Zero Food Waste
       </h1>
@@ -35,7 +35,7 @@ function HomePage() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   )
 }
 

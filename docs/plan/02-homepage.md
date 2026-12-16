@@ -33,6 +33,12 @@ reference for every other page.
 | `HowItWorks` | intro, three steps, three buttons | no |
 | `HomePage` | assembles Hero + HowItWorks | no |
 
+## Logo (approved 2026-12-16)
+The `Logo` component is built from the prototype's own drawing (the fruit mark and the
+wordmark in `landing-hero.html`), so it takes its colours from the theme: mark in
+ps-500, wordmark in ps-50. The files in `brand-assets/` have fixed colours and are not
+used in the navbar; the icon file stays the favicon.
+
 ## Styling
 - Tailwind classes for navbar, buttons, How it works, footer and all layout.
 - Small custom CSS block only for the hero: the `--title` and `--planet` size variables,
@@ -48,6 +54,9 @@ reference for every other page.
 - **Text style**: links at 15px, medium weight; buttons at 15px, semibold, slightly
   condensed width to match the headline. Amar confirms or adjusts it on screen after
   it is built.
+- **Menu button** (decided 2026-12-16): the navbar switches to the Menu button at 870px
+  and below, because its content needs about 900px to fit on one line. Everything else
+  on the page, including the logo size, keeps the 720px phone layout.
 
 ## Open points (settled in the page-structure plan)
 - Decided 2026-12-16: "Log in" leads to `/login`, "Sign up" to `/signup`; "Reserve a
