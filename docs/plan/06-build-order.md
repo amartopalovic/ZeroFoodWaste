@@ -1,0 +1,34 @@
+# 06 — Build order
+
+Status: approved by Amar on 2026-12-16. There is no time pressure: every step is built,
+nothing is dropped.
+
+Each step is built through several small Claude Code prompts (one prompt = one small,
+testable step) and reviewed here before the next one starts.
+
+| # | Step | What exists when it is done |
+|---|---|---|
+| 0 | Scaffold and CLAUDE.md | Git repo; `client/` (Vite, React, TypeScript, Tailwind v4 with the palette, React Router, Mona Sans), `server/` (Express, TypeScript, the MVC folders), `shared/`; environment files; CLAUDE.md written from the plan documents |
+| 1 | Homepage and public pages | Layout, Navbar, Footer, Button, Logo, Hero, How it works; then For businesses, For organizations, For volunteers |
+| 2 | Server base | Configuration, Atlas connection, central error handling, a health check route, test setup |
+| 3 | Authentication | User model; signup, login, logout, current user; JWT cookie; role and blocked checks; admin setup script; login tests. Client: login and signup pages, protected routes, navbar for logged-in users |
+| 4 | Settings | Profile, password change, delete account; donator's business profile with the map pin; recipient's delivery pin |
+| 5 | Packages and main page | Package model; post one or several; map with pins and the list; package details; donator's part of the dashboard |
+| 6 | Reservations | Reserve with the limits, cancel, pickup code, status changes, status bar; recipient's part of the dashboard; tests for the reservation rules |
+| 7 | Delivery | "I need delivery", open requests, accept, Delivered; volunteer's part of the dashboard |
+| 8 | Notifications | Notifications created at each event; bell and list; preferences in Settings; repeated checks for updates |
+| 9 | Timed actions | node-cron: expiry of unreserved packages and the 10-minute "no volunteer" notice |
+| 10 | Password reset | Forgot and reset password with Nodemailer and a test inbox |
+| 11 | Admin | Admin's part of the dashboard: users (edit, block), packages (edit, remove), statistics |
+| 12 | Finish | Not-found page, loading, empty and error states, phone layout check, README with run instructions, demo data script (sample businesses and packages so the map is not empty at the demo) |
+
+## Why this order
+- The homepage comes first because it sets the look every other page copies.
+- Authentication comes before everything else on the server because every later
+  feature depends on knowing who the user is and their role.
+- Packages, then reservations, then delivery follow the life of a package, so each
+  step can be tried by hand as soon as it is built.
+- Notifications and timed actions come after the events they react to exist.
+
+## Working rhythm
+- After each step Amar approves: a git commit, pushed to the private GitHub repo.

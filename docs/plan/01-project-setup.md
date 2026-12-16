@@ -1,0 +1,70 @@
+# 01 — Project setup (approved decisions)
+
+Status: approved by Amar on 2026-12-16. Change this document when a decision changes.
+
+## Folder layout
+Everything lives in one folder and one git repository: `ZeroFoodWaste/`.
+
+```
+ZeroFoodWaste/
+  client/          React app (own package.json)
+  server/          Express API (own package.json)
+  shared/          Zod rules and TypeScript types used by both client and server
+  brand-assets/    four brand SVG files (icon, wordmark, two logos)
+  docs/plan/       copy of the plan documents, for Claude Code to read
+  landing-hero.html   original homepage prototype (reference only)
+  CLAUDE.md        rules for Claude Code, written in step 0.1
+```
+
+## Frontend (client/)
+- React + TypeScript, built with Vite.
+- React Router for pages, installed from the start.
+- Tailwind CSS v4 (latest 4.x at install time), added through its Vite plugin.
+  The theme is defined in the main CSS file; there is no tailwind.config.js.
+- Brand palette "pumpkin-spice" registered in the Tailwind theme:
+  50 #fff0e5, 100 #ffe0cc, 200 #ffc299, 300 #ffa366, 400 #ff8533, 500 #ff6600,
+  600 #cc5200, 700 #993d00, 800 #662900, 900 #331400, 950 #240e00.
+- Font: Mona Sans variable, the version with the adjustable width axis, installed
+  as an npm package (self-hosted, no CDN link).
+- Styling rule: Tailwind classes for everything normal. A small custom CSS block is
+  allowed only where Tailwind cannot express the effect cleanly (first case: the
+  homepage hero).
+
+## Backend (server/)
+- Express + TypeScript, MongoDB, JWT + bcrypt.
+- MVC inside `src/`: models, controllers, routes, services, middleware, validators,
+  config, utils, types. Controllers stay thin; business logic lives in services.
+
+## Libraries (approved 2026-12-16)
+- **Database access**: Mongoose (schemas and models in `models/`).
+- **Validation**: Zod (schemas in `validators/`).
+- **Map**: Leaflet with OpenStreetMap tiles. Free, no account or API key.
+- **Login session**: JWT stored in an httpOnly cookie, not in localStorage.
+- **Live updates** (status bar, notifications): the page checks for updates every few
+  seconds (polling). No Socket.IO.
+- **Map in React**: React Leaflet (the React wrapper for Leaflet).
+- **Email** (password reset only): Nodemailer sending to a test inbox during development.
+- **Data loading in React**: TanStack Query, including the repeated checks for updates.
+- **Forms**: React Hook Form, validated with the same Zod rules the backend uses.
+- **File uploads**: none in the first version (no package photos).
+- **Timed actions** (expiring unreserved packages, the 10-minute "no volunteer"
+  notice): node-cron, a scheduler on the server that runs every minute.
+
+## Environment (approved 2026-12-16)
+- **Node**: version 26 (LTS), with npm 11. It is the default in new terminals.
+- **Database**: MongoDB Atlas free cloud database. Nothing installed locally.
+- **Hosting**: none. The app runs on Amar's computer for the demo.
+- **Automated tests**: a small set of backend tests for login and the reservation
+  rules, written with Vitest and Supertest against a temporary in-memory database, so
+  tests never touch real data.
+- **Demo data**: a script that fills the database with sample businesses and packages.
+
+## Conventions (approved 2026-12-16)
+- **Package manager**: npm.
+- **Code checks and formatting**: ESLint and Prettier.
+- **Git**: a commit after every step Amar approves, pushed to a private GitHub repo
+  as a backup.
+
+## Not decided yet
+- How `shared/` is wired into client and server (import setup), decided when the
+  project is scaffolded.

@@ -1,0 +1,96 @@
+# 05 — Permissions and API
+
+Status: permissions and API both approved by Amar on 2026-12-16.
+
+## Approved decisions (permissions)
+1. A recipient may take one package per donator per day (on top of one active
+   reservation at a time).
+2. Status changes: the donator sets Preparing and Ready. Confirming the pickup code
+   sets Picked up. If the recipient collected it, Picked up is the final state. If a
+   volunteer collected it, the package goes to In delivery and the volunteer sets
+   Delivered, which is the final state.
+3. A donator can cancel a package even after it is reserved; the recipient is notified.
+4. The admin can block and unblock users, remove packages, and edit other people's
+   packages and profiles.
+5. A volunteer has one active delivery at a time.
+
+## Who can do what
+| Action | Admin | Donator | Recipient | Volunteer |
+|---|---|---|---|---|
+| See the map, list and package details | yes | yes | yes | yes |
+| Post packages (one or several at once) | – | yes | – | – |
+| Edit or cancel a package | any | own | – | – |
+| Set Preparing / Ready | – | own | – | – |
+| Confirm the pickup code (sets Picked up) | – | own | – | – |
+| Reserve a package, choosing collect or delivery | – | – | yes | – |
+| Cancel a reservation (until Ready for pickup) | – | – | own | – |
+| See open delivery requests with the exact pin | – | – | – | yes |
+| Accept a delivery (one active at a time) | – | – | – | yes |
+| Set Delivered | – | – | – | own |
+| Read own notifications, change preferences | yes | yes | yes | yes |
+| Edit own profile, change password, delete own account | yes | yes | yes | yes |
+| Block / unblock users, edit any profile | yes | – | – | – |
+| See statistics | yes | – | – | – |
+
+A blocked user cannot log in.
+
+## API (approved 2026-12-16)
+Style: REST, JSON, every path under `/api`. The JWT travels in the httpOnly cookie.
+Every request body is checked with the shared Zod rules. Errors come back as a
+message with the matching HTTP status code.
+
+### Auth
+| Method and path | What it does | Who |
+|---|---|---|
+| POST `/api/auth/signup` | Create an account with a role (never admin) | Public |
+| POST `/api/auth/login` | Log in, set the cookie | Public |
+| POST `/api/auth/logout` | Clear the cookie | Logged in |
+| GET `/api/auth/me` | Current user | Logged in |
+| POST `/api/auth/forgot-password` | Send the reset email | Public |
+| POST `/api/auth/reset-password` | Set a new password with the token | Public |
+
+### Own account
+| Method and path | What it does | Who |
+|---|---|---|
+| PATCH `/api/users/me` | Profile, business profile and pin, delivery pin, notification preferences | Logged in |
+| PATCH `/api/users/me/password` | Change password | Logged in |
+| DELETE `/api/users/me` | Delete own account | Logged in |
+
+### Packages
+| Method and path | What it does | Who |
+|---|---|---|
+| GET `/api/packages` | Packages for the map and list | Logged in |
+| GET `/api/packages/mine` | The donator's own packages | Donator |
+| GET `/api/packages/:id` | Package details with status | Logged in |
+| POST `/api/packages` | Post one or several identical packages | Donator |
+| PATCH `/api/packages/:id` | Edit a package | Owner, Admin |
+| PATCH `/api/packages/:id/status` | Set Preparing or Ready | Owner |
+| POST `/api/packages/:id/cancel` | Cancel; notifies the recipient if reserved | Owner, Admin |
+
+### Reservations and delivery
+| Method and path | What it does | Who |
+|---|---|---|
+| POST `/api/packages/:id/reservation` | Reserve, choosing collect or delivery | Recipient |
+| GET `/api/reservations/mine` | Own reservations and history | Recipient |
+| POST `/api/reservations/:id/cancel` | Cancel own reservation | Recipient |
+| POST `/api/reservations/:id/confirm-pickup` | Check the pickup code, set Picked up | Donator (owner of the package) |
+| GET `/api/deliveries/open` | Open delivery requests | Volunteer |
+| GET `/api/deliveries/mine` | Own deliveries | Volunteer |
+| POST `/api/reservations/:id/accept-delivery` | Accept a delivery | Volunteer |
+| POST `/api/reservations/:id/delivered` | Set Delivered | Volunteer (the one who accepted) |
+
+### Notifications
+| Method and path | What it does | Who |
+|---|---|---|
+| GET `/api/notifications` | Own notifications | Logged in |
+| PATCH `/api/notifications/:id/read` | Mark one as read | Logged in |
+| PATCH `/api/notifications/read-all` | Mark all as read | Logged in |
+
+### Admin
+| Method and path | What it does | Who |
+|---|---|---|
+| GET `/api/admin/users` | List users | Admin |
+| PATCH `/api/admin/users/:id` | Edit a profile, block or unblock | Admin |
+| GET `/api/admin/packages` | List all packages | Admin |
+| DELETE `/api/admin/packages/:id` | Remove a package | Admin |
+| GET `/api/admin/stats` | Statistics | Admin |
