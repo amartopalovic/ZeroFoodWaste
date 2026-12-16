@@ -16,6 +16,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 04-data-model.md: collections and the rules they enforce
 - 05-permissions-and-api.md: who can do what, all API endpoints
 - 06-build-order.md: build steps 0 to 12
+- 07-role-pages.md: structure and texts of the three role pages
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

@@ -1,0 +1,24 @@
+import RolePage from '../components/RolePage.tsx'
+
+const steps = [
+  { title: 'See delivery requests', text: 'Open requests appear on the map.' },
+  { title: 'Accept one', text: 'You take one delivery at a time.' },
+  {
+    title: 'Pick up and deliver',
+    text: 'Show the pickup code at the business, then bring the package.',
+  },
+]
+
+function ForVolunteersPage() {
+  return (
+    <RolePage
+      name="For volunteers"
+      title="Bring a package to someone who can't come"
+      intro="Some people cannot reach the pickup location. As a volunteer, you pick up their package and bring it to their door."
+      steps={steps}
+      button={{ label: 'Sign up as a volunteer', to: '/signup?role=volunteer' }}
+    />
+  )
+}
+
+export default ForVolunteersPage

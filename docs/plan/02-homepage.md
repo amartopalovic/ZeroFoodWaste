@@ -21,7 +21,8 @@ reference for every other page.
   the package and brings it to you."
 - **How it works layout**: the intro on top, then the three steps in one full-width
   row, then the buttons. (The prototype had the intro on the left and two steps on
-  the right.)
+  the right.) At 870px and below the steps are in one column, the same point where
+  the navbar switches to the Menu button.
 - **Button text**: every button, large and small, uses the navbar button style:
   semibold, slightly condensed.
 - **"Become a volunteer" button** next to "Reserve a package" and "Announce a package".

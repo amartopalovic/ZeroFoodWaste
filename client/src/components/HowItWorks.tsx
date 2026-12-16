@@ -1,4 +1,5 @@
 import Button from './Button.tsx'
+import Steps from './Steps.tsx'
 
 const steps = [
   {
@@ -36,16 +37,7 @@ function HowItWorks() {
         </p>
       </div>
 
-      <ol className="grid grid-cols-3 gap-14 max-navbar:grid-cols-1 max-navbar:gap-8">
-        {steps.map(({ title, text }) => (
-          <li key={title} className="border-t-2 border-ps-500 pt-[18px]">
-            <h3 className="text-[22px] leading-[1.2] font-extrabold font-stretch-90%">
-              {title}
-            </h3>
-            <p className="mt-2 max-w-[56ch] text-ps-100">{text}</p>
-          </li>
-        ))}
-      </ol>
+      <Steps steps={steps} headingLevel="h3" />
 
       <div className="flex flex-wrap gap-3">
         <Button to="/signup?role=recipient">Reserve a package</Button>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import Footer from './Footer.tsx'
 import Navbar from './Navbar.tsx'
@@ -7,11 +7,16 @@ function Layout() {
   const location = useLocation()
   const navigationType = useNavigationType()
 
-  // React Router does not scroll to the section named in the address (/#how).
-  // location is a new object on every click, so clicking the same link again works.
-  // Opening the address directly or going back (POP) jumps there without animation.
-  useEffect(() => {
-    if (!location.hash) return
+  // React Router does not handle scrolling. After a click, a page opens at the top, or at
+  // the section named in the address (/#how). location is a new object on every click, so
+  // clicking the same link again works. When the address is opened directly or with
+  // back/forward (POP), a section is shown without animation and the browser restores
+  // the position on any other page.
+  useLayoutEffect(() => {
+    if (!location.hash) {
+      if (navigationType !== 'POP') window.scrollTo(0, 0)
+      return
+    }
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
