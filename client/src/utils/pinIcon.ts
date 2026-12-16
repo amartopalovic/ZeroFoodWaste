@@ -16,3 +16,8 @@ export function createPinIcon(content: string, label = '') {
     </svg>${label}`,
   })
 }
+
+// The pin without a number, for a map with one place
+export const dotPinIcon = createPinIcon(
+  '<circle class="fill-ps-950" cx="18" cy="18" r="6"/>',
+)

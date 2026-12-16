@@ -1,12 +1,8 @@
 import type { Pin } from '@zfw/shared'
 import type { LatLng, Marker as LeafletMarker } from 'leaflet'
 import { Marker, useMapEvents } from 'react-leaflet'
-import { createPinIcon } from '../../utils/pinIcon.ts'
+import { dotPinIcon } from '../../utils/pinIcon.ts'
 import MapBase from './MapBase.tsx'
-
-const pinIcon = createPinIcon(
-  '<circle class="fill-ps-950" cx="18" cy="18" r="6"/>',
-)
 
 type PinPickerMapProps = {
   label: string
@@ -24,7 +20,7 @@ function PinPickerMap({ label, value, onChange }: PinPickerMapProps) {
       {value && (
         <Marker
           position={[value.latitude, value.longitude]}
-          icon={pinIcon}
+          icon={dotPinIcon}
           title={label}
           draggable
           eventHandlers={{

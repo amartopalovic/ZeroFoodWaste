@@ -4,6 +4,7 @@ import ProtectedRoute from './components/layout/ProtectedRoute.tsx'
 import LoginPage from './pages/auth/LoginPage.tsx'
 import SignupPage from './pages/auth/SignupPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
+import PackagePage from './pages/packages/PackagePage.tsx'
 import PackagesPage from './pages/packages/PackagesPage.tsx'
 import ForBusinessesPage from './pages/role/ForBusinessesPage.tsx'
 import ForOrganizationsPage from './pages/role/ForOrganizationsPage.tsx'
@@ -23,7 +24,7 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/packages" element={<PackagesPage />} />
-          <Route path="/packages/:id" element={<ComingSoonPage />} />
+          <Route path="/packages/:id" element={<PackagePage />} />
           <Route path="/dashboard" element={<ComingSoonPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/notifications" element={<ComingSoonPage />} />

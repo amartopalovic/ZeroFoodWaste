@@ -1,6 +1,6 @@
 import { lazy, useState } from 'react'
 import Button from '../../components/ui/Button.tsx'
-import FormError from '../../components/ui/FormError.tsx'
+import LoadError from '../../components/ui/LoadError.tsx'
 import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
@@ -69,15 +69,12 @@ function PackagesPage() {
         <PackageFilters filters={filters} onChange={setFilters} />
 
         {error && (
-          <div className="mt-6 grid justify-items-start gap-4">
-            <FormError message={error.message} />
-            <Button
-              variant="ghost"
-              disabled={isFetching}
-              onClick={() => refetch()}
-            >
-              Try again
-            </Button>
+          <div className="mt-6">
+            <LoadError
+              message={error.message}
+              isRetrying={isFetching}
+              onRetry={() => refetch()}
+            />
           </div>
         )}
         {/* Always on the page, so that screen readers announce the text when it appears. */}

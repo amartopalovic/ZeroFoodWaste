@@ -87,7 +87,36 @@ Set by the server, not by the donator:
   are available right now. New ones usually appear before closing time."; nothing after
   filtering "No packages match these filters."; failure: the error message with a
   "Try again" button.
+- If the map code fails to download: "The map could not be loaded. Reload the page to
+  try again." The list keeps working.
 - Reserving arrives in step 6 and delivery requests in step 7.
+
+## Package page (`/packages/:id`), approved 2026-12-17
+1. **Layout**: the package's details and the status bar first, with a small map of the
+   pickup place below them.
+2. **Status bar**: a row of numbered steps joined by a line. Finished steps are filled
+   and the current one is highlighted in orange.
+3. **Status names** shown to users: "Announced", "Reserved", "Preparing",
+   "Ready for pickup", "Picked up", and for delivery also "In delivery" and "Delivered".
+4. **Cancelled and expired packages** show a plain message instead of the status bar:
+   "This package was cancelled." or "The pickup deadline has passed."
+
+### Details
+- The browser tab title is the package's title.
+- At the top, a link "Back to packages".
+- **Details shown**: title, business name, address, category, price, pickup deadline,
+  and the description when there is one.
+- **Steps**: Announced, Reserved, Preparing, Ready for pickup, Picked up. The two
+  delivery steps are added in step 7. On narrow screens the steps are stacked.
+- An announced package whose deadline has passed shows "The pickup deadline has passed."
+- **Map**: heading "Pickup place"; a small map centered on the pin. It only shows the
+  place; nothing can be moved on it.
+- **Donator**: "Yours" next to the title of their own package, and a link
+  "Manage in your dashboard".
+- **Refresh**: every 15 seconds, so the status bar moves by itself.
+- **Texts for the states**: loading "Loading package…"; unknown package "This package
+  does not exist." with the link back; failure: the error message with "Try again".
+- Reserving is added to this page in step 6.
 
 ## Build order inside step 5
 | Prompt | Builds |
