@@ -10,6 +10,10 @@ const DUPLICATE_KEY_CODE = 11000
 export const BLOCKED_MESSAGE =
   'Your account is blocked. Contact the administrator.'
 
+export function hashPassword(password: string) {
+  return bcrypt.hash(password, HASH_ROUNDS)
+}
+
 function emailTakenError() {
   return new AppError(409, 'An account with this email already exists.')
 }
@@ -17,7 +21,7 @@ function emailTakenError() {
 export async function signUp({ password, ...data }: SignupData) {
   if (await User.exists({ email: data.email })) throw emailTakenError()
 
-  const passwordHash = await bcrypt.hash(password, HASH_ROUNDS)
+  const passwordHash = await hashPassword(password)
   try {
     return await User.create({ ...data, passwordHash })
   } catch (error) {

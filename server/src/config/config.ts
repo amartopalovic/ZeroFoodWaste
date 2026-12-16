@@ -31,6 +31,10 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string('is missing')
     .min(32, 'must have at least 32 characters'),
+  // Only the create-admin script needs these, and it checks them itself.
+  ADMIN_NAME: z.string().optional(),
+  ADMIN_EMAIL: z.string().optional(),
+  ADMIN_PASSWORD: z.string().optional(),
 })
 
 const result = envSchema.safeParse(process.env)
@@ -48,4 +52,9 @@ export const config = {
   port: result.data.PORT,
   mongodbUri: result.data.MONGODB_URI,
   jwtSecret: result.data.JWT_SECRET,
+  admin: {
+    name: result.data.ADMIN_NAME,
+    email: result.data.ADMIN_EMAIL,
+    password: result.data.ADMIN_PASSWORD,
+  },
 }

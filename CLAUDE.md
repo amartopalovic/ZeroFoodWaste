@@ -68,6 +68,9 @@ Use only these libraries. Any other dependency needs my approval first.
   from the database on every request and answers 401 when nobody is logged in
   and 403 when the user is blocked.
 - The controller gets that user with getCurrentUser(req), from the same file.
+- A route for certain roles only adds requireRole
+  (server/src/middleware/requireRole.ts) right after requireAuth, for example
+  requireAuth, requireRole('donator', 'admin'). Any other role gets 403.
 - A user in an answer always goes through toUserAnswer
   (server/src/utils/toUserAnswer.ts), as {"user": {...}}.
 
@@ -125,6 +128,8 @@ Run inside client/:
 Run inside server/:
 - npm run dev: start the server on port 3000 and restart it on changes
 - npm run start: start the server without watching for changes
+- npm run create-admin: create the admin account from ADMIN_NAME, ADMIN_EMAIL and
+  ADMIN_PASSWORD in server/.env; if the email already has an account, change nothing
 - npm run lint: check the code with ESLint
 - npm run format: format the code with Prettier
 - npm run typecheck: check the TypeScript types only
