@@ -38,21 +38,43 @@ describe('signup rules accept', () => {
     expect(signupSchema.parse(data)).toEqual(data)
   })
 
-  test('names and passwords exactly at their limits', () => {
-    for (const name of ['Al', 'a'.repeat(80)]) {
-      expect(signupSchema.safeParse({ ...volunteer, name }).success).toBe(true)
-    }
-    for (const password of ['Passwor1', `P1${'a'.repeat(70)}`]) {
-      expect(signupSchema.safeParse({ ...volunteer, password }).success).toBe(
-        true,
-      )
-    }
+  test.each([
+    ['a name of 2 characters', volunteer, { name: 'Al' }],
+    ['a name of 80 characters', volunteer, { name: 'a'.repeat(80) }],
+    ['a password of 8 characters', volunteer, { password: 'Passwor1' }],
+    ['a password of 72 bytes', volunteer, { password: `P1${'a'.repeat(70)}` }],
+    [
+      'a password of 72 bytes with letters of 2 bytes',
+      volunteer,
+      { password: `P1${'č'.repeat(35)}` },
+    ],
+    [
+      'a password whose only capital letter is Š',
+      volunteer,
+      { password: 'Šifra123' },
+    ],
+    [
+      'a business name of 120 characters',
+      donator,
+      { businessName: 'a'.repeat(120) },
+    ],
+    [
+      'an organization name of 120 characters',
+      organization,
+      { organizationName: 'a'.repeat(120) },
+    ],
+  ])('%s', (_description, validData, change) => {
+    expect(signupSchema.safeParse({ ...validData, ...change }).success).toBe(
+      true,
+    )
   })
 })
 
 describe('signup rules reject', () => {
   const role = 'Choose a role: donator, recipient or volunteer.'
   const recipientType = 'Choose citizen or organization.'
+  const passwordTooLong =
+    'The password can have at most 72 characters. Letters such as č count as two.'
   const businessName = 'Enter the name of your business.'
   const organizationName = 'Enter the name of your organization.'
 
@@ -108,11 +130,18 @@ describe('signup rules reject', () => {
       'The password must have at least 8 characters.',
     ],
     [
-      'a password longer than 72 characters',
+      'a password longer than 72 bytes',
       volunteer,
       'password',
       `P1${'a'.repeat(71)}`,
-      'The password can have at most 72 characters.',
+      passwordTooLong,
+    ],
+    [
+      'a password longer than 72 bytes that has only 38 characters',
+      volunteer,
+      'password',
+      `P1${'č'.repeat(36)}`,
+      passwordTooLong,
     ],
     [
       'a password without a number',
@@ -146,6 +175,13 @@ describe('signup rules reject', () => {
       businessName,
     ],
     [
+      'a business name longer than 120 characters',
+      donator,
+      'businessName',
+      'a'.repeat(121),
+      'The name of your business can have at most 120 characters.',
+    ],
+    [
       'a recipient without a recipient type',
       citizen,
       'recipientType',
@@ -172,6 +208,13 @@ describe('signup rules reject', () => {
       'organizationName',
       ' ',
       organizationName,
+    ],
+    [
+      'an organization name longer than 120 characters',
+      organization,
+      'organizationName',
+      'a'.repeat(121),
+      'The name of your organization can have at most 120 characters.',
     ],
   ])('%s', (_description, validData, field, value, message) => {
     const data = { ...validData, [field]: value }

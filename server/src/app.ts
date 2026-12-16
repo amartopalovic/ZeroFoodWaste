@@ -1,15 +1,19 @@
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.ts'
 import { notFound } from './middleware/notFound.ts'
+import authRoutes from './routes/authRoutes.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 
 const app = express()
 
 app.use(helmet())
 app.use(express.json())
+app.use(cookieParser())
 
 app.use('/api/health', healthRoutes)
+app.use('/api/auth', authRoutes)
 
 // These two stay last: unknown addresses first, then every error.
 app.use('/api', notFound)

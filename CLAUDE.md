@@ -61,6 +61,16 @@ Use only these libraries. Any other dependency needs my approval first.
   "errors": [{"field": "...", "message": "..."}]. Unexpected errors are logged,
   answer 500 and never show internal details.
 
+## Authentication
+- Login sets an httpOnly cookie with a JWT that holds only the user's id.
+- A route that needs a logged-in user puts the requireAuth middleware
+  (server/src/middleware/requireAuth.ts) before its controller. It loads the user
+  from the database on every request and answers 401 when nobody is logged in
+  and 403 when the user is blocked.
+- The controller gets that user with getCurrentUser(req), from the same file.
+- A user in an answer always goes through toUserAnswer
+  (server/src/utils/toUserAnswer.ts), as {"user": {...}}.
+
 ## Testing
 - Server tests live in server/tests/ and use Vitest and Supertest on the Express
   app, without starting a real server.

@@ -28,6 +28,9 @@ const envSchema = z.object({
       /^(mongodb(\+srv)?:\/\/|$)/,
       'must start with mongodb:// or mongodb+srv://',
     ),
+  JWT_SECRET: z
+    .string('is missing')
+    .min(32, 'must have at least 32 characters'),
 })
 
 const result = envSchema.safeParse(process.env)
@@ -44,4 +47,5 @@ export const config = {
   nodeEnv: result.data.NODE_ENV,
   port: result.data.PORT,
   mongodbUri: result.data.MONGODB_URI,
+  jwtSecret: result.data.JWT_SECRET,
 }

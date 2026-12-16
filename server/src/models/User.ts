@@ -1,5 +1,10 @@
 import { RECIPIENT_TYPES, ROLES } from '@zfw/shared'
-import { model, Schema } from 'mongoose'
+import {
+  type HydratedDocument,
+  type InferSchemaType,
+  model,
+  Schema,
+} from 'mongoose'
 
 const userSchema = new Schema(
   {
@@ -32,5 +37,7 @@ const userSchema = new Schema(
     },
   },
 )
+
+export type UserDocument = HydratedDocument<InferSchemaType<typeof userSchema>>
 
 export const User = model('User', userSchema)

@@ -11,8 +11,25 @@ const emailSchema = z
   .toLowerCase()
   .pipe(z.email(emailMessage))
 
-function requiredText(message: string) {
-  return z.string(message).trim().min(1, message)
+function requiredName(what: string) {
+  const message = `Enter the name of your ${what}.`
+  return z
+    .string(message)
+    .trim()
+    .min(1, message)
+    .max(120, `The name of your ${what} can have at most 120 characters.`)
+}
+
+// bcrypt reads at most 72 bytes of a password. Letters such as č take more than one byte.
+const MAX_PASSWORD_BYTES = 72
+
+function countBytes(text: string) {
+  let bytes = 0
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4
+  }
+  return bytes
 }
 
 // What every new account gives, whatever its role.
@@ -26,14 +43,17 @@ const accountSchema = z.object({
   password: z
     .string('Enter a password.')
     .min(8, 'The password must have at least 8 characters.')
-    .max(72, 'The password can have at most 72 characters.')
+    .refine(
+      (password) => countBytes(password) <= MAX_PASSWORD_BYTES,
+      'The password can have at most 72 characters. Letters such as č count as two.',
+    )
     .regex(/[0-9]/, 'The password must contain at least one number.')
     .regex(/\p{Lu}/u, 'The password must contain at least one capital letter.'),
 })
 
 const donatorSchema = accountSchema.extend({
   role: z.literal('donator'),
-  businessName: requiredText('Enter the name of your business.'),
+  businessName: requiredName('business'),
 })
 
 const volunteerSchema = accountSchema.extend({
@@ -48,7 +68,7 @@ const citizenSchema = accountSchema.extend({
 const organizationSchema = accountSchema.extend({
   role: z.literal('recipient'),
   recipientType: z.literal('organization'),
-  organizationName: requiredText('Enter the name of your organization.'),
+  organizationName: requiredName('organization'),
 })
 
 // Each role has its own rules, and fields that do not belong to the role are dropped.
