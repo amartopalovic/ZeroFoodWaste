@@ -60,4 +60,12 @@ data model, API design, UI/UX, roles and permissions, or scope. Small details
 - End every task with a summary of the files created or changed.
 
 ## Commands
-To be filled in as client/ and server/ are created.
+Run inside client/:
+- npm install: install the dependencies
+- npm run dev: start the development server
+- npm run build: type-check and build for production into client/dist/
+- npm run lint: check the code with ESLint
+- npm run format: format the code with Prettier
+- npm run typecheck: check the TypeScript types only
+
+The server/ commands are added when server/ is created.

@@ -18,7 +18,8 @@ ZeroFoodWaste/
 
 ## Frontend (client/)
 - React + TypeScript, built with Vite.
-- React Router for pages, installed from the start.
+- React Router for pages, installed from the start. Routes are written as components
+  inside the app (declarative style); TanStack Query loads the data.
 - Tailwind CSS v4 (latest 4.x at install time), added through its Vite plugin.
   The theme is defined in the main CSS file; there is no tailwind.config.js.
 - Brand palette "pumpkin-spice" registered in the Tailwind theme:
@@ -63,7 +64,7 @@ ZeroFoodWaste/
 - **Package manager**: npm.
 - **Code checks and formatting**: ESLint and Prettier.
 - **Git**: a commit after every step Amar approves, pushed to a private GitHub repo
-  as a backup.
+  as a backup (`amartopalovic/ZeroFoodWaste`).
 
 ## Not decided yet
 - How `shared/` is wired into client and server (import setup), decided when the

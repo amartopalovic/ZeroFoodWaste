@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans/wdth.css';
+
+@theme {
+  --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
+
+  /* Brand palette "pumpkin-spice" */
+  --color-ps-50: #fff0e5;
+  --color-ps-100: #ffe0cc;
+  --color-ps-200: #ffc299;
+  --color-ps-300: #ffa366;
+  --color-ps-400: #ff8533;
+  --color-ps-500: #ff6600;
+  --color-ps-600: #cc5200;
+  --color-ps-700: #993d00;
+  --color-ps-800: #662900;
+  --color-ps-900: #331400;
+  --color-ps-950: #240e00;
+}
