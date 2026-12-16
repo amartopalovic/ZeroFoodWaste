@@ -59,6 +59,14 @@ Use only these libraries. Any other dependency needs my approval first.
   "errors": [{"field": "...", "message": "..."}]. Unexpected errors are logged,
   answer 500 and never show internal details.
 
+## Testing
+- Server tests live in server/tests/ and use Vitest and Supertest on the Express
+  app, without starting a real server.
+- Tests use only the temporary in-memory database, never the real one. The setup
+  in server/tests/setup/ starts it, stops the run if the configuration points to
+  any other database, and empties it after every test.
+- Every new server feature comes with tests for its rules.
+
 ## Styling
 - Tailwind classes for everything normal. Custom CSS only where Tailwind
   cannot express an effect cleanly (first case: the homepage hero).
@@ -93,6 +101,7 @@ Run at the repository root:
 - npm run dev:server: start the server on port 3000 and restart it on changes
 - npm run lint: check the code of all three packages with ESLint
 - npm run typecheck: check the TypeScript types of all three packages
+- npm run test: run the server tests
 
 Run inside client/:
 - npm run dev: start the development server
@@ -107,6 +116,7 @@ Run inside server/:
 - npm run lint: check the code with ESLint
 - npm run format: format the code with Prettier
 - npm run typecheck: check the TypeScript types only
+- npm run test: run the tests with the in-memory database
 
 Run inside shared/:
 - npm run lint: check the code with ESLint
