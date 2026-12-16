@@ -7,6 +7,7 @@ import { User, type UserDocument } from '../models/User.ts'
 import { fieldError } from '../utils/fieldError.ts'
 import { toPoint } from '../utils/point.ts'
 import { hashPassword, isPasswordOf } from './authService.ts'
+import { cancelOpenPackagesOf } from './packageService.ts'
 
 export async function updateProfile(
   user: UserDocument,
@@ -39,5 +40,7 @@ export async function deleteAccount(
   if (!(await isPasswordOf(user, password))) {
     throw fieldError('password', 'This is not your password.')
   }
+  // First, so that no open package is left behind if something fails in between.
+  await cancelOpenPackagesOf(user)
   await User.deleteOne({ _id: user._id })
 }
