@@ -17,14 +17,16 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 05-permissions-and-api.md: who can do what, all API endpoints
 - 06-build-order.md: build steps 0 to 12
 - 07-role-pages.md: structure and texts of the three role pages
+- 08-authentication.md: signup and login rules, cookie, build order of step 3
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack
 TypeScript everywhere, strict mode.
 - client/: React, Vite, React Router, Tailwind CSS v4, TanStack Query,
   React Hook Form, React Leaflet with OpenStreetMap
-- server/: Express, Mongoose (MongoDB Atlas), Zod, JWT in an httpOnly cookie,
-  bcrypt, node-cron, Nodemailer; tests with Vitest and Supertest
+- server/: Express, helmet, Mongoose (MongoDB Atlas), Zod, JWT in an httpOnly
+  cookie (jsonwebtoken, cookie-parser), bcryptjs, express-rate-limit, node-cron,
+  Nodemailer; tests with Vitest and Supertest
 - shared/: Zod rules and TypeScript types used by both client and server
 Use only these libraries. Any other dependency needs my approval first.
 

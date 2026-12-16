@@ -71,6 +71,10 @@ client/src/
 - **Environment variables**: loaded from `server/.env` with Node's built-in support.
   No `dotenv` library.
 - **Security headers**: the `helmet` library.
+- **Authentication**: `bcryptjs` (password hashing), `jsonwebtoken` (JWT),
+  `cookie-parser` (reading the cookie), `express-rate-limit` (limit on login attempts).
+  Details in 08 — Authentication.
+- **Tests**: Vitest, Supertest and `mongodb-memory-server` (the in-memory database).
 
 ## Environment (approved 2026-12-16)
 - **Node**: version 26 (LTS), with npm 11. It is the default in new terminals.
