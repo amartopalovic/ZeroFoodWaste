@@ -22,6 +22,11 @@ function TextField({
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
+  const border = error
+    ? 'border-danger'
+    : props.readOnly
+      ? 'border-ps-900'
+      : 'border-ps-700 hover:border-ps-300'
   const describedBy = [hint && hintId, error && errorId]
     .filter(Boolean)
     .join(' ')
@@ -41,7 +46,7 @@ function TextField({
           type={type}
           aria-invalid={error !== undefined}
           aria-describedby={describedBy || undefined}
-          className={`block w-full rounded-lg border bg-ps-900 px-4 py-3 text-[16px] leading-[normal] scheme-dark ${error ? 'border-danger' : 'border-ps-700 hover:border-ps-300'} ${action ? 'pr-20' : ''}`}
+          className={`block w-full rounded-lg border px-4 py-3 text-[16px] leading-[normal] scheme-dark ${props.readOnly ? 'text-ps-200' : 'bg-ps-900'} ${border} ${action ? 'pr-20' : ''}`}
         />
         {action && (
           <div className="absolute inset-y-0 right-0 flex items-center pr-2">

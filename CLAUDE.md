@@ -47,6 +47,7 @@ Use only these libraries. Any other dependency needs my approval first.
   - pages/home/: the homepage and its parts, including Hero.css
   - pages/role/: the three role pages and their shared RolePage
   - pages/auth/: the login and signup pages and their shared parts
+  - pages/settings/: the Settings page, its sections and their shared parts
   - pages/: pages made of a single file
   - hooks/: shared React hooks
   - utils/: shared code without React, such as api.ts, which talks to the server

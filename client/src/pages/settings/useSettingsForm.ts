@@ -1,0 +1,69 @@
+import type { UseMutationResult } from '@tanstack/react-query'
+import {
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type Resolver,
+  useForm,
+} from 'react-hook-form'
+import { ApiError } from '../../utils/api.ts'
+
+type SettingsFormOptions<Values extends FieldValues, Data, Result> = {
+  resolver: Resolver<Values, unknown, Data>
+  defaultValues: DefaultValues<Values>
+  mutation: UseMutationResult<Result, Error, Data>
+  // What the form holds after a successful save
+  getNextValues: (result: Result) => Values
+}
+
+// What every section of the Settings page does: check the fields with the shared rules, send
+// them, and show the answer. Spread sectionProps on SettingsSection.
+export function useSettingsForm<Values extends FieldValues, Data, Result>({
+  resolver,
+  defaultValues,
+  mutation,
+  getNextValues,
+}: SettingsFormOptions<Values, Data, Result>) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isDirty },
+  } = useForm<Values, unknown, Data>({ resolver, defaultValues })
+
+  const onSubmit = handleSubmit((data) =>
+    mutation.mutate(data, {
+      onSuccess: (result) => reset(getNextValues(result)),
+      onError: (error) => {
+        getFieldErrors(error).forEach(({ field, message }, index) =>
+          setError(
+            field as Path<Values>,
+            { message },
+            { shouldFocus: index === 0 },
+          ),
+        )
+      },
+    }),
+  )
+
+  return {
+    register,
+    errors,
+    sectionProps: {
+      onSubmit,
+      isPending: mutation.isPending,
+      // An error about a field is shown under that field instead.
+      errorMessage:
+        getFieldErrors(mutation.error).length === 0
+          ? mutation.error?.message
+          : undefined,
+      // Until something is typed again
+      isSaved: mutation.isSuccess && !isDirty,
+    },
+  }
+}
+
+function getFieldErrors(error: Error | null) {
+  return error instanceof ApiError ? error.fieldErrors : []
+}

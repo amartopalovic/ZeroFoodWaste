@@ -4,6 +4,8 @@ import { Link, type LinkProps } from 'react-router'
 const variants = {
   primary: 'border-transparent bg-ps-500 text-ps-950 hover:bg-ps-400',
   ghost: 'border-ps-700 hover:border-ps-300',
+  // For an action that cannot be undone
+  danger: 'border-danger hover:bg-ps-900',
 }
 
 const sizes = {

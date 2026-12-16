@@ -24,7 +24,8 @@
   --color-ps-900: #331400;
   --color-ps-950: #240e00;
 
-  /* Only for error text and the border of a field with an error */
+  /* Only for error text, the border of a field with an error, and the border of the
+     button that deletes an account */
   --color-danger: #ff5c5c;
 }
 

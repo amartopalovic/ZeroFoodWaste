@@ -7,6 +7,7 @@ import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import ForBusinessesPage from './pages/role/ForBusinessesPage.tsx'
 import ForOrganizationsPage from './pages/role/ForOrganizationsPage.tsx'
 import ForVolunteersPage from './pages/role/ForVolunteersPage.tsx'
+import SettingsPage from './pages/settings/SettingsPage.tsx'
 import HomePage from './pages/home/HomePage.tsx'
 
 function App() {
@@ -23,7 +24,7 @@ function App() {
           <Route path="/packages" element={<ComingSoonPage />} />
           <Route path="/packages/:id" element={<ComingSoonPage />} />
           <Route path="/dashboard" element={<ComingSoonPage />} />
-          <Route path="/settings" element={<ComingSoonPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/notifications" element={<ComingSoonPage />} />
         </Route>
         <Route path="*" element={<ComingSoonPage />} />

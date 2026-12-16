@@ -17,9 +17,13 @@ export type User = {
   businessName?: string
   recipientType?: RecipientType
   organizationName?: string
+  phone?: string
+  closingTime?: string
+  address?: string
+  deliveryAddress?: string
 }
 
-type UserAnswer = { user: User }
+export type UserAnswer = { user: User }
 
 type CurrentUser = {
   user: User | null
@@ -92,9 +96,33 @@ export function useSignUp() {
   return useAuthMutation<SignupData>('/auth/signup')
 }
 
-export function useLogOut() {
+// Shows the new details of the user who is logged in, without asking the server again.
+export function useUpdateCurrentUser() {
+  const queryClient = useQueryClient()
+
+  return async (user: User) => {
+    // A check that started before the change must not bring the old details back.
+    await queryClient.cancelQueries({ queryKey: currentUserKey })
+    queryClient.setQueryData<CurrentUser>(currentUserKey, { user })
+  }
+}
+
+// For when the login has ended on the server: forgets the user and leads to the homepage.
+export function useLeave() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
+  return async () => {
+    await queryClient.cancelQueries()
+    // The homepage comes first. Otherwise a protected page would notice that the user is
+    // gone and lead to the login page.
+    flushSync(() => navigate('/'))
+    changeCurrentUser(queryClient, null)
+  }
+}
+
+export function useLogOut() {
+  const leave = useLeave()
 
   return useMutation<void, Error>({
     mutationFn: async () => {
@@ -108,12 +136,6 @@ export function useLogOut() {
         if (!isLoggedOut) throw error
       }
     },
-    onSuccess: async () => {
-      await queryClient.cancelQueries()
-      // The homepage comes first. Otherwise a protected page would notice that the user is
-      // gone and lead to the login page.
-      flushSync(() => navigate('/'))
-      changeCurrentUser(queryClient, null)
-    },
+    onSuccess: leave,
   })
 }

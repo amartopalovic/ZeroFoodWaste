@@ -73,6 +73,18 @@ Sections, top to bottom, each with its own Save button:
 | Password | Current password; New password (hint "At least 8 characters, with a number and a capital letter") | Change password | "Your password is changed." |
 | Delete account | Warning "This permanently deletes your account. It cannot be undone."; Password | Delete my account | the user is logged out and taken to the homepage |
 
+### Maps (step 4.3)
+- The pickup pin is part of the Business section and the delivery pin part of the
+  Delivery address section. The section's Save button saves the pin with the rest.
+- Label: "Pickup location" for donators, "Delivery location" for recipients.
+- Hint: "Click on the map to place the pin. Drag the pin to move it."
+- With no pin yet, the map shows Sarajevo. With a pin, the map is centered on it.
+- Map: Leaflet through React Leaflet, with the standard OpenStreetMap map and its
+  credit line "© OpenStreetMap contributors", which is required.
+- The pin is drawn in the brand orange, not Leaflet's default blue marker.
+- Turning the mouse wheel over the map scrolls the page; zooming is done with the
+  + and − buttons.
+
 - Page title: "Settings".
 - The "Delete my account" button is outlined in the error red. This is the one use of
   that colour outside error messages.
