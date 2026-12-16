@@ -27,7 +27,7 @@ function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const classes = `inline-block rounded-lg border text-center leading-[normal] font-semibold font-stretch-semi-condensed ${variants[variant]} ${sizes[size]} ${className}`
+  const classes = `inline-block rounded-lg border text-center leading-[normal] font-semibold font-stretch-semi-condensed disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`
 
   if (props.to !== undefined) {
     return <Link {...props} className={classes} />

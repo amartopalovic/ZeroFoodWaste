@@ -49,6 +49,49 @@ as admin, the admin is created by a setup script (03); a blocked user cannot log
   signup form with that choice preselected.
 - **Admin setup script**: creates the admin from values in `server/.env`, once.
 
+## Login and signup pages (approved 2026-12-16)
+- **Layout**: the form sits in a narrow centered column inside the normal page, with
+  the navbar and footer.
+- **Role choice at signup**: three large selectable cards. Recipients then choose
+  citizen or organization.
+- **Form library add-on**: `@hookform/resolvers`, so React Hook Form uses the shared
+  Zod rules directly.
+- **Error colour**: one red in the theme, named `danger`, used only for errors.
+  Starting value #ff5c5c, judged on screen.
+
+### Login page (`/login`)
+- Title: "Log in"
+- Fields: Email, Password
+- Button: "Log in"
+- Below: "No account yet? Sign up"
+
+### Signup page (`/signup`)
+- Title: "Create your account"
+- Role cards, under the question "What brings you here?":
+  | Card title | Card text | Role |
+  |---|---|---|
+  | I have surplus food | For bakeries, restaurants and shops | donator |
+  | I need food | For citizens and humanitarian organizations | recipient |
+  | I want to deliver | For volunteers | volunteer |
+- Recipients choose: "Citizen" or "Organization".
+- Fields: Name, Email, Password (hint: "At least 8 characters, with a number and a
+  capital letter"), Business name (donators), Organization name (organizations).
+- Button: "Create account"
+- Below: "Already have an account? Log in"
+
+### Behaviour
+- The form shows the shared rules' messages under each field before anything is sent.
+- Server answers are shown too: a taken email under the email field, a wrong login
+  and the attempt limit above the form.
+- A "Show" / "Hide" control on the password field.
+- The button is disabled while the request is running.
+- Someone already logged in who opens `/login` or `/signup` is sent to `/packages`.
+- The three role cards are stacked one under another, because the column is narrow.
+- Question above the Citizen / Organization choice: "Who are you signing up as?"
+- When the server cannot be reached: "The server cannot be reached. Check your
+  connection and try again."
+- When an error has no message of its own: "Something went wrong. Try again in a moment."
+
 ## Build order inside step 3
 | Prompt | Builds |
 |---|---|

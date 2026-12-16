@@ -23,6 +23,9 @@
   --color-ps-800: #662900;
   --color-ps-900: #331400;
   --color-ps-950: #240e00;
+
+  /* Only for error text and the border of a field with an error */
+  --color-danger: #ff5c5c;
 }
 
 @layer base {

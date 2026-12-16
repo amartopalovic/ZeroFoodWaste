@@ -23,7 +23,7 @@ Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 ## Stack
 TypeScript everywhere, strict mode.
 - client/: React, Vite, React Router, Tailwind CSS v4, TanStack Query,
-  React Hook Form, React Leaflet with OpenStreetMap
+  React Hook Form with @hookform/resolvers, React Leaflet with OpenStreetMap
 - server/: Express, helmet, Mongoose (MongoDB Atlas), Zod, JWT in an httpOnly
   cookie (jsonwebtoken, cookie-parser), bcryptjs, express-rate-limit, node-cron,
   Nodemailer; tests with Vitest and Supertest
@@ -45,8 +45,10 @@ Use only these libraries. Any other dependency needs my approval first.
   - components/ui/: small shared pieces (Button, Logo, Steps)
   - pages/home/: the homepage and its parts, including Hero.css
   - pages/role/: the three role pages and their shared RolePage
+  - pages/auth/: the login and signup pages and their shared parts
   - pages/: pages made of a single file
   - hooks/: shared React hooks
+  - utils/: shared code without React, such as api.ts, which talks to the server
 - Server follows MVC inside server/src/: models, controllers, routes, services,
   middleware, validators, config, utils, types. Controllers stay thin;
   business logic lives in services.

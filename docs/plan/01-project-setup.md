@@ -64,7 +64,9 @@ client/src/
 - **Map in React**: React Leaflet (the React wrapper for Leaflet).
 - **Email** (password reset only): Nodemailer sending to a test inbox during development.
 - **Data loading in React**: TanStack Query, including the repeated checks for updates.
-- **Forms**: React Hook Form, validated with the same Zod rules the backend uses.
+- **Forms**: React Hook Form with `@hookform/resolvers`, validated with the same Zod
+  rules the backend uses.
+- **Error colour**: one red named `danger` in the Tailwind theme, used only for errors.
 - **File uploads**: none in the first version (no package photos).
 - **Timed actions** (expiring unreserved packages, the 10-minute "no volunteer"
   notice): node-cron, a scheduler on the server that runs every minute.
