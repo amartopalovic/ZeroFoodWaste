@@ -7,7 +7,8 @@
 
   /* Phone layout is 720px and below: max-desktop. 721px, in rem like Tailwind's own. */
   --breakpoint-desktop: 45.0625rem;
-  /* The navbar needs more room: its Menu button shows at 870px and below (max-navbar). */
+  /* The navbar needs more room: its Menu button shows at 870px and below (max-navbar).
+     The How it works steps switch to one column at the same width. */
   --breakpoint-navbar: 54.4375rem;
 
   /* Brand palette "pumpkin-spice" */

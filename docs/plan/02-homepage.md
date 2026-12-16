@@ -14,9 +14,16 @@ reference for every other page.
 4. **Footer** — new.
 
 ## Approved additions (not in the prototype)
-- **Footer**: logo, short links (How it works, For businesses, Sign in), copyright line.
-- **Third "How it works" step**: a volunteer delivers the package to people who cannot
-  reach the pickup location. The steps grid goes from two to three steps.
+- **Footer**: logo, links (How it works, For businesses, For organizations,
+  For volunteers, Log in), copyright line. All three role pages are reachable from
+  every page.
+- **Third "How it works" step**: title "Can't get there?", text "A volunteer picks up
+  the package and brings it to you."
+- **How it works layout**: the intro on top, then the three steps in one full-width
+  row, then the buttons. (The prototype had the intro on the left and two steps on
+  the right.)
+- **Button text**: every button, large and small, uses the navbar button style:
+  semibold, slightly condensed.
 - **"Become a volunteer" button** next to "Reserve a package" and "Announce a package".
 - **Login and signup buttons in the navbar.**
 - **Better-looking navbar button text** (Amar: the current button font does not look good).

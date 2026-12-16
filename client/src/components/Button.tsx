@@ -7,8 +7,8 @@ const variants = {
 }
 
 const sizes = {
-  regular: 'px-5 py-3 font-bold',
-  small: 'px-3.5 py-2 text-[15px] font-semibold font-stretch-semi-condensed',
+  regular: 'px-5 py-3 text-[16px]',
+  small: 'px-3.5 py-2 text-[15px]',
 }
 
 type StyleProps = {
@@ -27,7 +27,7 @@ function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const classes = `inline-block rounded-lg border text-center leading-[normal] ${variants[variant]} ${sizes[size]} ${className}`
+  const classes = `inline-block rounded-lg border text-center leading-[normal] font-semibold font-stretch-semi-condensed ${variants[variant]} ${sizes[size]} ${className}`
 
   if (props.to !== undefined) {
     return <Link {...props} className={classes} />
