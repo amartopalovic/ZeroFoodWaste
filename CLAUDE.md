@@ -68,4 +68,10 @@ Run inside client/:
 - npm run format: format the code with Prettier
 - npm run typecheck: check the TypeScript types only
 
-The server/ commands are added when server/ is created.
+Run inside server/:
+- npm install: install the dependencies
+- npm run dev: start the server on port 3000 and restart it on changes
+- npm run start: start the server without watching for changes
+- npm run lint: check the code with ESLint
+- npm run format: format the code with Prettier
+- npm run typecheck: check the TypeScript types only

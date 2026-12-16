@@ -35,6 +35,8 @@ ZeroFoodWaste/
 - Express + TypeScript, MongoDB, JWT + bcrypt.
 - MVC inside `src/`: models, controllers, routes, services, middleware, validators,
   config, utils, types. Controllers stay thin; business logic lives in services.
+- Modern `import`/`export` modules, the same as the client.
+- The `tsx` library runs the TypeScript files directly and restarts on changes.
 
 ## Libraries (approved 2026-12-16)
 - **Database access**: Mongoose (schemas and models in `models/`).
@@ -62,7 +64,9 @@ ZeroFoodWaste/
 
 ## Conventions (approved 2026-12-16)
 - **Package manager**: npm.
-- **Code checks and formatting**: ESLint and Prettier.
+- **Code checks and formatting**: ESLint and Prettier. Prettier style: no semicolons,
+  single quotes (one config file at the repository root).
+- **TypeScript version**: 6.0 in both apps, strict mode on.
 - **Git**: a commit after every step Amar approves, pushed to a private GitHub repo
   as a backup (`amartopalovic/ZeroFoodWaste`).
 
