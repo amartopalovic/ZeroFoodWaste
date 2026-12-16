@@ -21,6 +21,13 @@ const envSchema = z.object({
     .min(1, portMessage)
     .max(65535, portMessage)
     .default(3000),
+  MONGODB_URI: z
+    .string('is missing')
+    .min(1, 'is missing')
+    .regex(
+      /^(mongodb(\+srv)?:\/\/|$)/,
+      'must start with mongodb:// or mongodb+srv://',
+    ),
 })
 
 const result = envSchema.safeParse(process.env)
@@ -36,4 +43,5 @@ if (!result.success) {
 export const config = {
   nodeEnv: result.data.NODE_ENV,
   port: result.data.PORT,
+  mongodbUri: result.data.MONGODB_URI,
 }
