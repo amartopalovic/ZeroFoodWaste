@@ -1,10 +1,10 @@
 import { Route, Routes } from 'react-router'
-import Layout from './components/Layout.tsx'
+import Layout from './components/layout/Layout.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
-import ForBusinessesPage from './pages/ForBusinessesPage.tsx'
-import ForOrganizationsPage from './pages/ForOrganizationsPage.tsx'
-import ForVolunteersPage from './pages/ForVolunteersPage.tsx'
-import HomePage from './pages/HomePage.tsx'
+import ForBusinessesPage from './pages/role/ForBusinessesPage.tsx'
+import ForOrganizationsPage from './pages/role/ForOrganizationsPage.tsx'
+import ForVolunteersPage from './pages/role/ForVolunteersPage.tsx'
+import HomePage from './pages/home/HomePage.tsx'
 
 function App() {
   return (

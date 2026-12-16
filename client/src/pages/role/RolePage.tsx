@@ -1,6 +1,6 @@
-import { usePageTitle } from '../hooks/usePageTitle.ts'
-import Button from './Button.tsx'
-import Steps, { type Step } from './Steps.tsx'
+import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import Button from '../../components/ui/Button.tsx'
+import Steps, { type Step } from '../../components/ui/Steps.tsx'
 
 type RolePageProps = {
   name: string

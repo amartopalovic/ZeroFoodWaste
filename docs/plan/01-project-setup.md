@@ -31,6 +31,22 @@ ZeroFoodWaste/
   allowed only where Tailwind cannot express the effect cleanly (first case: the
   homepage hero).
 
+## Client folders (approved 2026-12-16)
+Rule: a component used by only one page lives in that page's folder under `pages/`.
+A component used by several pages lives in `components/`.
+
+```
+client/src/
+  components/
+    layout/    Layout, Navbar, Footer
+    ui/        small shared pieces: Button, Logo, Steps
+  pages/
+    home/      the homepage and its parts, including Hero.css
+    role/      the three role pages and their shared RolePage
+    (single-file pages sit directly in pages/)
+  hooks/       shared React hooks
+```
+
 ## Backend (server/)
 - Express + TypeScript, MongoDB, JWT + bcrypt.
 - MVC inside `src/`: models, controllers, routes, services, middleware, validators,

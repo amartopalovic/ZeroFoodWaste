@@ -1,5 +1,5 @@
-import Button from './Button.tsx'
-import Steps from './Steps.tsx'
+import Button from '../../components/ui/Button.tsx'
+import Steps from '../../components/ui/Steps.tsx'
 
 const steps = [
   {

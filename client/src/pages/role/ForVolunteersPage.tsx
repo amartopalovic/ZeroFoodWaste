@@ -1,4 +1,4 @@
-import RolePage from '../components/RolePage.tsx'
+import RolePage from './RolePage.tsx'
 
 const steps = [
   { title: 'See delivery requests', text: 'Open requests appear on the map.' },

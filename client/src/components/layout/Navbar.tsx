@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import Button from './Button.tsx'
-import Logo from './Logo.tsx'
+import Button from '../ui/Button.tsx'
+import Logo from '../ui/Logo.tsx'
 
 const links = [
   { label: 'How it works', to: '/#how' },

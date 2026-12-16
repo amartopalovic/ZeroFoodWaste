@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import Logo from './Logo.tsx'
+import Logo from '../ui/Logo.tsx'
 
 const links = [
   { label: 'How it works', to: '/#how' },

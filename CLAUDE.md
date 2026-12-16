@@ -36,6 +36,15 @@ Use only these libraries. Any other dependency needs my approval first.
   that name. It is used as TypeScript source, with no build step.
 - In development, Vite forwards every request starting with /api to the server
   on port 3000.
+- Client folders inside client/src/: a component used by only one page lives in
+  that page's folder under pages/; a component used by several pages lives in
+  components/.
+  - components/layout/: Layout, Navbar, Footer
+  - components/ui/: small shared pieces (Button, Logo, Steps)
+  - pages/home/: the homepage and its parts, including Hero.css
+  - pages/role/: the three role pages and their shared RolePage
+  - pages/: pages made of a single file
+  - hooks/: shared React hooks
 - Server follows MVC inside server/src/: models, controllers, routes, services,
   middleware, validators, config, utils, types. Controllers stay thin;
   business logic lives in services.
