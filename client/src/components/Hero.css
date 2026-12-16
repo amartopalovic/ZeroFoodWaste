@@ -1,0 +1,129 @@
+/* Hero only: the parts of the design that Tailwind classes cannot express cleanly. */
+
+.hero {
+  --title: clamp(
+    84px,
+    18.4vw,
+    350px
+  ); /* headline size; the picture scales from it */
+  --planet: max(104vw, 900px); /* diameter of the planet */
+
+  background:
+    radial-gradient(
+      60% 45% at 50% 42% in srgb,
+      color-mix(in srgb, var(--color-ps-500) 22%, transparent),
+      transparent
+    ),
+    radial-gradient(var(--color-ps-800), var(--color-ps-950) 94%);
+
+  @variant max-desktop {
+    --title: 29vw;
+  }
+}
+
+/* Every line gets its own width so that all three end up equally wide.
+   If you change a word, change its font-stretch (75% to 125%) until the lines match. */
+.hero-line-1 {
+  font-stretch: 90%;
+}
+.hero-line-2 {
+  font-stretch: 87%;
+  text-shadow: 0 3px 10px
+    color-mix(in srgb, var(--color-ps-950) 25%, transparent);
+}
+.hero-line-3 {
+  font-stretch: 75%;
+}
+
+/* Dark shadow that falls on the letters */
+.hero-picture::before {
+  content: '';
+  position: absolute;
+  inset: -20% 0 20%;
+  z-index: -1;
+  background: radial-gradient(
+    in srgb,
+    color-mix(in srgb, var(--color-ps-900) 85%, transparent),
+    transparent 70%
+  );
+}
+
+/* Light where the picture touches the planet */
+.hero-picture::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  bottom: -5%;
+  width: 44%;
+  height: 20%;
+  background: radial-gradient(
+    in srgb,
+    var(--color-ps-200) 35%,
+    color-mix(in srgb, var(--color-ps-500) 80%, transparent),
+    transparent 70%
+  );
+  filter: blur(32px);
+  mix-blend-mode: hard-light;
+  opacity: 0.6;
+}
+
+/* Solid colour from the planet's widest point down */
+.hero-ground {
+  background: linear-gradient(
+    transparent calc(var(--planet) / 2),
+    var(--color-ps-950) 0
+  );
+}
+
+.hero-planet {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: var(--planet);
+  height: var(--planet);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  clip-path: inset(-150px -150px 50% -150px); /* show the top half only */
+  background:
+    linear-gradient(0deg, var(--color-ps-950) 90%, transparent),
+    radial-gradient(37% 37% at 39% 45%, var(--color-ps-600), transparent),
+    radial-gradient(
+      95% 95% at 17% 13%,
+      var(--color-ps-400),
+      var(--color-ps-700) 57%,
+      transparent
+    ),
+    var(--color-ps-950);
+  box-shadow:
+    0 -10px 40px color-mix(in srgb, var(--color-ps-500) 25%, transparent),
+    0 -45px 94px color-mix(in srgb, var(--color-ps-50) 14%, transparent),
+    inset 1px 1px 46px color-mix(in srgb, var(--color-ps-100) 32%, transparent),
+    inset 2px 2px 15px color-mix(in srgb, var(--color-ps-300) 49%, transparent);
+}
+
+.hero-figure {
+  animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hero-sparks {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8%);
+    opacity: 0;
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-figure,
+  .hero-sparks {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/mona-sans/wdth.css';
+@import './components/Hero.css' layer(components);
 
 @theme {
   --font-sans: 'Mona Sans Variable', system-ui, sans-serif;

@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react'
+import BagIllustration from './BagIllustration.tsx'
+import HeroHeadline from './HeroHeadline.tsx'
+import Planet from './Planet.tsx'
+
+type HeroProps = {
+  // Content that sits on the planet, below the tagline.
+  children?: ReactNode
+}
+
+function Hero({ children }: HeroProps) {
+  return (
+    <section className="hero relative isolate overflow-hidden pt-[clamp(56px,5.9vw,112px)] text-center leading-[normal]">
+      <p className="mb-[clamp(24px,2.5vw,48px)] text-[clamp(16px,1.1vw,20px)] font-extralight font-stretch-condensed">
+        Surplus food, shared before closing
+      </p>
+
+      <HeroHeadline />
+
+      <div className="hero-picture pointer-events-none relative z-4 mx-auto mt-[calc(var(--title)*-.78)] w-[calc(var(--title)*1.85)]">
+        <BagIllustration />
+      </div>
+
+      <div className="hero-ground relative z-3 mt-[calc(var(--title)*-.2)] min-h-[calc(var(--planet)/2)]">
+        <Planet />
+        <p className="px-4 pt-[clamp(120px,13vw,250px)] pb-[clamp(64px,8vw,140px)] text-[clamp(26px,2.6vw,48px)] leading-tight font-extralight tracking-[-.03em] text-ps-200">
+          Surprise packages.
+          <br />
+          Symbolic prices.
+          <br />
+          Nothing wasted.
+        </p>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+export default Hero
