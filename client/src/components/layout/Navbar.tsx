@@ -1,12 +1,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useCurrentUser, useLogOut } from '../../hooks/useAuth.ts'
 import Button from '../ui/Button.tsx'
 import Logo from '../ui/Logo.tsx'
 
-const links = [
+const visitorLinks = [
   { label: 'How it works', to: '/#how' },
   { label: 'For businesses', to: '/for-businesses' },
   { label: 'For organizations', to: '/for-organizations' },
+]
+
+const userLinks = [
+  { label: 'Packages', to: '/packages' },
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Settings', to: '/settings' },
 ]
 
 // In the menu panel the small buttons take the size of the other menu entries.
@@ -15,11 +22,17 @@ const panelButton = 'max-navbar:px-5 max-navbar:py-3 max-navbar:text-[18px]'
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const closeMenu = () => setIsOpen(false)
+  const { user, isPending } = useCurrentUser()
+  const logOut = useLogOut()
+
+  // While it is not known whether someone is logged in, neither set of links is shown.
+  const isLoggedOut = !isPending && !user
+  const links = user ? userLinks : isLoggedOut ? visitorLinks : []
 
   return (
     <header className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]">
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4">
-        <Logo onClick={closeMenu} />
+        <Logo to={user ? '/packages' : '/'} onClick={closeMenu} />
         <button
           type="button"
           aria-expanded={isOpen}
@@ -32,7 +45,7 @@ function Navbar() {
         <nav
           id="main-menu"
           aria-label="Main"
-          className={`flex flex-1 items-center gap-7 text-[15px] font-medium max-navbar:absolute max-navbar:inset-x-0 max-navbar:top-[69px] max-navbar:flex-col max-navbar:items-stretch max-navbar:gap-5 max-navbar:border-b max-navbar:border-ps-800 max-navbar:bg-ps-950 max-navbar:px-4 max-navbar:pt-5 max-navbar:pb-7 max-navbar:text-[18px] ${isOpen ? '' : 'max-navbar:hidden'}`}
+          className={`flex min-w-0 flex-1 items-center gap-7 text-[15px] font-medium max-navbar:absolute max-navbar:inset-x-0 max-navbar:top-[69px] max-navbar:flex-col max-navbar:items-stretch max-navbar:gap-5 max-navbar:border-b max-navbar:border-ps-800 max-navbar:bg-ps-950 max-navbar:px-4 max-navbar:pt-5 max-navbar:pb-7 max-navbar:text-[18px] ${isOpen ? '' : 'max-navbar:hidden'}`}
         >
           {links.map(({ label, to }) => (
             <Link
@@ -44,23 +57,46 @@ function Navbar() {
               {label}
             </Link>
           ))}
-          <Button
-            to="/login"
-            variant="ghost"
-            size="small"
-            onClick={closeMenu}
-            className={`ml-auto max-navbar:ml-0 ${panelButton}`}
-          >
-            Log in
-          </Button>
-          <Button
-            to="/signup"
-            size="small"
-            onClick={closeMenu}
-            className={panelButton}
-          >
-            Sign up
-          </Button>
+          {isLoggedOut && (
+            <>
+              <Button
+                to="/login"
+                variant="ghost"
+                size="small"
+                onClick={closeMenu}
+                className={`ml-auto max-navbar:ml-0 ${panelButton}`}
+              >
+                Log in
+              </Button>
+              <Button
+                to="/signup"
+                size="small"
+                onClick={closeMenu}
+                className={panelButton}
+              >
+                Sign up
+              </Button>
+            </>
+          )}
+          {user && (
+            <>
+              <span className="ml-auto min-w-0 truncate text-ps-200 max-navbar:ml-0">
+                {user.name}
+              </span>
+              <Button
+                variant="ghost"
+                size="small"
+                disabled={logOut.isPending}
+                onClick={() => {
+                  closeMenu()
+                  logOut.mutate()
+                }}
+                className={`shrink-0 ${panelButton}`}
+              >
+                Log out
+              </Button>
+            </>
+          )}
         </nav>
       </div>
     </header>

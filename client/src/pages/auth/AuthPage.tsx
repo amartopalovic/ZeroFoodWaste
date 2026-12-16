@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import {
+  getReturnAddress,
+  withReturnAddress,
+} from '../../utils/returnAddress.ts'
 
 type AuthPageProps = {
   // The name in the browser tab
@@ -12,15 +16,18 @@ type AuthPageProps = {
   children: ReactNode
 }
 
-// The shared structure of the login and signup pages. It sends a logged-in user to the
-// packages: someone who opens the page, and everyone right after logging in or signing up.
+// The shared structure of the login and signup pages. It sends a logged-in user on, to the
+// page they wanted or else to the packages: someone who opens the page while logged in, and
+// everyone right after logging in or signing up.
 function AuthPage({ name, title, other, children }: AuthPageProps) {
   usePageTitle(name)
-  const { data: user, isPending } = useCurrentUser()
+  const { user, isPending } = useCurrentUser()
+  const [searchParams] = useSearchParams()
+  const returnAddress = getReturnAddress(searchParams)
 
   // Nothing yet, so that the form does not flash for someone who is logged in.
   if (isPending) return null
-  if (user) return <Navigate to="/packages" replace />
+  if (user) return <Navigate to={returnAddress ?? '/packages'} replace />
 
   return (
     <div className="mx-auto max-w-[512px] px-4 pt-[clamp(40px,5vw,88px)] pb-24">
@@ -31,7 +38,7 @@ function AuthPage({ name, title, other, children }: AuthPageProps) {
       <p className="mt-8 text-[16px] text-ps-100">
         {other.question}{' '}
         <Link
-          to={other.to}
+          to={withReturnAddress(other.to, returnAddress)}
           className="font-semibold text-ps-50 underline underline-offset-4 hover:text-ps-200"
         >
           {other.label}

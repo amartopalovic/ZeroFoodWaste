@@ -75,6 +75,8 @@ Use only these libraries. Any other dependency needs my approval first.
   requireAuth, requireRole('donator', 'admin'). Any other role gets 403.
 - A user in an answer always goes through toUserAnswer
   (server/src/utils/toUserAnswer.ts), as {"user": {...}}.
+- On the client, a page for logged-in users only is placed inside ProtectedRoute in
+  client/src/App.tsx.
 
 ## Testing
 - Server tests live in server/tests/ and use Vitest and Supertest on the Express

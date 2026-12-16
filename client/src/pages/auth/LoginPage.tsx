@@ -5,7 +5,7 @@ import Button from '../../components/ui/Button.tsx'
 import FormError from '../../components/ui/FormError.tsx'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import TextField from '../../components/ui/TextField.tsx'
-import { useLogIn } from '../../hooks/useAuth.ts'
+import { useCurrentUser, useLogIn } from '../../hooks/useAuth.ts'
 import AuthPage from './AuthPage.tsx'
 
 function LoginPage() {
@@ -22,6 +22,7 @@ function LoginPage() {
 
 function LoginForm() {
   const logIn = useLogIn()
+  const { blockedMessage } = useCurrentUser()
   const {
     register,
     handleSubmit,
@@ -37,7 +38,7 @@ function LoginForm() {
       onSubmit={handleSubmit((data) => logIn.mutate(data))}
       className="grid gap-6"
     >
-      <FormError message={logIn.error?.message} />
+      <FormError message={logIn.error?.message ?? blockedMessage} />
       <TextField
         {...register('email')}
         label="Email"

@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/layout/Layout.tsx'
+import ProtectedRoute from './components/layout/ProtectedRoute.tsx'
 import LoginPage from './pages/auth/LoginPage.tsx'
 import SignupPage from './pages/auth/SignupPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
@@ -18,6 +19,13 @@ function App() {
         <Route path="/for-volunteers" element={<ForVolunteersPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/packages" element={<ComingSoonPage />} />
+          <Route path="/packages/:id" element={<ComingSoonPage />} />
+          <Route path="/dashboard" element={<ComingSoonPage />} />
+          <Route path="/settings" element={<ComingSoonPage />} />
+          <Route path="/notifications" element={<ComingSoonPage />} />
+        </Route>
         <Route path="*" element={<ComingSoonPage />} />
       </Route>
     </Routes>

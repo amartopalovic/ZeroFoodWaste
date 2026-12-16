@@ -92,6 +92,21 @@ as admin, the admin is created by a setup script (03); a blocked user cannot log
   connection and try again."
 - When an error has no message of its own: "Something went wrong. Try again in a moment."
 
+## Logged-in navbar and protected pages (approved 2026-12-16)
+- **Navbar when logged in**: the links Packages, Dashboard and Settings, then the
+  user's name and a "Log out" button, all visible in a row. No dropdown menu. On
+  narrow screens the same items are in the Menu panel.
+- **Marketing links** ("How it works", "For businesses", "For organizations") are
+  hidden when logged in, and the logo leads to `/packages`.
+- **Homepage** stays visible to a logged-in user who opens it.
+- **Footer**: the "Log in" link is hidden when logged in.
+- **Protected pages**: a logged-out visitor is sent to `/login` and, after logging in,
+  returned to the page they wanted. Only addresses inside this site are accepted as
+  the return address.
+- **Log out** leads to the homepage.
+- **Blocked account**: treated as logged out; the login page shows the blocked message.
+- The notification bell joins the navbar in step 8.
+
 ## Build order inside step 3
 | Prompt | Builds |
 |---|---|

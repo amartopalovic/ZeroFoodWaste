@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useCurrentUser } from '../../hooks/useAuth.ts'
 import Logo from '../ui/Logo.tsx'
 
 const links = [
@@ -6,10 +7,15 @@ const links = [
   { label: 'For businesses', to: '/for-businesses' },
   { label: 'For organizations', to: '/for-organizations' },
   { label: 'For volunteers', to: '/for-volunteers' },
-  { label: 'Log in', to: '/login' },
 ]
 
+const loginLink = { label: 'Log in', to: '/login' }
+
 function Footer() {
+  const { user, isPending } = useCurrentUser()
+  const isLoggedOut = !isPending && !user
+  const visibleLinks = isLoggedOut ? [...links, loginLink] : links
+
   return (
     <footer className="border-t border-ps-900 bg-ps-950 leading-[normal]">
       <div className="mx-auto max-w-[1280px] px-4 py-10">
@@ -19,7 +25,7 @@ function Footer() {
             aria-label="Footer"
             className="flex flex-wrap gap-x-7 gap-y-4 text-[15px] font-medium max-desktop:flex-col"
           >
-            {links.map(({ label, to }) => (
+            {visibleLinks.map(({ label, to }) => (
               <Link key={to} to={to} className="hover:text-ps-200">
                 {label}
               </Link>
