@@ -1,13 +1,13 @@
 import { useForm, useWatch } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
 import Button from '../../components/ui/Button.tsx'
+import ChoiceCards from '../../components/ui/ChoiceCards.tsx'
 import FormError from '../../components/ui/FormError.tsx'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import { useSignUp } from '../../hooks/useAuth.ts'
 import { ApiError } from '../../utils/api.ts'
 import AuthPage from './AuthPage.tsx'
-import ChoiceCards from './ChoiceCards.tsx'
 import { getDefaultValues, signupResolver } from './signupForm.ts'
 
 const roleChoices = [

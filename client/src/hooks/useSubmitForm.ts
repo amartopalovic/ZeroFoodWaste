@@ -6,9 +6,9 @@ import {
   type Resolver,
   useForm,
 } from 'react-hook-form'
-import { ApiError } from '../../utils/api.ts'
+import { ApiError } from '../utils/api.ts'
 
-type SettingsFormOptions<Values extends FieldValues, Data, Result> = {
+type SubmitFormOptions<Values extends FieldValues, Data, Result> = {
   resolver: Resolver<Values, unknown, Data>
   defaultValues: DefaultValues<Values>
   mutation: UseMutationResult<Result, Error, Data>
@@ -16,14 +16,14 @@ type SettingsFormOptions<Values extends FieldValues, Data, Result> = {
   getNextValues: (result: Result) => Values
 }
 
-// What every section of the Settings page does: check the fields with the shared rules, send
-// them, and show the answer. Spread sectionProps on SettingsSection.
-export function useSettingsForm<Values extends FieldValues, Data, Result>({
+// What the forms of the Settings page and the dashboard do: check the fields with the shared
+// rules, send them, and show the answer. Spread sectionProps on FormSection.
+export function useSubmitForm<Values extends FieldValues, Data, Result>({
   resolver,
   defaultValues,
   mutation,
   getNextValues,
-}: SettingsFormOptions<Values, Data, Result>) {
+}: SubmitFormOptions<Values, Data, Result>) {
   const {
     register,
     control,

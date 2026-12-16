@@ -1,11 +1,11 @@
 import { useController } from 'react-hook-form'
+import FormSection from '../../components/ui/FormSection.tsx'
 import PinPicker from '../../components/ui/PinPicker.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { User } from '../../hooks/useAuth.ts'
 import { useUpdateProfile } from '../../hooks/useSettings.ts'
+import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 import { getProfileResolver } from './profileResolver.ts'
-import SettingsSection from './SettingsSection.tsx'
-import { useSettingsForm } from './useSettingsForm.ts'
 
 const getValues = (user: User) => ({
   businessName: user.businessName ?? '',
@@ -15,7 +15,7 @@ const getValues = (user: User) => ({
 })
 
 function BusinessSection({ user }: { user: User }) {
-  const { register, control, errors, sectionProps } = useSettingsForm({
+  const { register, control, errors, sectionProps } = useSubmitForm({
     resolver: getProfileResolver<ReturnType<typeof getValues>>(user),
     defaultValues: getValues(user),
     mutation: useUpdateProfile(),
@@ -24,7 +24,7 @@ function BusinessSection({ user }: { user: User }) {
   const { field: pin } = useController({ control, name: 'pickupPin' })
 
   return (
-    <SettingsSection
+    <FormSection
       title="Business"
       button="Save"
       successMessage="Saved."
@@ -55,7 +55,7 @@ function BusinessSection({ user }: { user: User }) {
         onChange={pin.onChange}
         error={errors.pickupPin?.message}
       />
-    </SettingsSection>
+    </FormSection>
   )
 }
 

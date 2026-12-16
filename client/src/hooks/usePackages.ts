@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   PackageCategory,
+  PackageEditData,
+  PackagePostData,
   PackageStatus,
   Pin,
   PriceType,
@@ -60,5 +62,74 @@ export function usePackage(id: string) {
       (await api<{ package: Package }>(`/packages/${encodeURIComponent(id)}`))
         .package,
     ...autoRefresh,
+  })
+}
+
+// All packages of the donator who is logged in, newest first
+export function useMyPackages() {
+  return useQuery({
+    queryKey: ['packages', 'mine'],
+    queryFn: async () =>
+      (await api<{ packages: Package[] }>('/packages/mine')).packages,
+    ...autoRefresh,
+  })
+}
+
+// Loads every list and package again that was loaded before, also those of pages that are not
+// open now, so that no page shows the old state first.
+function useRefreshPackages() {
+  const queryClient = useQueryClient()
+
+  return () =>
+    queryClient.invalidateQueries({
+      queryKey: ['packages'],
+      refetchType: 'all',
+    })
+}
+
+// The three changes below are finished only when the lists show them.
+
+export function usePostPackages() {
+  const refresh = useRefreshPackages()
+
+  return useMutation<Package[], Error, PackagePostData>({
+    mutationFn: async (data) =>
+      (
+        await api<{ packages: Package[] }>('/packages', {
+          method: 'POST',
+          body: data,
+        })
+      ).packages,
+    onSuccess: refresh,
+    networkMode: 'always',
+  })
+}
+
+// When the server refuses one of these two, the package has usually changed in the meantime,
+// so the lists are loaded again as well.
+
+export function useEditPackage(id: string) {
+  const refresh = useRefreshPackages()
+
+  return useMutation<Package, Error, PackageEditData>({
+    mutationFn: async (data) =>
+      (
+        await api<{ package: Package }>(`/packages/${id}`, {
+          method: 'PATCH',
+          body: data,
+        })
+      ).package,
+    onSettled: refresh,
+    networkMode: 'always',
+  })
+}
+
+export function useCancelPackage(id: string) {
+  const refresh = useRefreshPackages()
+
+  return useMutation<void, Error>({
+    mutationFn: () => api(`/packages/${id}/cancel`, { method: 'POST' }),
+    onSettled: refresh,
+    networkMode: 'always',
   })
 }

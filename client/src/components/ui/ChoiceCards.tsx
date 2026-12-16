@@ -1,5 +1,5 @@
 import { type ComponentProps, useId } from 'react'
-import FieldError from '../../components/ui/FieldError.tsx'
+import FieldError from './FieldError.tsx'
 
 type Choice = {
   value: string

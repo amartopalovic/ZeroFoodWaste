@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { passwordChangeSchema } from '@zfw/shared'
+import FormSection from '../../components/ui/FormSection.tsx'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import { useChangePassword } from '../../hooks/useSettings.ts'
-import SettingsSection from './SettingsSection.tsx'
-import { useSettingsForm } from './useSettingsForm.ts'
+import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 
 const emptyValues = { currentPassword: '', newPassword: '' }
 
 function PasswordSection() {
-  const { register, errors, sectionProps } = useSettingsForm({
+  const { register, errors, sectionProps } = useSubmitForm({
     resolver: zodResolver(passwordChangeSchema),
     defaultValues: emptyValues,
     mutation: useChangePassword(),
@@ -16,7 +16,7 @@ function PasswordSection() {
   })
 
   return (
-    <SettingsSection
+    <FormSection
       title="Password"
       button="Change password"
       successMessage="Your password is changed."
@@ -35,7 +35,7 @@ function PasswordSection() {
         autoComplete="new-password"
         error={errors.newPassword?.message}
       />
-    </SettingsSection>
+    </FormSection>
   )
 }
 

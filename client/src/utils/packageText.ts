@@ -10,7 +10,7 @@ export const categoryLabels: Record<PackageCategory, string> = {
 // The steps of a package that goes well. Cancelled and expired are not steps.
 export type ProgressStatus = Exclude<PackageStatus, 'cancelled' | 'expired'>
 
-export const statusLabels: Record<ProgressStatus, string> = {
+export const statusLabels: Record<PackageStatus, string> = {
   announced: 'Announced',
   reserved: 'Reserved',
   preparing: 'Preparing',
@@ -18,6 +18,8 @@ export const statusLabels: Record<ProgressStatus, string> = {
   pickedUp: 'Picked up',
   inDelivery: 'In delivery',
   delivered: 'Delivered',
+  cancelled: 'Cancelled',
+  expired: 'Expired',
 }
 
 export function formatPrice(item: { priceType: PriceType; price: number }) {
@@ -45,4 +47,12 @@ export function formatDeadline(pickupUntil: string) {
     day = deadline > now ? 'tomorrow ' : `${dateFormat.format(deadline)} `
   }
   return `Pick up until ${day}${timeFormat.format(deadline)}`
+}
+
+// An announced package that nobody reserved in time. The server marks it as expired later.
+export function isPastDeadline(item: {
+  status: PackageStatus
+  pickupUntil: string
+}) {
+  return item.status === 'announced' && new Date(item.pickupUntil) <= new Date()
 }

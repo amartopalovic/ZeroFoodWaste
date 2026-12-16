@@ -1,12 +1,12 @@
 import type { Pin } from '@zfw/shared'
 import { useController } from 'react-hook-form'
+import FormSection from '../../components/ui/FormSection.tsx'
 import PinPicker from '../../components/ui/PinPicker.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { User } from '../../hooks/useAuth.ts'
 import { useUpdateProfile } from '../../hooks/useSettings.ts'
+import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 import { getProfileResolver } from './profileResolver.ts'
-import SettingsSection from './SettingsSection.tsx'
-import { useSettingsForm } from './useSettingsForm.ts'
 
 type DeliveryValues = {
   organizationName?: string
@@ -24,7 +24,7 @@ const getValues = (user: User): DeliveryValues => ({
 })
 
 function DeliverySection({ user }: { user: User }) {
-  const { register, control, errors, sectionProps } = useSettingsForm({
+  const { register, control, errors, sectionProps } = useSubmitForm({
     resolver: getProfileResolver<DeliveryValues>(user),
     defaultValues: getValues(user),
     mutation: useUpdateProfile(),
@@ -33,7 +33,7 @@ function DeliverySection({ user }: { user: User }) {
   const { field: pin } = useController({ control, name: 'deliveryPin' })
 
   return (
-    <SettingsSection
+    <FormSection
       title="Delivery address"
       button="Save"
       successMessage="Saved."
@@ -60,7 +60,7 @@ function DeliverySection({ user }: { user: User }) {
         onChange={pin.onChange}
         error={errors.deliveryPin?.message}
       />
-    </SettingsSection>
+    </FormSection>
   )
 }
 

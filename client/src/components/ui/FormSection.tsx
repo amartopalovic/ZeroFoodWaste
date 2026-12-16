@@ -1,13 +1,14 @@
-import { type ComponentProps, type ReactNode, useId } from 'react'
-import Button from '../../components/ui/Button.tsx'
-import FormError from '../../components/ui/FormError.tsx'
+import type { ComponentProps, ReactNode } from 'react'
+import Button from './Button.tsx'
+import FormError from './FormError.tsx'
+import PageSection from './PageSection.tsx'
 
-type SettingsSectionProps = {
+type FormSectionProps = {
   title: string
   button: string
   buttonVariant?: ComponentProps<typeof Button>['variant']
   successMessage?: string
-  // These four come from useSettingsForm.
+  // These four come from useSubmitForm.
   onSubmit: ComponentProps<'form'>['onSubmit']
   isPending: boolean
   errorMessage?: string
@@ -15,8 +16,8 @@ type SettingsSectionProps = {
   children: ReactNode
 }
 
-// One section of the Settings page: a title and a form with its own button.
-function SettingsSection({
+// A section of a page that is a form with its own button.
+function FormSection({
   title,
   button,
   buttonVariant,
@@ -26,21 +27,10 @@ function SettingsSection({
   errorMessage,
   isSaved,
   children,
-}: SettingsSectionProps) {
-  const titleId = useId()
-
+}: FormSectionProps) {
   return (
-    <section
-      aria-labelledby={titleId}
-      className="border-t border-ps-800 pt-10 pb-12"
-    >
-      <h2
-        id={titleId}
-        className="mb-6 text-[28px] leading-[1.1] font-extrabold font-stretch-90%"
-      >
-        {title}
-      </h2>
-      <form noValidate onSubmit={onSubmit} className="grid gap-6">
+    <PageSection title={title}>
+      <form noValidate onSubmit={onSubmit} className="grid max-w-[608px] gap-6">
         <FormError message={errorMessage} />
         {children}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -53,8 +43,8 @@ function SettingsSection({
           </p>
         </div>
       </form>
-    </section>
+    </PageSection>
   )
 }
 
-export default SettingsSection
+export default FormSection

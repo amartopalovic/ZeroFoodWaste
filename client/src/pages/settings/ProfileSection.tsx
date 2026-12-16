@@ -1,9 +1,9 @@
+import FormSection from '../../components/ui/FormSection.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { User } from '../../hooks/useAuth.ts'
 import { useUpdateProfile } from '../../hooks/useSettings.ts'
+import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 import { getProfileResolver } from './profileResolver.ts'
-import SettingsSection from './SettingsSection.tsx'
-import { useSettingsForm } from './useSettingsForm.ts'
 
 const getValues = (user: User) => ({
   name: user.name,
@@ -11,7 +11,7 @@ const getValues = (user: User) => ({
 })
 
 function ProfileSection({ user }: { user: User }) {
-  const { register, errors, sectionProps } = useSettingsForm({
+  const { register, errors, sectionProps } = useSubmitForm({
     resolver: getProfileResolver<ReturnType<typeof getValues>>(user),
     defaultValues: getValues(user),
     mutation: useUpdateProfile(),
@@ -19,7 +19,7 @@ function ProfileSection({ user }: { user: User }) {
   })
 
   return (
-    <SettingsSection
+    <FormSection
       title="Profile"
       button="Save"
       successMessage="Saved."
@@ -46,7 +46,7 @@ function ProfileSection({ user }: { user: User }) {
         value={user.email}
         readOnly
       />
-    </SettingsSection>
+    </FormSection>
   )
 }
 

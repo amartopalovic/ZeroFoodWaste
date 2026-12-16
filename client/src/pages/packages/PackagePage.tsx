@@ -12,6 +12,7 @@ import {
   categoryLabels,
   formatDeadline,
   formatPrice,
+  isPastDeadline,
   type ProgressStatus,
   statusLabels,
 } from '../../utils/packageText.ts'
@@ -100,7 +101,9 @@ function PackageDetails({ item, isYours }: PackageDetailsProps) {
         </p>
         {item.address && <p className="text-ps-200">{item.address}</p>}
         {item.description && (
-          <p className="mt-5 max-w-[56ch] text-ps-100">{item.description}</p>
+          <p className="mt-5 max-w-[56ch] whitespace-pre-line text-ps-100">
+            {item.description}
+          </p>
         )}
         <p className="mt-5 text-ps-100">{categoryLabels[item.category]}</p>
         <p className="text-ps-100">{formatDeadline(item.pickupUntil)}</p>
@@ -156,11 +159,6 @@ function StatusMessage({ text }: { text: string }) {
       {text}
     </p>
   )
-}
-
-// An announced package that nobody reserved in time. The server marks it as expired later.
-function isPastDeadline({ status, pickupUntil }: Package) {
-  return status === 'announced' && new Date(pickupUntil) <= new Date()
 }
 
 export default PackagePage

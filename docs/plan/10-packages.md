@@ -116,7 +116,49 @@ Set by the server, not by the donator:
 - **Refresh**: every 15 seconds, so the status bar moves by itself.
 - **Texts for the states**: loading "Loading package…"; unknown package "This package
   does not exist." with the link back; failure: the error message with "Try again".
+- A deadline on an earlier day, of an older package, is written with its date, for
+  example "Pick up until 14 December 15:12".
 - Reserving is added to this page in step 6.
+
+## Donator's dashboard (`/dashboard`), approved 2026-12-17
+1. **"Your packages" list**: each package on its own row, with two tabs, Active and
+   Finished.
+2. **Editing**: the row opens into an edit form in place.
+3. **Cancelling**: "Cancel" asks "Cancel this package?" in the row, with "Yes, cancel"
+   and "Keep it".
+4. **Pickup deadline in the form**: a time field only, filled with the donator's
+   closing time, with "today" or "tomorrow" shown next to it automatically.
+
+### Details
+- Page title "Dashboard". Other roles see "Your dashboard is coming soon." until their
+  steps (recipient 6, volunteer 7, admin 11).
+- **Section "Announce a package"**
+  | Field | Notes |
+  |---|---|
+  | Title | |
+  | Category | one choice: Bakery, Meals, Groceries, Other |
+  | Description | hint "Optional. The contents stay a surprise." |
+  | Price | one choice: "Free" or "Symbolic price" |
+  | Price in KM | shown for a symbolic price; hint "At most 10 KM"; a comma is accepted as the decimal sign, such as 2,50 |
+  | Pick up until | time field, filled with the closing time; "today" or "tomorrow" next to it |
+  | How many | number, starts at 1; hint "Up to 20 identical packages" |
+  - Button "Announce". After success: "Announced." for one package or, for example,
+    "Announced 5 packages.", and the form returns to its starting values.
+  - The chosen time means today when it is still ahead, otherwise tomorrow.
+  - Without a pickup pin, instead of the form: "Set your pickup location in Settings
+    before posting a package." with a link "Open Settings".
+- **Section "Your packages"**
+  - Active: announced, reserved, preparing, ready, in delivery. Finished: picked up,
+    delivered, cancelled, expired. Newest first.
+  - A row shows the title, status, category, price and deadline. An announced package
+    whose deadline has passed stays under Active with the status "Deadline passed", so
+    the donator can give it a new deadline or cancel it.
+  - Actions on a row: "View" (the package's page), "Edit" (only while announced),
+    "Cancel" (while active).
+  - The edit form has the same fields without "How many", and the buttons "Save" and
+    "Close".
+  - Empty texts: Active "You have no active packages."; Finished "Nothing here yet."
+  - The list checks for changes every 15 seconds.
 
 ## Build order inside step 5
 | Prompt | Builds |

@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { accountDeletionSchema } from '@zfw/shared'
+import FormSection from '../../components/ui/FormSection.tsx'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import { useDeleteAccount } from '../../hooks/useSettings.ts'
-import SettingsSection from './SettingsSection.tsx'
-import { useSettingsForm } from './useSettingsForm.ts'
+import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 
 const emptyValues = { password: '' }
 
 function DeleteAccountSection() {
-  const { register, errors, sectionProps } = useSettingsForm({
+  const { register, errors, sectionProps } = useSubmitForm({
     resolver: zodResolver(accountDeletionSchema),
     defaultValues: emptyValues,
     mutation: useDeleteAccount(),
@@ -16,7 +16,7 @@ function DeleteAccountSection() {
   })
 
   return (
-    <SettingsSection
+    <FormSection
       title="Delete account"
       button="Delete my account"
       buttonVariant="danger"
@@ -31,7 +31,7 @@ function DeleteAccountSection() {
         autoComplete="current-password"
         error={errors.password?.message}
       />
-    </SettingsSection>
+    </FormSection>
   )
 }
 
