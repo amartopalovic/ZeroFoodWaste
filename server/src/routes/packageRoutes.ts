@@ -1,6 +1,11 @@
-import { packageEditSchema, packagePostSchema } from '@zfw/shared'
+import {
+  packageEditSchema,
+  packagePostSchema,
+  packageStatusSchema,
+} from '@zfw/shared'
 import { Router } from 'express'
 import * as packageController from '../controllers/packageController.ts'
+import * as reservationController from '../controllers/reservationController.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireRole } from '../middleware/requireRole.ts'
 import { validateBody } from '../validators/validateBody.ts'
@@ -30,6 +35,18 @@ packageRoutes.post(
   '/:id/cancel',
   requireRole('donator', 'admin'),
   packageController.cancel,
+)
+
+packageRoutes.patch(
+  '/:id/status',
+  requireRole('donator'),
+  validateBody(packageStatusSchema),
+  reservationController.setPackageStatus,
+)
+packageRoutes.post(
+  '/:id/reservation',
+  requireRole('recipient'),
+  reservationController.reserve,
 )
 
 export default packageRoutes

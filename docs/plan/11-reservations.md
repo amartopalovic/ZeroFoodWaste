@@ -1,0 +1,79 @@
+# 11 — Reservations
+
+Status: decisions approved by Amar on 2026-12-17 (decision 5 confirmed by building it
+as written). The "Details" sections hold implementation details that follow from the
+decisions and may be adjusted during the build.
+
+## Approved decisions
+1. **Pickup code**: 4 digits, such as 4827.
+2. **What the donator sees about who reserved**: only the recipient's name. Never the
+   phone number or email.
+3. **When a recipient cancels**: the package becomes available to others again.
+4. **Order of the donator's steps**: flexible. The donator may skip "Preparing" and go
+   straight to "Ready", and may confirm the pickup code as soon as the package is
+   reserved.
+5. **"One package per business per day"**: this limits a
+   recipient, not a donator. It is counted by calendar day, and a cancelled reservation
+   does not count. A donator can post as many packages a day as they like.
+
+Already decided elsewhere: one active reservation per recipient at a time, and the
+recipient can cancel until the package is Ready for pickup (03); a recipient may take one
+package per donator per day (05); the donator sets Preparing and Ready, and confirming
+the pickup code sets Picked up, which is final when the recipient collected it (05); a
+donator can cancel a package even after it is reserved (05); deleting an account cancels
+the user's open reservations (09). Delivery by a volunteer, and the choice between
+collecting and delivery, is step 7: in step 6 every reservation is collected in person.
+
+## Rules
+- **Reserving**: recipients only, for a package that is announced and whose deadline has
+  not passed. The package becomes Reserved and gets a pickup code. If two recipients
+  reserve the same package at the same moment, only one succeeds.
+- **Refusals**, each with its own message:
+  | Case | Message |
+  |---|---|
+  | The recipient already has an active reservation | "You already have an active reservation. Collect or cancel it first." |
+  | The recipient already took a package from this business today | "You can take one package per business per day." |
+  | The package was reserved, cancelled or expired meanwhile | "This package is no longer available." |
+- **Active reservation** means reserved, preparing or ready: not yet picked up, not
+  cancelled.
+- **Recipient cancels**: allowed while the package is Reserved or Preparing, not once it
+  is Ready for pickup. The package becomes Announced again if its deadline has not passed.
+- **Donator's steps**: Reserved to Preparing, Reserved to Ready, Preparing to Ready.
+- **Confirming the pickup code**: by the package's owner, while the package is Reserved,
+  Preparing or Ready. The right code sets Picked up. A wrong code is reported under the
+  field with "This is not the right code."
+- **Donator cancels a reserved package**: the reservation is cancelled with it.
+- **Deleting accounts**: a recipient's active reservations are cancelled and those
+  packages become available again; a donator's packages are cancelled together with
+  their reservations.
+- **A day** is a calendar day in Sarajevo's time zone.
+- **A reservation that ends after the package's deadline** (cancelled by the recipient,
+  or the recipient's account deleted) leaves the package Expired, not available.
+- **The admin** can cancel a reserved package, but cannot set Preparing or Ready or
+  confirm a pickup. Those belong to the business.
+- **Wrong pickup codes** are not limited in number.
+
+## Who sees what
+| | Sees |
+|---|---|
+| The recipient who reserved | the pickup code, the status bar, "Cancel reservation" while allowed, and the business's phone number if it has one |
+| The donator who owns the package | the recipient's name and the status. Never the pickup code: the recipient tells it at the counter |
+| The admin | the recipient's name and the status |
+| Everyone else | the package's details and "This package is no longer available." |
+
+## Details
+- **API** (see 05): `POST /api/packages/:id/reservation`,
+  `GET /api/reservations/mine`, `POST /api/reservations/:id/cancel`,
+  `POST /api/reservations/:id/confirm-pickup`, `PATCH /api/packages/:id/status`.
+- A reservation records the package, the recipient, the pickup code, and the time of
+  each status change.
+- The answer for a package includes the viewer's own reservation when they are the
+  recipient, and the recipient's name when they are the owner or the admin.
+
+## Build order inside step 6
+| Prompt | Builds |
+|---|---|
+| 6.1 | Server: reserving with the limits, cancelling, the pickup code, the status changes, with tests |
+| 6.2 | Client: "Reserve" on the package's page, the pickup code and "Cancel reservation" |
+| 6.3 | Client: the recipient's dashboard with their reservations and history |
+| 6.4 | Client: the donator's side, with "Preparing", "Ready" and confirming the pickup code |

@@ -1,11 +1,10 @@
 import type { LoginData, SignupData } from '@zfw/shared'
 import bcrypt from 'bcryptjs'
-import { mongo } from 'mongoose'
 import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
+import { getDuplicateFields } from '../utils/duplicateKey.ts'
 
 const HASH_ROUNDS = 10
-const DUPLICATE_KEY_CODE = 11000
 
 export const BLOCKED_MESSAGE =
   'Your account is blocked. Contact the administrator.'
@@ -32,12 +31,7 @@ export async function signUp({ password, ...data }: SignupData) {
     return await User.create({ ...data, passwordHash })
   } catch (error) {
     // Two signups with the same email at the same moment: the database refuses the second.
-    if (
-      error instanceof mongo.MongoServerError &&
-      error.code === DUPLICATE_KEY_CODE
-    ) {
-      throw emailTakenError()
-    }
+    if (getDuplicateFields(error)) throw emailTakenError()
     throw error
   }
 }

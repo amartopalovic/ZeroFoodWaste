@@ -2,9 +2,15 @@ import type {
   PackageEditData,
   PackagePostData,
   PackageStatus,
+  ReservationStatus,
 } from '@zfw/shared'
-import { isObjectIdOrHexString } from 'mongoose'
+import { isObjectIdOrHexString, type QueryFilter } from 'mongoose'
 import { Package, type PackageDocument } from '../models/Package.ts'
+import {
+  ACTIVE_RESERVATION_STATUSES,
+  Reservation,
+  type ReservationDocument,
+} from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 
@@ -97,6 +103,11 @@ export async function cancelPackage(user: UserDocument, id: string) {
   if (!cancelled) {
     throw new AppError(409, 'This package can no longer be cancelled.')
   }
+  await changeReservationStatus(
+    { package: item._id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
+    'cancelled',
+    user.role === 'admin' ? 'admin' : 'donator',
+  )
   return cancelled
 }
 
@@ -105,10 +116,33 @@ export async function cancelOpenPackagesOf(donator: UserDocument) {
     { donator: donator._id, status: { $in: OPEN_STATUSES } },
     { status: 'cancelled' },
   )
+  await changeReservationStatus(
+    { donator: donator._id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
+    'cancelled',
+    'donator',
+  )
+}
+
+// Changes the status of the reservations that match, in one step with the check, and records
+// the time. Answers whether there was any.
+export async function changeReservationStatus(
+  filter: QueryFilter<ReservationDocument>,
+  status: ReservationStatus,
+  cancelledBy?: ReservationDocument['cancelledBy'],
+) {
+  const { modifiedCount } = await Reservation.updateMany(filter, {
+    $set: { status, ...(cancelledBy && { cancelledBy }) },
+    $push: { statusHistory: { status, at: new Date() } },
+  })
+  return modifiedCount > 0
+}
+
+export function requireOwner(user: UserDocument, item: PackageDocument) {
+  if (!item.donator.equals(user._id)) {
+    throw new AppError(403, 'You can change only your own packages.')
+  }
 }
 
 function requireOwnerOrAdmin(user: UserDocument, item: PackageDocument) {
-  if (user.role !== 'admin' && !item.donator.equals(user._id)) {
-    throw new AppError(403, 'You can change only your own packages.')
-  }
+  if (user.role !== 'admin') requireOwner(user, item)
 }
