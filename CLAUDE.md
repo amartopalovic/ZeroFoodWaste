@@ -28,7 +28,13 @@ TypeScript everywhere, strict mode.
 Use only these libraries. Any other dependency needs my approval first.
 
 ## Structure
-- client/, server/, shared/ at the root, each app with its own package.json.
+- npm workspace: the root package.json lists client/, server/ and shared/, each
+  with its own package.json. One node_modules install and one package-lock.json,
+  both at the root.
+- shared/ is the internal package @zfw/shared. Client and server import it by
+  that name. It is used as TypeScript source, with no build step.
+- In development, Vite forwards every request starting with /api to the server
+  on port 3000.
 - Server follows MVC inside server/src/: models, controllers, routes, services,
   middleware, validators, config, utils, types. Controllers stay thin;
   business logic lives in services.
@@ -60,8 +66,14 @@ data model, API design, UI/UX, roles and permissions, or scope. Small details
 - End every task with a summary of the files created or changed.
 
 ## Commands
+Run at the repository root:
+- npm install: install the dependencies of all three packages (only run it here)
+- npm run dev:client: start the client development server
+- npm run dev:server: start the server on port 3000 and restart it on changes
+- npm run lint: check the code of all three packages with ESLint
+- npm run typecheck: check the TypeScript types of all three packages
+
 Run inside client/:
-- npm install: install the dependencies
 - npm run dev: start the development server
 - npm run build: type-check and build for production into client/dist/
 - npm run lint: check the code with ESLint
@@ -69,9 +81,13 @@ Run inside client/:
 - npm run typecheck: check the TypeScript types only
 
 Run inside server/:
-- npm install: install the dependencies
 - npm run dev: start the server on port 3000 and restart it on changes
 - npm run start: start the server without watching for changes
+- npm run lint: check the code with ESLint
+- npm run format: format the code with Prettier
+- npm run typecheck: check the TypeScript types only
+
+Run inside shared/:
 - npm run lint: check the code with ESLint
 - npm run format: format the code with Prettier
 - npm run typecheck: check the TypeScript types only

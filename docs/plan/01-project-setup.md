@@ -70,6 +70,10 @@ ZeroFoodWaste/
 - **Git**: a commit after every step Amar approves, pushed to a private GitHub repo
   as a backup (`amartopalovic/ZeroFoodWaste`).
 
-## Not decided yet
-- How `shared/` is wired into client and server (import setup), decided when the
-  project is scaffolded.
+## Workspace (approved 2026-12-16)
+- **npm workspaces**: a root package.json lists `client`, `server` and `shared`. One
+  `npm install` at the root installs everything, with one lock file and one copy of Zod.
+  `client/` and `server/` keep their own package.json.
+- **`shared/`** is a small internal package that client and server import by name.
+- **Client to server in development**: Vite forwards every `/api` request to the server
+  on port 3000. No `cors` library.
