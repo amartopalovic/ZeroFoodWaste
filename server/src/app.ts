@@ -1,10 +1,18 @@
 import express from 'express'
+import helmet from 'helmet'
+import { errorHandler } from './middleware/errorHandler.ts'
+import { notFound } from './middleware/notFound.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 
 const app = express()
 
+app.use(helmet())
 app.use(express.json())
 
 app.use('/api/health', healthRoutes)
+
+// These two stay last: unknown addresses first, then every error.
+app.use('/api', notFound)
+app.use(errorHandler)
 
 export default app

@@ -49,6 +49,16 @@ Use only these libraries. Any other dependency needs my approval first.
   middleware, validators, config, utils, types. Controllers stay thin;
   business logic lives in services.
 
+## Server conventions
+- Configuration comes only from server/src/config/config.ts, which loads
+  server/.env and checks it with Zod at startup. Nothing else reads process.env.
+- Expected errors are thrown as AppError (server/src/utils/AppError.ts) with an
+  HTTP status code and a message. Controllers never build error answers.
+- The central errorHandler middleware answers every error as JSON:
+  {"message": "..."}. Zod validation errors answer 400 and add
+  "errors": [{"field": "...", "message": "..."}]. Unexpected errors are logged,
+  answer 500 and never show internal details.
+
 ## Styling
 - Tailwind classes for everything normal. Custom CSS only where Tailwind
   cannot express an effect cleanly (first case: the homepage hero).
@@ -71,7 +81,8 @@ data model, API design, UI/UX, roles and permissions, or scope. Small details
 - Do exactly what the prompt's scope says. Nothing listed as out of scope.
 - Never commit or push on your own. Commit only when I say a step is approved.
 - Secrets live in .env files, which are never committed and never printed.
-  Keep .env.example up to date with the variable names only.
+  Keep .env.example up to date with the variable names and safe example values,
+  never real secrets.
 - npm is the package manager. ESLint and Prettier check and format the code.
 - End every task with a summary of the files created or changed.
 

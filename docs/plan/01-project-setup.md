@@ -68,6 +68,9 @@ client/src/
 - **File uploads**: none in the first version (no package photos).
 - **Timed actions** (expiring unreserved packages, the 10-minute "no volunteer"
   notice): node-cron, a scheduler on the server that runs every minute.
+- **Environment variables**: loaded from `server/.env` with Node's built-in support.
+  No `dotenv` library.
+- **Security headers**: the `helmet` library.
 
 ## Environment (approved 2026-12-16)
 - **Node**: version 26 (LTS), with npm 11. It is the default in new terminals.
