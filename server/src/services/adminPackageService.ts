@@ -1,4 +1,5 @@
 import type { PackageListQuery } from '@zfw/shared'
+import type { Types } from 'mongoose'
 import { Package } from '../models/Package.ts'
 import { Reservation } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
@@ -28,10 +29,9 @@ export async function removePackage(admin: UserDocument, id: string) {
   if (OPEN_STATUSES.includes(status)) await cancelPackage(admin, id)
 
   // The reservation knows first when a package is collected.
-  const ofThisPackage = { package: _id }
   if (
     status === 'inDelivery' ||
-    (await Reservation.exists({ ...ofThisPackage, status: 'inDelivery' }))
+    (await Reservation.exists({ package: _id, status: 'inDelivery' }))
   ) {
     throw new AppError(
       409,
@@ -39,7 +39,13 @@ export async function removePackage(admin: UserDocument, id: string) {
     )
   }
 
-  // The package goes last, so that the admin can try again if something fails in between.
+  await deletePackage(_id)
+}
+
+// In any status, and without telling anyone
+export async function deletePackage(_id: Types.ObjectId) {
+  const ofThisPackage = { package: _id }
+  // The package goes last, so that this can be tried again if something fails in between.
   await Reservation.deleteMany(ofThisPackage)
   await Package.deleteOne({ _id })
   // Someone who was reserving the package while it was cancelled may have added one more.

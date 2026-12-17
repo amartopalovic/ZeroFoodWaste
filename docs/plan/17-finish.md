@@ -65,6 +65,75 @@ script (06).
   east and keep the same spacing at every zoom. More than about nine at one place
   would not fit on a phone without moving the map.
 
+## The demo data (step 12.3), approved 2026-12-17
+1. **Demo accounts are marked by their email**: every one ends in
+   `@demo.zerofoodwaste.test`. There is no new field in the data model, and `.test`
+   addresses can never receive mail.
+2. **The shared password is fixed**, written in the script and in the README:
+   `DemoPass2026`.
+3. **Deadlines**: the demo packages' pickup deadlines fall between two and six hours
+   after the moment the script is run.
+4. **Things in progress**: besides the eight available packages, the script creates one
+   package reserved for pickup, one waiting for a volunteer, one collected and one
+   delivered, so that the dashboards and the statistics are not empty.
+
+### Details
+- **Commands**, run by Amar in the server folder like `npm run create-admin`:
+  `npm run demo-data` and `npm run remove-demo-data`. They use the database of
+  `server/.env`. Claude Code never runs them on that database.
+- **Accounts** (the user's name, then what belongs to it):
+  | Email (before `@demo.zerofoodwaste.test`) | Name | Details |
+  |---|---|---|
+  | business1 | Demo Donator 1 | Demo Pekara Baščaršija, "Baščaršija, Sarajevo" |
+  | business2 | Demo Donator 2 | Demo Bistro Marijin Dvor, "Marijin Dvor, Sarajevo" |
+  | business3 | Demo Donator 3 | Demo Market Grbavica, "Grbavica, Sarajevo" |
+  | business4 | Demo Donator 4 | Demo Slastičarna Koševo, "Koševo, Sarajevo" |
+  | business5 | Demo Donator 5 | Demo Restoran Ilidža, "Ilidža, Sarajevo" |
+  | business6 | Demo Donator 6 | Demo Pekara Dobrinja, "Dobrinja, Sarajevo" |
+  | recipient1 | Demo Recipient 1 | organization "Demo Udruženje Solidarnost" |
+  | recipient2 | Demo Recipient 2 | citizen, delivery location "Čengić Vila, Sarajevo" |
+  | recipient3 | Demo Recipient 3 | citizen, delivery location "Alipašino Polje, Sarajevo" |
+  | volunteer1 | Demo Volunteer 1 | |
+  Every business has a map pin in its neighbourhood. Phone numbers are invented and
+  plainly not real.
+- **Three recipients instead of two**: recipients 1 and 2 each start with an active
+  reservation, and a recipient can have only one. Recipient 3 starts with nothing, so
+  that reserving can be shown at the demo.
+- **Available packages** (eight): at business 1 two identical "Bread and pastry bag"
+  (bakery, free); business 2 "Lunch surprise" (meals, 3.00 KM); business 3 "Fruit and
+  vegetable box" (groceries, 2.00 KM); business 4 "Cake box" (other, 2.50 KM);
+  business 5 "Dinner for two" (meals, free); business 6 "Morning pastry bag" (bakery,
+  1.00 KM) and "Burek box" (meals, free).
+- **In progress**: "Soup and bread" at business 2, reserved by recipient 1 for pickup;
+  "Sweet surprise" at business 4, reserved by recipient 2 with delivery, no volunteer
+  yet. **Finished**: "Bread bag" at business 1, collected by recipient 1; "Grocery
+  bag" at business 3, delivered to recipient 2 by the volunteer.
+- **Made through the same rules as real use**, so the pickup codes, the statuses and
+  the notifications are as they would be after real clicks.
+- **Running it again** keeps the accounts and replaces the demo packages, their
+  reservations and the demo accounts' notifications with fresh ones.
+- **Removing** deletes the demo packages with their reservations, ends what demo
+  accounts have open on other people's packages the way deleting an account does,
+  then deletes the demo accounts and their notifications. Nothing else is touched.
+- **What the commands print**: the name of the database, never its address or
+  password, then what was created or removed, and the demo emails and password.
+- **Filled in during the build**: "Bread bag" is bakery and free, "Grocery bag"
+  groceries at 2.00 KM, "Soup and bread" meals at 2.00 KM, "Sweet surprise" other at
+  1.50 KM. Closing times are between 20:00 and 23:00. Phone numbers look like
+  +387 00 000 001. Deadlines are rounded up to five minutes.
+- **Real users' notifications stay.** Every run of `demo-data` tells real volunteers
+  about the two delivery requests, and those notices stay after removal.
+- **Real people waiting for a demo package** are told that the business cancelled it,
+  on removal and when `demo-data` is run again.
+- **A delivery in progress stops both commands**: when a demo account is part of a real
+  business's package that is In delivery, nothing is changed and the command names
+  the package and the account. This follows the rule for deleting an account.
+- **Running `demo-data` again** also unblocks demo accounts, turns their notification
+  switches back on and ends what they have open on real packages.
+- The fixed password means that anyone who has the repository can log in to the demo
+  accounts on a database where the script was run. The README says to remove the demo
+  data when it is not needed.
+
 ## Build order inside step 12
 | Prompt | Builds |
 |---|---|

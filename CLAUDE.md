@@ -152,6 +152,10 @@ Run inside server/:
 - npm run start: start the server without watching for changes
 - npm run create-admin: create the admin account from ADMIN_NAME, ADMIN_EMAIL and
   ADMIN_PASSWORD in server/.env; if the email already has an account, change nothing
+- npm run demo-data: fill the database of server/.env with the demo accounts and
+  packages; if they already exist, keep the accounts and replace the packages
+- npm run remove-demo-data: remove the demo accounts and packages from the database of
+  server/.env, and nothing else
 - npm run lint: check the code with ESLint
 - npm run format: format the code with Prettier
 - npm run typecheck: check the TypeScript types only

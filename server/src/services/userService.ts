@@ -51,6 +51,11 @@ export async function deleteAccount(
   if (!(await isPasswordOf(user, password))) {
     throw fieldError('password', 'This is not your password.')
   }
+  await removeAccount(user)
+}
+
+// Without asking for the password. Ends what the user has open, and then deletes them.
+export async function removeAccount(user: UserDocument) {
   // First, so that nothing open is left behind if something fails in between.
   await cancelOpenPackagesOf(user, 'donator')
   await cancelWaitingReservationsOf(user, 'recipient')

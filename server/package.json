@@ -7,6 +7,8 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "create-admin": "tsx src/createAdmin.ts",
+    "demo-data": "tsx src/demoData.ts",
+    "remove-demo-data": "tsx src/removeDemoData.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc -b",
