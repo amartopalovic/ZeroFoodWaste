@@ -41,23 +41,23 @@ const phoneSchema = z
 // removes the saved one.
 const everyoneSchema = z.object({ name: nameSchema, phone: phoneSchema })
 
-const donatorSchema = everyoneSchema.extend({
+const businessSchema = everyoneSchema.extend({
   businessName: requiredName('business'),
   closingTime: z
     .string('Enter a time such as 21:00.')
     .regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Enter a time such as 21:00.'),
   address: addressSchema,
-  pickupPin: pinSchema,
 })
+
+const donatorSchema = businessSchema.extend({ pickupPin: pinSchema })
 
 const recipientSchema = everyoneSchema.extend({
   deliveryAddress: addressSchema,
   deliveryPin: pinSchema,
 })
 
-const organizationSchema = recipientSchema.extend({
-  organizationName: requiredName('organization'),
-})
+const organizationName = requiredName('organization')
+const organizationSchema = recipientSchema.extend({ organizationName })
 
 // Every field that some role can edit
 export type ProfileData = Partial<
@@ -67,12 +67,11 @@ export type ProfileData = Partial<
     }
 >
 
+type UserKind = { role: Role; recipientType?: RecipientType | null }
+
 // The fields this user may edit. Anything else in a request is dropped, except a
 // notification switch of another role, which is refused.
-export function getProfileSchema(user: {
-  role: Role
-  recipientType?: RecipientType | null
-}): z.ZodType<ProfileData> {
+export function getProfileSchema(user: UserKind): z.ZodType<ProfileData> {
   const preferences = {
     notificationPreferences: getNotificationPreferencesSchema(user.role),
   }
@@ -85,6 +84,27 @@ export function getProfileSchema(user: {
       : recipientSchema.extend(preferences).partial()
   }
   return everyoneSchema.extend(preferences).partial()
+}
+
+// What the admin may change on a user. Only the texts about the person and their business or
+// organization: not where a recipient lives, the pins or the notification switches.
+export type UserEditData = Partial<
+  z.infer<typeof businessSchema> & {
+    organizationName: string
+    blocked: boolean
+  }
+>
+
+// The fields the admin may change on this user. Anything else in a request is dropped.
+export function getUserEditSchema(user: UserKind): z.ZodType<UserEditData> {
+  const blocked = z.boolean('Choose whether the user is blocked.')
+  if (user.role === 'donator') {
+    return businessSchema.extend({ blocked }).partial()
+  }
+  if (user.role === 'recipient' && user.recipientType === 'organization') {
+    return everyoneSchema.extend({ organizationName, blocked }).partial()
+  }
+  return everyoneSchema.extend({ blocked }).partial()
 }
 
 const currentPasswordMessage = 'Enter your current password.'

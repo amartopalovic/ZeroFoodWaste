@@ -21,10 +21,10 @@ import { getSarajevoDay } from '../utils/sarajevoDay.ts'
 import { toPackageAnswer } from '../utils/toPackageAnswer.ts'
 import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
 import {
-  notifyCancelled,
   notifyOnItsWay,
   notifyPreparing,
   notifyReady,
+  notifyReservationCancelled,
   notifyReserved,
 } from './notificationService.ts'
 import {
@@ -167,13 +167,16 @@ export async function cancelReservation(recipient: UserDocument, id: string) {
     throw new AppError(409, 'This reservation can no longer be cancelled.')
   }
   await releasePackage(reservation.package)
-  await notifyCancelled(cancelled)
+  await notifyReservationCancelled(cancelled)
   return getOwnReservation(recipient, reservation._id)
 }
 
-// When a recipient deletes their account, also a package that is ready becomes available.
-// A package in delivery stays as it is.
-export async function cancelWaitingReservationsOf(recipient: UserDocument) {
+// When a recipient deletes their account, or the admin blocks them, also a package that is
+// ready becomes available. A package in delivery stays as it is.
+export async function cancelWaitingReservationsOf(
+  recipient: UserDocument,
+  cancelledBy: 'recipient' | 'admin',
+) {
   const active = await Reservation.find({
     recipient: recipient._id,
     status: { $in: WAITING_RESERVATION_STATUSES },
@@ -182,11 +185,11 @@ export async function cancelWaitingReservationsOf(recipient: UserDocument) {
     const cancelled = await changeReservationStatus(
       { _id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
-      { cancelledBy: 'recipient' },
+      { cancelledBy },
     )
     if (cancelled) {
       await releasePackage(packageId)
-      await notifyCancelled(cancelled)
+      await notifyReservationCancelled(cancelled)
     }
   }
 }

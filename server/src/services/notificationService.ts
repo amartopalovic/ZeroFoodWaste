@@ -108,26 +108,32 @@ export function notifyReady(reservation: ReservationDocument) {
   })
 }
 
-// Tells everyone except the one who cancelled.
-export function notifyCancelled(reservation: ReservationDocument) {
+// When the donator or the admin has cancelled the package itself
+export function notifyPackageCancelled(reservation: ReservationDocument) {
+  return notify(reservation, (item) => [
+    {
+      to: { _id: reservation.recipient },
+      group: 'reservationUpdates',
+      type: 'packageCancelled',
+      message: sentence(
+        reservation.cancelledBy === 'admin'
+          ? `${item.title} was cancelled by the admin`
+          : `${item.businessName} cancelled ${item.title}`,
+      ),
+    },
+    ...toCancelledVolunteer(reservation, item),
+  ])
+}
+
+// When only the reservation was cancelled, by the recipient or because the admin blocked them
+export function notifyReservationCancelled(reservation: ReservationDocument) {
   return notify(reservation, async (item) => [
-    reservation.cancelledBy === 'recipient'
-      ? {
-          to: { _id: reservation.donator },
-          group: 'packageReservations',
-          type: 'reservationCancelled',
-          message: await describeCancelledReservation(reservation, item),
-        }
-      : {
-          to: { _id: reservation.recipient },
-          group: 'reservationUpdates',
-          type: 'packageCancelled',
-          message: sentence(
-            reservation.cancelledBy === 'admin'
-              ? `${item.title} was cancelled by the admin`
-              : `${item.businessName} cancelled ${item.title}`,
-          ),
-        },
+    {
+      to: { _id: reservation.donator },
+      group: 'packageReservations',
+      type: 'reservationCancelled',
+      message: await describeCancelledReservation(reservation, item),
+    },
     ...toCancelledVolunteer(reservation, item),
   ])
 }
@@ -161,11 +167,13 @@ const toCancelledVolunteer = (
   })
 
 async function describeCancelledReservation(
-  { recipient }: ReservationDocument,
+  { recipient, cancelledBy }: ReservationDocument,
   { title, status }: PackageDocument,
 ) {
   const text = sentence(
-    `${await getName(recipient)} cancelled their reservation of ${title}`,
+    cancelledBy === 'admin'
+      ? `The reservation of ${title} was cancelled by the admin`
+      : `${await getName(recipient)} cancelled their reservation of ${title}`,
   )
   // After its deadline the package has expired, and nobody can reserve it again.
   return status === 'expired' ? text : `${text} It is available again.`
@@ -282,9 +290,11 @@ async function write(
   item: PackageDocument,
   { to, group, type, message }: Notice,
 ) {
-  // A deleted account is not found, and a switch that is missing is on.
+  // A deleted account is not found, a blocked user is told nothing, and a switch that is
+  // missing is on.
   const users = await User.find({
     ...to,
+    blocked: { $ne: true },
     [`notificationPreferences.${group}`]: { $ne: false },
   }).select('_id')
   await Notification.insertMany(

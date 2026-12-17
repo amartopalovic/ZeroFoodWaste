@@ -29,7 +29,7 @@ to the package it refers to, and whether it was read (04); the routes are
 ## Switches (approved 2026-12-17)
 | Role | Switch | Covers |
 |---|---|---|
-| Donator | "Reservations of my packages" | reserved; the recipient cancels; expired without being collected |
+| Donator | "Reservations of my packages" | reserved; the recipient cancels; expired without being collected; cancelled because the admin blocked the recipient |
 | Donator | "Deliveries of my packages" | a volunteer accepts; delivered |
 | Recipient | "Updates on my reservation" | being prepared; ready for pickup; cancelled by the business or the admin; expired |
 | Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way; no volunteer after 10 minutes |
@@ -60,6 +60,7 @@ as the recipient and "Emir K." as the volunteer.
 | Recipient | expired (step 9) | "Your reservation of Bread bag expired because it was not collected in time." |
 | Recipient | no volunteer after 10 minutes (step 9) | "No volunteer has accepted the delivery of Bread bag yet. You can collect it yourself with your pickup code." |
 | Volunteer | their delivery expired (step 9) | "The delivery of Bread bag was cancelled." |
+| Donator | the admin blocked the recipient (step 11) | "The reservation of Bread bag was cancelled by the admin. It is available again." |
 
 ## Details
 - **Switches**: all are on for a new account, and a missing value means on. A group that

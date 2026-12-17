@@ -125,7 +125,7 @@ export async function giveUpDelivery(volunteer: UserDocument, id: string) {
   return answer
 }
 
-// When a volunteer deletes their account. A package they already collected stays with them.
+// When a volunteer deletes their account, or the admin blocks them. A package they already collected stays with them.
 export async function giveUpWaitingDeliveryOf(volunteer: UserDocument) {
   const delivery = await Reservation.findOne({
     ...waiting,

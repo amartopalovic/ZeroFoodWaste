@@ -52,8 +52,8 @@ export async function deleteAccount(
     throw fieldError('password', 'This is not your password.')
   }
   // First, so that nothing open is left behind if something fails in between.
-  await cancelOpenPackagesOf(user)
-  await cancelWaitingReservationsOf(user)
+  await cancelOpenPackagesOf(user, 'donator')
+  await cancelWaitingReservationsOf(user, 'recipient')
   await giveUpWaitingDeliveryOf(user)
   // Last, because a package that waited until now may have been collected at this moment.
   // Whoever has one in delivery has nothing that the lines above could have changed.

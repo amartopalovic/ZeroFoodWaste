@@ -13,7 +13,7 @@ import {
 } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
-import { notifyCancelled, notifyExpired } from './notificationService.ts'
+import { notifyExpired, notifyPackageCancelled } from './notificationService.ts'
 
 // A package expires this long after its pickup deadline.
 const EXPIRY_DELAY_MS = 2 * 60 * 60 * 1000
@@ -112,7 +112,7 @@ export async function cancelPackage(user: UserDocument, id: string) {
   )
 
   if (await followPickup(item)) throw notCancellableError()
-  if (reservation) await notifyCancelled(reservation)
+  if (reservation) await notifyPackageCancelled(reservation)
   return cancelled
 }
 
@@ -132,8 +132,16 @@ async function followPickup({ _id }: PackageDocument) {
 const notCancellableError = () =>
   new AppError(409, 'This package can no longer be cancelled.')
 
-// A package that is in delivery stays as it is.
-export async function cancelOpenPackagesOf(donator: UserDocument) {
+// When a donator deletes their account, or the admin blocks them. A package that is in
+// delivery stays as it is.
+export async function cancelOpenPackagesOf(
+  donator: UserDocument,
+  cancelledBy: 'donator' | 'admin',
+) {
+  const open = await Package.find({
+    donator: donator._id,
+    status: { $in: OPEN_STATUSES },
+  })
   await Package.updateMany(
     { donator: donator._id, status: { $in: OPEN_STATUSES } },
     { status: 'cancelled' },
@@ -142,13 +150,14 @@ export async function cancelOpenPackagesOf(donator: UserDocument) {
     changeReservationStatus(
       { donator: donator._id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
-      { cancelledBy: 'donator' },
+      { cancelledBy },
     )
   let reservation = await cancelNextReservation()
   while (reservation) {
-    await notifyCancelled(reservation)
+    await notifyPackageCancelled(reservation)
     reservation = await cancelNextReservation()
   }
+  for (const item of open) await followPickup(item)
 }
 
 // Expires every package that nobody collected in time, together with its reservation.

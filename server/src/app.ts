@@ -3,6 +3,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.ts'
 import { notFound } from './middleware/notFound.ts'
+import adminRoutes from './routes/adminRoutes.ts'
 import authRoutes from './routes/authRoutes.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 import deliveryRoutes from './routes/deliveryRoutes.ts'
@@ -24,6 +25,7 @@ app.use('/api/packages', packageRoutes)
 app.use('/api/reservations', reservationRoutes)
 app.use('/api/deliveries', deliveryRoutes)
 app.use('/api/notifications', notificationRoutes)
+app.use('/api/admin', adminRoutes)
 
 // These two stay last: unknown addresses first, then every error.
 app.use('/api', notFound)
