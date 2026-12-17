@@ -6,6 +6,7 @@ import FormError from '../../../components/ui/FormError.tsx'
 import StatusTag from '../../../components/ui/StatusTag.tsx'
 import { type AdminUser, useEditUser } from '../../../hooks/useAdmin.ts'
 import { formatFullDate } from '../../../utils/packageText.ts'
+import { useRowError } from '../listError.ts'
 import RowDetails from '../RowDetails.tsx'
 import EditUserForm from './EditUserForm.tsx'
 import { useRowEditing } from './useRowEditing.ts'
@@ -26,6 +27,7 @@ function UserRow({ user }: { user: AdminUser }) {
   const blockButton = useRef<HTMLButtonElement>(null)
   // Apart from the one of the form, which shows its own errors
   const { mutate, isPending, error, reset } = useEditUser(user.id)
+  const errorMessage = useRowError(error?.message, reset)
 
   // The pressed button is disabled during the request, and after "Yes, block" it is gone with
   // the question. The keyboard then goes to the button that can undo the change. After a
@@ -105,9 +107,9 @@ function UserRow({ user }: { user: AdminUser }) {
         )}
       </div>
 
-      {error && (
+      {errorMessage && (
         <div className="mt-4">
-          <FormError message={error.message} />
+          <FormError message={errorMessage} />
         </div>
       )}
       {isEditing && <EditUserForm user={user} onClose={closeEditing} />}

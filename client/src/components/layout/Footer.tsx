@@ -12,8 +12,9 @@ const links = [
 const loginLink = { label: 'Log in', to: '/login' }
 
 function Footer() {
-  const { user, isPending } = useCurrentUser()
-  const isLoggedOut = !isPending && !user
+  const { user, isPending, error } = useCurrentUser()
+  // Not after a failed check either, when it is not known whether someone is logged in
+  const isLoggedOut = !isPending && !error && !user
   const visibleLinks = isLoggedOut ? [...links, loginLink] : links
 
   return (

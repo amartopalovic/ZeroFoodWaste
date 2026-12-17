@@ -40,8 +40,9 @@ export function canCollect({ status, volunteer }: Reservation) {
 }
 
 // All reservations of the recipient who is logged in, newest first. The key starts with
-// "packages", so that they are loaded again together with the packages.
-export function useMyReservations() {
+// "packages", so that they are loaded again together with the packages. Nothing is loaded
+// for anyone else.
+export function useMyReservations(isRecipient = true) {
   return useQuery({
     queryKey: ['packages', 'reservations'],
     queryFn: async () =>
@@ -50,6 +51,7 @@ export function useMyReservations() {
           '/reservations/mine',
         )
       ).reservations,
+    enabled: isRecipient,
     ...autoRefresh,
   })
 }

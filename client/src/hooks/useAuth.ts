@@ -60,19 +60,33 @@ async function loadCurrentUser(): Promise<CurrentUser> {
   }
 }
 
+// Whether the check may run again by itself: only once it has succeeded. A check that failed
+// waits for "Try again".
+const hasAnswer = (query: { state: { data?: unknown } }) =>
+  query.state.data !== undefined
+
 // The user is null when nobody is logged in. While isPending is true, the app does not know
-// yet whether someone is.
+// yet whether someone is. error is set when the check failed and it is still not known;
+// retry repeats the check.
 export function useCurrentUser() {
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: currentUserKey,
     queryFn: loadCurrentUser,
     retry: false,
+    // A page that appears after the failure must not start the check again.
+    retryOnMount: false,
+    refetchOnWindowFocus: hasAnswer,
+    refetchOnReconnect: hasAnswer,
+    // Without a connection it fails, instead of waiting for one.
+    networkMode: 'always',
   })
 
   return {
     user: data?.user ?? null,
     blockedMessage: data?.blockedMessage,
     isPending,
+    error: isError && data === undefined ? error : null,
+    retry: () => void refetch(),
   }
 }
 
@@ -98,6 +112,8 @@ function useAuthMutation<Data>(path: string) {
     },
     // The request holds the password, so it is not kept after the form is gone.
     gcTime: 0,
+    // Without a connection it fails, instead of waiting for one.
+    networkMode: 'always',
   })
 }
 

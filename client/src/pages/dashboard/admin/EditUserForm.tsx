@@ -6,6 +6,7 @@ import FormError from '../../../components/ui/FormError.tsx'
 import TextField from '../../../components/ui/TextField.tsx'
 import { type AdminUser, useEditUser } from '../../../hooks/useAdmin.ts'
 import { useSubmitForm } from '../../../hooks/useSubmitForm.ts'
+import { useRowError } from '../listError.ts'
 
 // Everything the form can hold. The shared rules keep only what belongs to the user's role.
 const getValues = (user: AdminUser) => ({
@@ -30,13 +31,15 @@ type EditUserFormProps = {
 }
 
 function EditUserForm({ user, onClose }: EditUserFormProps) {
+  const editUser = useEditUser(user.id)
   const { register, errors, sectionProps } = useSubmitForm({
     resolver: getResolver(user),
     defaultValues: getValues(user),
-    mutation: useEditUser(user.id),
+    mutation: editUser,
     getNextValues: getValues,
   })
-  const { onSubmit, isPending, errorMessage, isSaved } = sectionProps
+  const { onSubmit, isPending, isSaved } = sectionProps
+  const errorMessage = useRowError(sectionProps.errorMessage, editUser.reset)
 
   // The browser must not fill in the admin's own details.
   const field = (name: keyof ReturnType<typeof getValues>) => ({

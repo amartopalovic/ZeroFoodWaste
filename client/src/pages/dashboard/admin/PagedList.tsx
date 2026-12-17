@@ -2,6 +2,7 @@ import { type ReactNode, type Ref, useImperativeHandle, useRef } from 'react'
 import ChoiceButtons from '../../../components/ui/ChoiceButtons.tsx'
 import LoadError from '../../../components/ui/LoadError.tsx'
 import type { ListQuery, Pages } from '../../../hooks/useAdmin.ts'
+import { ListErrorContext } from '../listError.ts'
 import Paging from './Paging.tsx'
 import SearchField from './SearchField.tsx'
 
@@ -96,7 +97,9 @@ function PagedList<Filter extends string>({
       <p role="status" className="text-[18px] text-ps-100">
         {message}
       </p>
-      <ul>{children}</ul>
+      <ListErrorContext value={error?.message}>
+        <ul>{children}</ul>
+      </ListErrorContext>
       {data && data.total > 0 && (
         <Paging
           pages={data}

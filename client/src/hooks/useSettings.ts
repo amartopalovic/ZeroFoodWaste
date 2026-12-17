@@ -21,16 +21,20 @@ export function useUpdateProfile() {
       (await api<UserAnswer>('/users/me', { method: 'PATCH', body: data }))
         .user,
     onSuccess: updateCurrentUser,
+    // Without a connection it fails, instead of waiting for one.
+    networkMode: 'always',
   })
 }
 
-// These two requests hold a password, so they are not kept after the form is gone.
+// These two requests hold a password, so they are not kept after the form is gone. Like the
+// one above, they fail at once without a connection.
 
 export function useChangePassword() {
   return useMutation<void, Error, PasswordChangeData>({
     mutationFn: (data) =>
       api('/users/me/password', { method: 'PATCH', body: data }),
     gcTime: 0,
+    networkMode: 'always',
   })
 }
 
@@ -41,5 +45,6 @@ export function useDeleteAccount() {
     mutationFn: (data) => api('/users/me', { method: 'DELETE', body: data }),
     onSuccess: leave,
     gcTime: 0,
+    networkMode: 'always',
   })
 }

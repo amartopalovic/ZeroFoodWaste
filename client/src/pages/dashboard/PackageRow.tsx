@@ -23,6 +23,7 @@ import {
   statusLabels,
 } from '../../utils/packageText.ts'
 import EditPackageForm from './EditPackageForm.tsx'
+import { useRowError } from './listError.ts'
 import PickupForm from './PickupForm.tsx'
 import RowDetails from './RowDetails.tsx'
 
@@ -70,7 +71,7 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
   useKeepFocus(setStatus.isPending)
   const confirmPickup = useConfirmPickup(reservationId ?? '')
   const cancelPackage = useCancelPackage(item.id)
-  const errorMessage =
+  const actionError =
     cancelPackage.error?.message ??
     setStatus.error?.message ??
     // An error about the code is shown under its field.
@@ -83,6 +84,7 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
     setStatus.reset()
     confirmPickup.reset()
   }
+  const errorMessage = useRowError(actionError, clearErrors)
 
   // An action can take the pressed button off the page, alone or with the whole row. The
   // keyboard then goes to the first button that is left, or to the tab.

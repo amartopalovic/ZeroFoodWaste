@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
+import LoginCheckPlaceholder from '../../components/layout/LoginCheckPlaceholder.tsx'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import {
@@ -21,12 +22,12 @@ type AuthPageProps = {
 // logged in, and everyone right after logging in or signing up.
 function AuthPage({ name, title, other, children }: AuthPageProps) {
   usePageTitle(name)
-  const { user, isPending } = useCurrentUser()
+  const { user, isPending, error } = useCurrentUser()
   const [searchParams] = useSearchParams()
   const returnAddress = getReturnAddress(searchParams)
 
-  // Nothing yet, so that the form does not flash for someone who is logged in.
-  if (isPending) return null
+  // Not the form yet, so that it does not flash for someone who is logged in.
+  if (isPending || error) return <LoginCheckPlaceholder name={name} />
   if (user) return <Navigate to={returnAddress ?? '/packages'} replace />
 
   return (

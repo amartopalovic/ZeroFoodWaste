@@ -4,6 +4,7 @@ import FormError from '../../components/ui/FormError.tsx'
 import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import { type Package, useEditPackage } from '../../hooks/usePackages.ts'
 import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
+import { useRowError } from './listError.ts'
 import PackageFields from './PackageFields.tsx'
 import {
   createChangesResolver,
@@ -26,16 +27,18 @@ function EditPackageForm({
 }: EditPackageFormProps) {
   // What the form started from. The package itself can change while the form is open.
   const [saved, setSaved] = useState(item)
+  const editPackage = useEditPackage(item)
   const { register, control, errors, sectionProps } = useSubmitForm({
     resolver: onlyChanges ? createChangesResolver(saved) : editResolver,
     defaultValues: getEditValues(item),
-    mutation: useEditPackage(item),
+    mutation: editPackage,
     getNextValues: (next) => {
       setSaved(next)
       return getEditValues(next)
     },
   })
-  const { onSubmit, isPending, errorMessage, isSaved } = sectionProps
+  const { onSubmit, isPending, isSaved } = sectionProps
+  const errorMessage = useRowError(sectionProps.errorMessage, editPackage.reset)
   useKeepFocus(onlyChanges && isPending)
 
   return (

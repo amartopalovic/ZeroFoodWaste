@@ -24,7 +24,7 @@ const panelButton = 'max-navbar:px-5 max-navbar:py-3 max-navbar:text-[18px]'
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const closeMenu = () => setIsOpen(false)
-  const { user, isPending } = useCurrentUser()
+  const { user, isPending, error } = useCurrentUser()
   const menuButton = useRef<HTMLButtonElement>(null)
   const logOut = useLogOut()
   useKeepFocus(logOut.isPending)
@@ -35,8 +35,9 @@ function Navbar() {
     if (!user) resetLogOut()
   }, [user, resetLogOut])
 
-  // While it is not known whether someone is logged in, neither set of links is shown.
-  const isLoggedOut = !isPending && !user
+  // While it is not known whether someone is logged in, also after a failed check, neither
+  // set of links is shown.
+  const isLoggedOut = !isPending && !error && !user
   // The admin gets no notifications.
   const hasBell = user !== null && user.role !== 'admin'
   const links = user ? userLinks : isLoggedOut ? visitorLinks : []

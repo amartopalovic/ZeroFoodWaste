@@ -1,6 +1,7 @@
 import { type ComponentType, type ReactNode, useRef, useState } from 'react'
 import LoadError from '../../components/ui/LoadError.tsx'
 import PageSection from '../../components/ui/PageSection.tsx'
+import { ListErrorContext } from './listError.ts'
 import Tabs, { type TabsHandle } from './Tabs.tsx'
 
 const tabs = ['Active', 'Finished']
@@ -66,16 +67,18 @@ function TabbedListSection<Item extends { id: string }>({
         <p role="status" className="text-[18px] text-ps-100">
           {message}
         </p>
-        <ul>
-          {items?.map((item) => (
-            <Row
-              key={item.id}
-              item={item}
-              isActive={isActiveTab}
-              onLeave={() => tabsRef.current?.focus()}
-            />
-          ))}
-        </ul>
+        <ListErrorContext value={error?.message}>
+          <ul>
+            {items?.map((item) => (
+              <Row
+                key={item.id}
+                item={item}
+                isActive={isActiveTab}
+                onLeave={() => tabsRef.current?.focus()}
+              />
+            ))}
+          </ul>
+        </ListErrorContext>
       </Tabs>
     </PageSection>
   )

@@ -134,6 +134,81 @@ script (06).
   accounts on a database where the script was run. The README says to remove the demo
   data when it is not needed.
 
+## The check of every page (step 12.4) and its fixes, approved 2026-12-17
+Claude Code checked every page for every role at 390, 768 and 1280 px against an
+in-memory database, changing nothing. It found eleven problems. Amar's decisions:
+1. **All eleven are fixed.**
+2. **When the login check fails**, the page shows the error's message, such as
+   "Something went wrong. Try again in a moment.", with "Try again" in the page's
+   place, and the user stays on the page they opened.
+3. **While the login check runs**, the page's place shows "Loading…".
+4. **The strip on the main page**: the page keeps its loading text until the strip's
+   answer is in, so both appear together.
+
+### The problems
+| # | Problem | Fixed in |
+|---|---|---|
+| 1 | A failed login check led to a blank login page and endless requests | 12.5 |
+| 2 | The login, signup and Settings forms showed nothing without a connection | 12.5 |
+| 3 | Keyboard focus was lost after sending most forms | 12.6 |
+| 4 | Keyboard focus was lost after "Try again" on every list | 12.6 |
+| 5 | Pages were blank while the login check ran | 12.5 |
+| 6 | The strip on the main page arrived late and pushed the page down | 12.5 |
+| 7 | Focus moved to text that showed no focus ring | 12.6 |
+| 8 | A very long user name was cut with "…" in the navbar and the phone menu | 12.6 |
+| 9 | Phone menu: Escape did not close it, and Tab left it for hidden map pins | 12.6 |
+| 10 | The same error showed twice on a dashboard when the server was down | 12.5 |
+| 11 | A map pin's box came late in the Tab order | 12.6 |
+
+### Details of step 12.5
+- **A failed login check** (the server is down or answers with an error): the pages for
+  logged-in users and the login, signup and password pages show the error's message
+  with "Try again" in the page's place. Nobody is sent to the login page because the
+  check failed, and the check is not repeated by itself. The public pages show as
+  usual. The navbar shows no links, as while the check runs.
+- **While the check runs**, those same pages show "Loading…" in the page's place.
+- **Without a connection**, Log in, Sign up and every Settings form fail at once with
+  "The server cannot be reached. Check your connection and try again." Nothing is
+  sent later by itself.
+- **The strip**: for a recipient and a volunteer the main page keeps "Loading
+  packages…" until the strip's answer is in. If that answer fails, the page shows
+  without the strip.
+- **One error, once**: when a row's action fails for the same reason as the reload of
+  its list, the message shows at the list with "Try again" and not again in the row.
+
+- **Found during the build**: a second loop. When the strip's answer failed, showing the
+  page restarted the failed request about twice a second. The strips now stay on the
+  page and are only hidden until the list shows.
+- **"The same reason"** means word for word the list's message. The row then forgets
+  its error, so it does not come back after "Try again".
+- **One move is left on the main page**: when the strip and the list appear together,
+  the "Packages" heading and the map move down once, by the strip's height. Nothing
+  moves after that.
+- **Browser tab during the check**: logged-in pages say "Zero Food Waste"; the login
+  and password pages keep their own titles.
+- **After a failed check** the footer hides its "Log in" link, like the navbar. An
+  error 500 shows the server's own text, "Something went wrong on the server."
+
+### Details of step 12.6
+- **After sending a form** (Log in, Sign up, every Settings section, Announce, the
+  donator's Edit, the admin's Edit user), the keyboard stays on the button that was
+  pressed, on success and on failure.
+- **After "Try again"**: when it fails again, the keyboard stays on "Try again". When
+  it works, the keyboard goes to the start of what was loaded.
+- **Focus ring**: wherever the site itself puts the keyboard on a text or an area, a
+  focus ring shows for someone using the keyboard, and not after a mouse click.
+- **A very long name**: in the phone menu it wraps in full. In the bar on a computer it
+  stays on one line, cut with "…", because the bar has no room for more; the full
+  name shows on hover and is read by screen readers.
+- **Phone menu**: Escape closes it and puts the keyboard on "Menu". When the keyboard
+  leaves the menu with Tab, the menu closes, so nothing hidden under it is reached.
+- **A map pin's box**: opening it with the keyboard puts the keyboard on the first link
+  in the box. Escape closes the box and puts the keyboard back on its pin.
+
+### Not checked
+Only Chrome was used: no Safari, Firefox, real phone or screen reader. The timed
+actions and the hours around midnight were not waited for. The README lists these.
+
 ## Build order inside step 12
 | Prompt | Builds |
 |---|---|
@@ -141,4 +216,6 @@ script (06).
 | 12.2 | Client: each page's code loads when it is opened; pins at the same place |
 | 12.3 | Server: the demo data script and the command that removes it, with tests |
 | 12.4 | A check of every page: loading, empty and error states, phone layout |
-| 12.5 | The README |
+| 12.5 | Client: the failed login check, the waits, the connection messages, the strip |
+| 12.6 | Client: the keyboard fixes and the long user name |
+| 12.7 | The README |

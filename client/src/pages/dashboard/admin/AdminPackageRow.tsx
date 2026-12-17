@@ -17,6 +17,7 @@ import {
   statusLabels,
 } from '../../../utils/packageText.ts'
 import EditPackageForm from '../EditPackageForm.tsx'
+import { useRowError } from '../listError.ts'
 import RowDetails from '../RowDetails.tsx'
 import { useRowEditing } from './useRowEditing.ts'
 
@@ -55,12 +56,14 @@ function AdminPackageRow({
   const removeButton = useRef<HTMLButtonElement>(null)
   const cancelPackage = useCancelPackage(id)
   const removePackage = useRemovePackage(id, onRemoved)
-  const errorMessage =
-    cancelPackage.error?.message ?? removePackage.error?.message
   const clearErrors = () => {
     cancelPackage.reset()
     removePackage.reset()
   }
+  const errorMessage = useRowError(
+    cancelPackage.error?.message ?? removePackage.error?.message,
+    clearErrors,
+  )
 
   const recipientName = getRecipientName(item)
   const deliveryText = getDeliveryText(item)
