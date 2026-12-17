@@ -1,16 +1,9 @@
-import Button from '../../components/ui/Button.tsx'
-import PickupCode from '../../components/ui/PickupCode.tsx'
 import {
   canCollect,
   type ReservationWithPackage,
 } from '../../hooks/useReservations.ts'
-import {
-  formatDate,
-  formatDeadline,
-  formatPrice,
-  statusLabels,
-} from '../../utils/packageText.ts'
-import RowDetails from './RowDetails.tsx'
+import { statusLabels } from '../../utils/packageText.ts'
+import SimpleRow from './SimpleRow.tsx'
 
 const cancelledLabels = {
   recipient: 'Cancelled by you',
@@ -32,30 +25,14 @@ type ReservationRowProps = {
 
 // One of the recipient's own reservations
 function ReservationRow({ item: reservation, isActive }: ReservationRowProps) {
-  const { package: item, pickupCode, createdAt } = reservation
-
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-7 gap-y-4 border-t border-ps-800 py-5 first:border-t-0">
-      <RowDetails
-        title={item.title}
-        status={getStatusLabel(reservation)}
-        extra={
-          canCollect(reservation) &&
-          pickupCode && (
-            <p>
-              Pickup code:{' '}
-              <PickupCode code={pickupCode} className="ml-1 text-[28px]" />
-            </p>
-          )
-        }
-      >
-        {item.businessName} · {formatPrice(item)} ·{' '}
-        {isActive ? formatDeadline(item.pickupUntil) : formatDate(createdAt)}
-      </RowDetails>
-      <Button to={`/packages/${item.id}`} variant="ghost" size="small">
-        View<span className="sr-only"> {item.title}</span>
-      </Button>
-    </li>
+    <SimpleRow
+      item={reservation.package}
+      status={getStatusLabel(reservation)}
+      pickupCode={canCollect(reservation) ? reservation.pickupCode : undefined}
+      isActive={isActive}
+      createdAt={reservation.createdAt}
+    />
   )
 }
 

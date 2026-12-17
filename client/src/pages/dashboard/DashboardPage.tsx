@@ -2,6 +2,8 @@ import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import AnnounceSection from './AnnounceSection.tsx'
 import CollectedCount from './CollectedCount.tsx'
+import DeliveredCount from './DeliveredCount.tsx'
+import YourDeliveriesSection from './YourDeliveriesSection.tsx'
 import YourPackagesSection from './YourPackagesSection.tsx'
 import YourReservationsSection from './YourReservationsSection.tsx'
 
@@ -26,6 +28,11 @@ function DashboardPage() {
         <>
           <CollectedCount />
           <YourReservationsSection />
+        </>
+      ) : user.role === 'volunteer' ? (
+        <>
+          <DeliveredCount />
+          <YourDeliveriesSection />
         </>
       ) : (
         <p className="pb-12 text-[18px] leading-normal text-ps-100">
