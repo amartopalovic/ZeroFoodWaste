@@ -103,6 +103,42 @@ notifications in step 8.
 - Payment has no part on the server. The pages tell the volunteer and the recipient
   about it (decision 4).
 
+## The recipient's side (step 7.2), approved 2026-12-17
+1. **Choosing when reserving**: two buttons on the package's page, "I'll collect it" and
+   "I need delivery". Each reserves with one click.
+2. **Without a delivery location**: instead of the delivery button, the text "Set your
+   delivery location in Settings to ask for delivery." with the link "Open Settings".
+3. **Texts on the package's page for a delivery**:
+   | When | Text |
+   |---|---|
+   | Next to the delivery button, for a priced package | "A volunteer pays 2.50 KM at the counter. You pay them back on delivery." (with the package's own price) |
+   | Waiting for a volunteer | "Waiting for a volunteer. If nobody accepts, you can collect it yourself with this code." |
+   | A volunteer accepted | "Amar T. will deliver it." with "Call the volunteer:" and the phone number |
+   | In delivery | "Amar T. is on the way with your package." |
+   | Delivered | "Your package was delivered." |
+4. **Status bar for a delivery**: six steps, ending "Ready for pickup", "In delivery",
+   "Delivered".
+5. **"Packages collected" on the dashboard**: counts delivered packages too, with the
+   same wording.
+
+### Details
+- Above the two buttons stands "Reserve this package:". "I'll collect it" is the main
+  button.
+- **The pickup code** is shown to the recipient while no volunteer has accepted, because
+  only then can they use it. Once a volunteer accepted, the box shows who delivers it
+  instead. If the volunteer gives up, the new code appears.
+- **Payment line after reserving**: a delivery of a priced package keeps the sentence
+  about the volunteer paying at the counter, until it is delivered.
+- **The six steps** are shown to everyone who can follow the package and knows that it
+  is a delivery (the recipient, the owner, the admin). A delivery that the recipient
+  collected in person ends "Picked up" on the usual five steps.
+- **Cancelling** follows the same rule as before, with or without a volunteer.
+- **Strip on the main page**: stays until the package is delivered. Its link reads
+  "View package" when no pickup code is shown.
+- **Dashboard**: a package In delivery is under Active with the status "In delivery";
+  a delivered one is under Finished as "Delivered". The row shows the pickup code only
+  when the package's page does.
+
 ## Build order inside step 7
 | Prompt | Builds |
 |---|---|

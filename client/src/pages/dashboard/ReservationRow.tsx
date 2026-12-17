@@ -1,6 +1,9 @@
 import Button from '../../components/ui/Button.tsx'
 import PickupCode from '../../components/ui/PickupCode.tsx'
-import type { ReservationWithPackage } from '../../hooks/useReservations.ts'
+import {
+  canCollect,
+  type ReservationWithPackage,
+} from '../../hooks/useReservations.ts'
 import {
   formatDate,
   formatDeadline,
@@ -37,7 +40,7 @@ function ReservationRow({ item: reservation, isActive }: ReservationRowProps) {
         title={item.title}
         status={getStatusLabel(reservation)}
         extra={
-          isActive &&
+          canCollect(reservation) &&
           pickupCode && (
             <p>
               Pickup code:{' '}

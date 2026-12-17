@@ -7,6 +7,7 @@ import type {
   PackageStatusData,
   Pin,
   PriceType,
+  ReservationMethod,
 } from '@zfw/shared'
 import { api, ApiError } from '../utils/api.ts'
 import type { Reservation } from './useReservations.ts'
@@ -28,7 +29,9 @@ export type Package = {
   createdAt: string
   // Only for a reserved package, and only for those who may know. The recipient gets their
   // own reservation, the owner and the admin get the recipient's name.
-  reservation?: Reservation | { id: string; recipientName?: string }
+  reservation?:
+    | Reservation
+    | { id: string; method: ReservationMethod; recipientName?: string }
 }
 
 // Only the owner and the admin get a name, and there is none when the recipient has deleted

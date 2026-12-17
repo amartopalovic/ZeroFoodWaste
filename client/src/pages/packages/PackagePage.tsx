@@ -21,7 +21,7 @@ import {
   type ProgressStatus,
   statusLabels,
 } from '../../utils/packageText.ts'
-import ReserveButton from './ReserveButton.tsx'
+import ReserveChoice from './ReserveChoice.tsx'
 import YourReservation from './YourReservation.tsx'
 import YoursTag from './YoursTag.tsx'
 
@@ -35,6 +35,14 @@ const pickupSteps: ProgressStatus[] = [
   'preparing',
   'ready',
   'pickedUp',
+]
+const deliverySteps: ProgressStatus[] = [
+  'announced',
+  'reserved',
+  'preparing',
+  'ready',
+  'inDelivery',
+  'delivered',
 ]
 
 function PackagePage() {
@@ -94,6 +102,11 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
     reservation && 'status' in reservation ? reservation : undefined
   const recipientName = getRecipientName(item)
   const isAvailable = status === 'announced' && !isPastDeadline(item)
+  // A delivery that the recipient collected in person ends like any other pickup.
+  const steps =
+    reservation?.method === 'delivery' && status !== 'pickedUp'
+      ? deliverySteps
+      : pickupSteps
   const canFollow =
     isAvailable || isYours || user.role === 'admin' || ownReservation
 
@@ -149,7 +162,11 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
         className="grid gap-12 outline-none"
       >
         {isRecipient && isAvailable && (
-          <ReserveButton packageId={item.id} onPress={onPress} />
+          <ReserveChoice
+            item={item}
+            hasDeliveryPin={user.deliveryPin !== undefined}
+            onPress={onPress}
+          />
         )}
         {ownReservation && (
           <YourReservation
@@ -177,7 +194,7 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
                   Reserved by {recipientName}
                 </p>
               )}
-              <StatusBar steps={pickupSteps} current={status} />
+              <StatusBar steps={steps} current={status} />
             </>
           )}
         </section>

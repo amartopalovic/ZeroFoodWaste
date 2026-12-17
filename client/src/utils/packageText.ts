@@ -26,6 +26,14 @@ export function formatPrice(item: { priceType: PriceType; price: number }) {
   return item.priceType === 'free' ? 'Free' : `${item.price.toFixed(2)} KM`
 }
 
+// Who pays what when a volunteer delivers a priced package
+export function getDeliveryPayment(item: {
+  priceType: PriceType
+  price: number
+}) {
+  return `A volunteer pays ${formatPrice(item)} at the counter. You pay them back on delivery.`
+}
+
 // British English writes times in the 24-hour form.
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',

@@ -1,3 +1,4 @@
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import Button from './Button.tsx'
 
 type CancelQuestionProps = {
@@ -17,6 +18,8 @@ function CancelQuestion({
   onConfirm,
   onKeep,
 }: CancelQuestionProps) {
+  useKeepFocus(isPending)
+
   return (
     <div
       role="group"
