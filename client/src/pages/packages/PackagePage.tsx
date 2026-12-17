@@ -8,7 +8,6 @@ import StatusBar from '../../components/ui/StatusBar.tsx'
 import { type User, useCurrentUser } from '../../hooks/useAuth.ts'
 import {
   type Delivery,
-  isActiveDelivery,
   useMyDeliveries,
   useOpenDeliveries,
 } from '../../hooks/useDeliveries.ts'
@@ -19,6 +18,7 @@ import {
   usePackage,
 } from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import { isActiveReservation } from '../../hooks/useReservations.ts'
 import { ApiError } from '../../utils/api.ts'
 import {
   categoryLabels,
@@ -139,7 +139,7 @@ function PackageDetails({
   // A delivery brings its package along, so that the box and the status bar always agree.
   const item = delivery?.package ?? loadedItem
   const { status, reservation } = item
-  const activeDelivery = deliveries.find(isActiveDelivery)
+  const activeDelivery = deliveries.find(isActiveReservation)
   const isYours = item.donatorId === user.id
   const isRecipient = user.role === 'recipient'
   // Only the recipient's own reservation has a status of its own.
@@ -256,10 +256,12 @@ function PackageDetails({
         <section aria-label="Status">
           {status === 'cancelled' ? (
             <StatusMessage text="This package was cancelled." />
+          ) : status === 'expired' ? (
+            <StatusMessage text="The pickup deadline has passed." />
           ) : ownDeliveries.length > 0 && !delivery ? (
             // The recipient cancelled, and others can reserve the package again.
             <StatusMessage text="This delivery was cancelled." />
-          ) : status === 'expired' || isPastDeadline(item) ? (
+          ) : isPastDeadline(item) ? (
             <StatusMessage text="The pickup deadline has passed." />
           ) : !canFollow ? (
             <StatusMessage text="This package is no longer available." />

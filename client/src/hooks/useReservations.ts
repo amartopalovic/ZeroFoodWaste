@@ -13,7 +13,8 @@ export type Reservation = {
   id: string
   method: ReservationMethod
   status: ReservationStatus
-  // Both are missing once the reservation is cancelled. Not every business has a phone.
+  // Both are missing once the reservation is cancelled or expired. Not every business has a
+  // phone.
   pickupCode?: string
   businessPhone?: string
   // Once one has accepted the delivery. The phone is missing after the delivery has ended.
@@ -26,8 +27,9 @@ export type ReservationWithPackage = Reservation & { package: Package }
 
 const WAITING_STATUSES: ReservationStatus[] = ['reserved', 'preparing', 'ready']
 
-// The recipient does not have the package yet.
-export function isActiveReservation({ status }: Reservation) {
+// Not finished yet: the recipient does not have the package, and can still get it. A delivery
+// is a reservation too, so this is the rule for both.
+export function isActiveReservation({ status }: { status: ReservationStatus }) {
   return WAITING_STATUSES.includes(status) || status === 'inDelivery'
 }
 

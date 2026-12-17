@@ -4,6 +4,7 @@ import {
   useGiveUpDelivery,
   useSetDelivered,
 } from '../../hooks/useDeliveries.ts'
+import { isActiveReservation } from '../../hooks/useReservations.ts'
 import { getVolunteerPayment } from '../../utils/packageText.ts'
 import BigPickupCode from './BigPickupCode.tsx'
 import DetailsBox from './DetailsBox.tsx'
@@ -27,6 +28,8 @@ function YourDelivery({ delivery, onPress }: YourDeliveryProps) {
       <p className="text-[20px] font-semibold">You delivered this package.</p>
     )
   }
+  // An expired one. The page itself says that the deadline has passed.
+  if (!isActiveReservation(delivery)) return null
 
   const isCollected = status === 'inDelivery'
   const payment = item.priceType === 'symbolic' && (

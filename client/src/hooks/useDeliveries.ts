@@ -56,11 +56,6 @@ export function useMyDeliveries(isVolunteer: boolean) {
   })
 }
 
-// The volunteer has accepted it, and still has to deliver it.
-export function isActiveDelivery({ status }: Delivery) {
-  return status !== 'delivered' && status !== 'cancelled'
-}
-
 // The changes below are finished only when the pages show them. A refusal usually means
 // that the delivery has changed in the meantime, so everything is loaded again then as well.
 

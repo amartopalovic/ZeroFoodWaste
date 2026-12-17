@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { linkStyle } from '../../components/ui/linkStyle.ts'
-import { isActiveDelivery, useMyDeliveries } from '../../hooks/useDeliveries.ts'
+import { useMyDeliveries } from '../../hooks/useDeliveries.ts'
+import { isActiveReservation } from '../../hooks/useReservations.ts'
 import DeliveryRow from './DeliveryRow.tsx'
 import TabbedListSection from './TabbedListSection.tsx'
 
@@ -19,7 +20,7 @@ function YourDeliveriesSection() {
         </>
       }
       emptyFinished="Nothing here yet."
-      isActive={isActiveDelivery}
+      isActive={isActiveReservation}
       Row={DeliveryRow}
     />
   )

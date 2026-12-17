@@ -1,10 +1,11 @@
-import { isActiveDelivery, useMyDeliveries } from '../../hooks/useDeliveries.ts'
+import { useMyDeliveries } from '../../hooks/useDeliveries.ts'
+import { isActiveReservation } from '../../hooks/useReservations.ts'
 import Strip from './Strip.tsx'
 
 // Reminds a volunteer of the delivery they accepted. Nothing without one.
 function DeliveryStrip() {
   const { data } = useMyDeliveries(true)
-  const active = data?.find(isActiveDelivery)
+  const active = data?.find(isActiveReservation)
   if (!active) return null
 
   const { id, title, businessName } = active.package
