@@ -21,6 +21,10 @@ const userSchema = new Schema(
     },
     // Not loaded by default. Code that needs it asks for it with select('+passwordHash').
     passwordHash: { type: String, required: true, select: false },
+    // Only while the user has a link to reset the password that was not used yet. The link
+    // holds the token itself. Not loaded by default, like the password hash.
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpiresAt: { type: Date, select: false },
     role: { type: String, enum: ROLES, required: true },
     blocked: { type: Boolean, default: false, required: true },
     phone: { type: String, trim: true },
@@ -56,9 +60,18 @@ const userSchema = new Schema(
   {
     timestamps: true,
     toJSON: {
-      // Also when the hash was loaded on purpose, it never becomes part of an answer.
-      transform: (_document, user: { passwordHash?: string }) => {
+      // Also when these were loaded on purpose, they never become part of an answer.
+      transform: (
+        _document,
+        user: {
+          passwordHash?: string
+          resetTokenHash?: string | null
+          resetTokenExpiresAt?: unknown
+        },
+      ) => {
         delete user.passwordHash
+        delete user.resetTokenHash
+        delete user.resetTokenExpiresAt
         return user
       },
     },

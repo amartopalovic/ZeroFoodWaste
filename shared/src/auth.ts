@@ -64,3 +64,15 @@ export const loginSchema = z.object({
 })
 
 export type LoginData = z.infer<typeof loginSchema>
+
+export const forgotPasswordSchema = z.object({ email: emailSchema })
+
+export type ForgotPasswordData = z.infer<typeof forgotPasswordSchema>
+
+// The server decides whether the token from the link is still valid.
+export const resetPasswordSchema = z.object({
+  token: z.string('The link is not complete.'),
+  password: newPasswordSchema,
+})
+
+export type ResetPasswordData = z.infer<typeof resetPasswordSchema>

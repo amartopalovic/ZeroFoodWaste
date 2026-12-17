@@ -6,6 +6,13 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       JWT_SECRET: 'only-for-tests-not-a-real-secret-0123456789',
+      // So that the results do not depend on what server/.env says
+      WEBSITE_URL: 'http://website.test',
+      SMTP_HOST: '',
+      SMTP_PORT: '',
+      SMTP_USER: '',
+      SMTP_PASSWORD: '',
+      MAIL_FROM: '',
     },
     globalSetup: './tests/setup/globalSetup.ts',
     setupFiles: ['./tests/setup/database.ts', './tests/setup/loginLimit.ts'],

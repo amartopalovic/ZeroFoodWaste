@@ -1,10 +1,12 @@
 import type { Response } from 'supertest'
 import { expect } from 'vitest'
 
-// Every answer about a user goes through here, so none of them can contain a password hash.
+// Every answer about a user goes through here, so none of them can contain a password
+// hash, or the hash or expiry of a reset link.
 export function withoutHash(response: Response) {
   const answer = response.text + JSON.stringify(response.headers)
   expect(answer).not.toContain('passwordHash')
+  expect(answer).not.toContain('resetToken')
   expect(answer).not.toMatch(/\$2[aby]\$/)
   return response
 }
