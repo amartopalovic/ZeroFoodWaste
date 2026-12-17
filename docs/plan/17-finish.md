@@ -205,6 +205,31 @@ in-memory database, changing nothing. It found eleven problems. Amar's decisions
 - **A map pin's box**: opening it with the keyboard puts the keyboard on the first link
   in the box. Escape closes the box and puts the keyboard back on its pin.
 
+- **"The start of what was loaded"**: for a list its first entry, or its message when it
+  is empty; for a package its title; for the admin's statistics the Users table; for
+  the login check and a page whose code had failed, the whole page area, with the
+  ring drawn just inside its edges.
+- **The pin's box, as built**: the "×" counts as the box's last link, so Tab goes from
+  "×" to the next pin, and Enter on "×" also puts the keyboard back on the pin.
+  Shift+Tab from the first link goes back to the pin. After the last pin's box, Tab
+  goes on to the zoom buttons.
+- **The phone menu** also closes when Shift+Tab leaves it towards "Menu". A mouse click
+  outside an open menu still leaves it open, as before.
+- **The blocked-account message** on the login page is never focused by the site, so it
+  got no ring.
+
+### Details of step 12.7
+- **One leftover from 12.6**: the pickup code form in a donator's row keeps the keyboard
+  on "Confirm" after a failed send, like the other forms.
+- **The README**: what the project is and its four roles; the stack; the folders; what
+  is needed to run it; setup step by step (install, `server/.env` from
+  `server/.env.example` with every setting explained, the admin account); running it;
+  the commands; the tests; the demo data with its logins and password and the advice to
+  remove it; how the password reset emails work without a mail server; the known
+  limits of decision 4 and what was not checked; a pointer to `docs/plan/`.
+- It never holds a real value from `server/.env`, only the names and placeholders of
+  `server/.env.example`.
+
 ### Not checked
 Only Chrome was used: no Safari, Firefox, real phone or screen reader. The timed
 actions and the hours around midnight were not waited for. The README lists these.

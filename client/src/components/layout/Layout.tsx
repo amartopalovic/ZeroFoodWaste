@@ -31,7 +31,8 @@ function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main className="grow outline-none">
+      {/* Inside its edges, so that the header does not cover the focus ring */}
+      <main className="grow -outline-offset-2">
         <Outlet />
       </main>
       <Footer />

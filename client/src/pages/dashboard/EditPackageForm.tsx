@@ -39,7 +39,7 @@ function EditPackageForm({
   })
   const { onSubmit, isPending, isSaved } = sectionProps
   const errorMessage = useRowError(sectionProps.errorMessage, editPackage.reset)
-  useKeepFocus(onlyChanges && isPending)
+  useKeepFocus(isPending)
 
   return (
     <form

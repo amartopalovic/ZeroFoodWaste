@@ -1,4 +1,4 @@
-import { lazy, useState } from 'react'
+import { lazy, useRef, useState } from 'react'
 import Button from '../../components/ui/Button.tsx'
 import LoadError from '../../components/ui/LoadError.tsx'
 import MapFrame from '../../components/ui/MapFrame.tsx'
@@ -11,6 +11,8 @@ import {
 import { useAvailablePackages } from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { useMyReservations } from '../../hooks/useReservations.ts'
+import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
+import { getListStart } from '../../utils/focus.ts'
 import CardList from './CardList.tsx'
 import DeliveryRequests from './DeliveryRequests.tsx'
 import DeliveryStrip from './DeliveryStrip.tsx'
@@ -47,6 +49,11 @@ function PackagesPage() {
     (isVolunteer && !hasAnswered(deliveries))
   const data = isStripPending ? undefined : available.data
   const isListShown = data !== undefined || error !== null
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    getListStart(messageRef.current, listRef.current),
+  )
   const [filters, setFilters] = useState<Filters>({
     category: 'all',
     freeOnly: false,
@@ -107,15 +114,20 @@ function PackagesPage() {
             <LoadError
               message={error.message}
               isRetrying={isFetching}
-              onRetry={() => refetch()}
+              onRetry={retryFocus.retry(refetch)}
+              buttonRef={retryFocus.button}
             />
           </div>
         )}
         {/* Always on the page, so that screen readers announce the text when it appears. */}
-        <p role="status" className="mt-6 text-[18px] text-ps-100">
+        <p
+          ref={messageRef}
+          role="status"
+          className="mt-6 text-[18px] text-ps-100"
+        >
           {message}
         </p>
-        <CardList>
+        <CardList ref={listRef}>
           {groupIdentical(packages).map((group) => (
             <PackageCard
               key={group.item.id}

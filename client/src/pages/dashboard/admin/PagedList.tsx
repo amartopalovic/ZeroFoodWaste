@@ -2,6 +2,8 @@ import { type ReactNode, type Ref, useImperativeHandle, useRef } from 'react'
 import ChoiceButtons from '../../../components/ui/ChoiceButtons.tsx'
 import LoadError from '../../../components/ui/LoadError.tsx'
 import type { ListQuery, Pages } from '../../../hooks/useAdmin.ts'
+import { useRetryFocus } from '../../../hooks/useRetryFocus.ts'
+import { getListStart } from '../../../utils/focus.ts'
 import { ListErrorContext } from '../listError.ts'
 import Paging from './Paging.tsx'
 import SearchField from './SearchField.tsx'
@@ -46,6 +48,11 @@ function PagedList<Filter extends string>({
   children,
 }: PagedListProps<Filter>) {
   const container = useRef<HTMLDivElement>(null)
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    getListStart(messageRef.current, listRef.current),
+  )
 
   useImperativeHandle(
     ref,
@@ -90,15 +97,16 @@ function PagedList<Filter extends string>({
         <LoadError
           message={error.message}
           isRetrying={isFetching}
-          onRetry={() => refetch()}
+          onRetry={retryFocus.retry(refetch)}
+          buttonRef={retryFocus.button}
         />
       )}
       {/* Always on the page, so that screen readers announce the text when it appears. */}
-      <p role="status" className="text-[18px] text-ps-100">
+      <p ref={messageRef} role="status" className="text-[18px] text-ps-100">
         {message}
       </p>
       <ListErrorContext value={error?.message}>
-        <ul>{children}</ul>
+        <ul ref={listRef}>{children}</ul>
       </ListErrorContext>
       {data && data.total > 0 && (
         <Paging

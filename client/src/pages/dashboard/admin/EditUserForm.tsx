@@ -5,6 +5,7 @@ import Button from '../../../components/ui/Button.tsx'
 import FormError from '../../../components/ui/FormError.tsx'
 import TextField from '../../../components/ui/TextField.tsx'
 import { type AdminUser, useEditUser } from '../../../hooks/useAdmin.ts'
+import { useKeepFocus } from '../../../hooks/useKeepFocus.ts'
 import { useSubmitForm } from '../../../hooks/useSubmitForm.ts'
 import { useRowError } from '../listError.ts'
 
@@ -40,6 +41,7 @@ function EditUserForm({ user, onClose }: EditUserFormProps) {
   })
   const { onSubmit, isPending, isSaved } = sectionProps
   const errorMessage = useRowError(sectionProps.errorMessage, editUser.reset)
+  useKeepFocus(isPending)
 
   // The browser must not fill in the admin's own details.
   const field = (name: keyof ReturnType<typeof getValues>) => ({

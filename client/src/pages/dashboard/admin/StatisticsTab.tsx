@@ -1,6 +1,8 @@
 import type { Statistics } from '@zfw/shared'
 import LoadError from '../../../components/ui/LoadError.tsx'
+import { useRef } from 'react'
 import { useStatistics } from '../../../hooks/useAdmin.ts'
+import { useRetryFocus } from '../../../hooks/useRetryFocus.ts'
 
 const userLabels: Record<keyof Statistics['users'], string> = {
   donator: 'Donators',
@@ -18,6 +20,11 @@ const packageLabels: Record<keyof Statistics['packages'], string> = {
 
 function StatisticsTab() {
   const { data, error, isFetching, refetch } = useStatistics()
+  // What was loaded starts with the table of users.
+  const tables = useRef<HTMLDivElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    tables.current?.querySelector('table'),
+  )
 
   return (
     <div className="pt-4">
@@ -26,7 +33,8 @@ function StatisticsTab() {
           <LoadError
             message={error.message}
             isRetrying={isFetching}
-            onRetry={() => refetch()}
+            onRetry={retryFocus.retry(refetch)}
+            buttonRef={retryFocus.button}
           />
         </div>
       )}
@@ -35,7 +43,10 @@ function StatisticsTab() {
         {!data && !error && 'Loading statistics…'}
       </p>
       {data && (
-        <div className="grid items-start gap-x-16 gap-y-12 desktop:grid-cols-2">
+        <div
+          ref={tables}
+          className="grid items-start gap-x-16 gap-y-12 desktop:grid-cols-2"
+        >
           <CountTable title="Users" labels={userLabels} counts={data.users} />
           <CountTable
             title="Packages"

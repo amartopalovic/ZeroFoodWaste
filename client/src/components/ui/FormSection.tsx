@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import Button from './Button.tsx'
 import FormError from './FormError.tsx'
 import PageSection from './PageSection.tsx'
@@ -28,6 +29,9 @@ function FormSection({
   isSaved,
   children,
 }: FormSectionProps) {
+  // After sending, the keyboard stays on the button, unless a field's message has taken it.
+  useKeepFocus(isPending)
+
   return (
     <PageSection title={title}>
       <form noValidate onSubmit={onSubmit} className="grid max-w-[608px] gap-6">

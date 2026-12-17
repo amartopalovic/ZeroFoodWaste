@@ -6,6 +6,7 @@ import FormError from '../../components/ui/FormError.tsx'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import { useSignUp } from '../../hooks/useAuth.ts'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import { ApiError } from '../../utils/api.ts'
 import AuthPage from './AuthPage.tsx'
 import { getDefaultValues, signupResolver } from './signupForm.ts'
@@ -48,6 +49,7 @@ function SignupPage() {
 function SignupForm() {
   const [searchParams] = useSearchParams()
   const signUp = useSignUp()
+  useKeepFocus(signUp.isPending)
   const {
     register,
     control,

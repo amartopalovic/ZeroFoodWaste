@@ -12,11 +12,7 @@ type AuthMessageProps = {
 // gone, so the keyboard continues here, and a screen reader reads the message.
 function AuthMessage({ message, isError, children }: AuthMessageProps) {
   return (
-    <div
-      ref={takeKeyboard}
-      tabIndex={-1}
-      className="grid gap-6 text-[16px] outline-none"
-    >
+    <div ref={takeKeyboard} tabIndex={-1} className="grid gap-6 text-[16px]">
       {isError ? (
         <FormError message={message} />
       ) : (

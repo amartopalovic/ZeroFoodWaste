@@ -18,6 +18,7 @@ import {
   usePackage,
 } from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
 import { isActiveReservation } from '../../hooks/useReservations.ts'
 import { ApiError } from '../../utils/api.ts'
 import {
@@ -72,6 +73,13 @@ function PackagePage() {
   const isUnknown =
     packageQuery.error instanceof ApiError && packageQuery.error.status === 404
   usePageTitle(isUnknown ? undefined : item?.title)
+  // What was loaded starts with the package's title.
+  const content = useRef<HTMLDivElement>(null)
+  const retryFocus = useRetryFocus(
+    [packageQuery, openQuery, myQuery].some(({ isFetching }) => isFetching),
+    error !== undefined,
+    () => content.current?.querySelector('h1'),
+  )
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-[clamp(32px,3vw,48px)] pb-24 text-[18px] leading-normal">
@@ -86,12 +94,15 @@ function PackagePage() {
           This package does not exist.
         </h1>
       ) : (
-        <div className="grid gap-12">
+        <div ref={content} className="grid gap-12">
           {error && (
             <LoadError
               message={error.message}
               isRetrying={failed.some(({ isFetching }) => isFetching)}
-              onRetry={() => failed.forEach(({ refetch }) => refetch())}
+              onRetry={retryFocus.retry(() =>
+                failed.forEach(({ refetch }) => refetch()),
+              )}
+              buttonRef={retryFocus.button}
             />
           )}
           {!isLoaded && !error && (
@@ -225,7 +236,7 @@ function PackageDetails({
         tabIndex={-1}
         onFocus={onPress}
         onBlur={onBlur}
-        className="grid gap-12 outline-none"
+        className="grid gap-12"
       >
         {isRecipient && isAvailable && (
           <ReserveChoice

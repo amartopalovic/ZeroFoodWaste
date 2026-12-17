@@ -1,6 +1,9 @@
+import { useRef } from 'react'
 import LoadError from '../../components/ui/LoadError.tsx'
 import StatusTag from '../../components/ui/StatusTag.tsx'
 import { useOpenDeliveries } from '../../hooks/useDeliveries.ts'
+import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
+import { getListStart } from '../../utils/focus.ts'
 import { formatDeadline, statusLabels } from '../../utils/packageText.ts'
 import Card from './Card.tsx'
 import CardList from './CardList.tsx'
@@ -8,6 +11,11 @@ import CardList from './CardList.tsx'
 // The deliveries that nobody has accepted yet. Only for volunteers.
 function DeliveryRequests() {
   const { data, error, isFetching, refetch } = useOpenDeliveries(true)
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    getListStart(messageRef.current, listRef.current),
+  )
 
   let message = ''
   if (!data) {
@@ -29,15 +37,16 @@ function DeliveryRequests() {
           <LoadError
             message={error.message}
             isRetrying={isFetching}
-            onRetry={() => refetch()}
+            onRetry={retryFocus.retry(refetch)}
+            buttonRef={retryFocus.button}
           />
         </div>
       )}
       {/* Always on the page, so that screen readers announce the text when it appears. */}
-      <p role="status" className="text-[18px] text-ps-100">
+      <p ref={messageRef} role="status" className="text-[18px] text-ps-100">
         {message}
       </p>
-      <CardList>
+      <CardList ref={listRef}>
         {data?.map(({ id, package: item }) => (
           <Card
             key={id}

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Link } from 'react-router'
 import { useCurrentUser, useLogOut } from '../../hooks/useAuth.ts'
 import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
@@ -42,8 +48,23 @@ function Navbar() {
   const hasBell = user !== null && user.role !== 'admin'
   const links = user ? userLinks : isLoggedOut ? visitorLinks : []
 
+  // Escape closes the menu panel, and the keyboard goes back to its button.
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !isOpen) return
+    closeMenu()
+    menuButton.current?.focus()
+  }
+  // When the keyboard leaves the panel, it closes, so that nothing hidden under it is reached.
+  // Not when the window was left, or when a button was disabled for its request.
+  const onBlur = ({ currentTarget, relatedTarget }: FocusEvent) => {
+    if (relatedTarget && !currentTarget.contains(relatedTarget)) closeMenu()
+  }
+
   return (
-    <header className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]">
+    <header
+      onKeyDown={onKeyDown}
+      className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]"
+    >
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4 max-desktop:gap-3">
         <Logo to={user ? '/packages' : '/'} onClick={closeMenu} />
         {/* At 870px and below, the bell stays in the bar, next to the Menu button. */}
@@ -63,6 +84,7 @@ function Navbar() {
         <nav
           id="main-menu"
           aria-label="Main"
+          onBlur={onBlur}
           className={`flex min-w-0 flex-1 items-center gap-7 text-[15px] font-medium max-navbar:absolute max-navbar:inset-x-0 max-navbar:top-[69px] max-navbar:flex-col max-navbar:items-stretch max-navbar:gap-5 max-navbar:border-b max-navbar:border-ps-800 max-navbar:bg-ps-950 max-navbar:px-4 max-navbar:pt-5 max-navbar:pb-7 max-navbar:text-[18px] ${isOpen ? '' : 'max-navbar:hidden'}`}
         >
           {links.map(({ label, to }) => (
@@ -104,8 +126,11 @@ function Navbar() {
                   className="-mr-3 ml-auto max-navbar:hidden"
                 />
               )}
+              {/* In the panel a long name wraps. In the bar it is cut, and shows in full on
+                  hover. Screen readers always get all of it. */}
               <span
-                className={`min-w-0 truncate text-ps-200 ${hasBell ? '' : 'ml-auto max-navbar:ml-0'}`}
+                title={user.name}
+                className={`min-w-0 text-ps-200 max-navbar:wrap-anywhere navbar:truncate ${hasBell ? '' : 'ml-auto max-navbar:ml-0'}`}
               >
                 {user.name}
               </span>

@@ -1,6 +1,8 @@
 import { type ComponentType, type ReactNode, useRef, useState } from 'react'
 import LoadError from '../../components/ui/LoadError.tsx'
 import PageSection from '../../components/ui/PageSection.tsx'
+import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
+import { getListStart } from '../../utils/focus.ts'
 import { ListErrorContext } from './listError.ts'
 import Tabs, { type TabsHandle } from './Tabs.tsx'
 
@@ -35,6 +37,11 @@ function TabbedListSection<Item extends { id: string }>({
   const [chosen, setChosen] = useState(0)
   const tabsRef = useRef<TabsHandle>(null)
   const isActiveTab = chosen === 0
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    getListStart(messageRef.current, listRef.current),
+  )
 
   const items = data?.filter((item) => isActive(item) === isActiveTab)
 
@@ -59,16 +66,17 @@ function TabbedListSection<Item extends { id: string }>({
             <LoadError
               message={error.message}
               isRetrying={isFetching}
-              onRetry={() => refetch()}
+              onRetry={retryFocus.retry(refetch)}
+              buttonRef={retryFocus.button}
             />
           </div>
         )}
         {/* Always on the page, so that screen readers announce the text when it appears. */}
-        <p role="status" className="text-[18px] text-ps-100">
+        <p ref={messageRef} role="status" className="text-[18px] text-ps-100">
           {message}
         </p>
         <ListErrorContext value={error?.message}>
-          <ul>
+          <ul ref={listRef}>
             {items?.map((item) => (
               <Row
                 key={item.id}

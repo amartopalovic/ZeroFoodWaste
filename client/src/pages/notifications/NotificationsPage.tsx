@@ -10,6 +10,8 @@ import {
   useNotifications,
 } from '../../hooks/useNotifications.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
+import { getListStart } from '../../utils/focus.ts'
 import NotificationRow from './NotificationRow.tsx'
 
 function NotificationsPage() {
@@ -21,6 +23,11 @@ function NotificationsPage() {
   const hasUnread = data !== undefined && data.unreadCount > 0
 
   useKeepFocus(markAllAsRead.isPending)
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const retryFocus = useRetryFocus(isFetching, error !== null, () =>
+    getListStart(messageRef.current, listRef.current),
+  )
 
   // The button disappears when it has done its work. The keyboard then continues at the title.
   const heading = useRef<HTMLHeadingElement>(null)
@@ -46,7 +53,7 @@ function NotificationsPage() {
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85% outline-none"
+          className="text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85%"
         >
           Notifications
         </h1>
@@ -75,15 +82,16 @@ function NotificationsPage() {
           <LoadError
             message={error.message}
             isRetrying={isFetching}
-            onRetry={() => refetch()}
+            onRetry={retryFocus.retry(refetch)}
+            buttonRef={retryFocus.button}
           />
         </div>
       )}
       {/* Always on the page, so that screen readers announce the text when it appears. */}
-      <p role="status" className="text-[18px] text-ps-100">
+      <p ref={messageRef} role="status" className="text-[18px] text-ps-100">
         {message}
       </p>
-      <ul>
+      <ul ref={listRef}>
         {notifications.map((notification) => (
           <NotificationRow
             key={notification.id}

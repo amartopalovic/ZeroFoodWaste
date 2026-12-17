@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { getSavedScrollPosition } from '../../hooks/useScrollPosition.ts'
+import { focusOnce } from '../../utils/focus.ts'
 import LoadError from '../ui/LoadError.tsx'
 
 type PagePlaceholderProps = {
@@ -24,7 +25,9 @@ function PagePlaceholder({ download, onDownloaded }: PagePlaceholderProps) {
     flushSync(onDownloaded)
     if (scrollPosition) window.scrollTo(0, scrollPosition)
     // "Try again" has left the page with the keyboard.
-    if (hasFailed && document.activeElement === document.body) focusPage()
+    if (hasFailed && document.activeElement === document.body) {
+      focusOnce(document.querySelector('main'))
+    }
   })
   useEffect(() => {
     if (!isLoading) return
@@ -58,17 +61,6 @@ function PagePlaceholder({ download, onDownloaded }: PagePlaceholderProps) {
       )}
     </div>
   )
-}
-
-// Only until the keyboard moves on. A click on an empty part of the page must not focus it.
-function focusPage() {
-  const main = document.querySelector('main')
-  if (!main) return
-  main.tabIndex = -1
-  main.focus({ preventScroll: true })
-  main.addEventListener('blur', () => main.removeAttribute('tabindex'), {
-    once: true,
-  })
 }
 
 export default PagePlaceholder

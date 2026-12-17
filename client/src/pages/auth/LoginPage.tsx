@@ -9,6 +9,7 @@ import { linkStyle } from '../../components/ui/linkStyle.ts'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import { useCurrentUser, useLogIn } from '../../hooks/useAuth.ts'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import {
   getReturnAddress,
   withReturnAddress,
@@ -43,6 +44,7 @@ function LoginPage() {
 
 function LoginForm() {
   const logIn = useLogIn()
+  useKeepFocus(logIn.isPending)
   const { blockedMessage } = useCurrentUser()
   const passedMessage = usePassedMessage()
   const {
