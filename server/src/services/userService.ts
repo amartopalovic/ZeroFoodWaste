@@ -12,6 +12,7 @@ import {
   giveUpWaitingDeliveryOf,
   hasPackageInDelivery,
 } from './deliveryService.ts'
+import { deleteNotificationsOf } from './notificationService.ts'
 import { cancelOpenPackagesOf } from './packageService.ts'
 import { cancelWaitingReservationsOf } from './reservationService.ts'
 
@@ -62,5 +63,6 @@ export async function deleteAccount(
       'You have a package in delivery. Delete your account after it is delivered.',
     )
   }
+  await deleteNotificationsOf(user)
   await User.deleteOne({ _id: user._id })
 }

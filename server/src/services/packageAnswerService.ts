@@ -1,6 +1,9 @@
 import type { ReservationMethod } from '@zfw/shared'
 import type { PackageDocument } from '../models/Package.ts'
-import { Reservation } from '../models/Reservation.ts'
+import {
+  DROPPED_RESERVATION_STATUSES,
+  Reservation,
+} from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { toPackageAnswer } from '../utils/toPackageAnswer.ts'
 import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
@@ -47,7 +50,7 @@ async function loadReservations(
 ): Promise<Map<string, ReservationAnswer>> {
   const ofThesePackages = {
     package: { $in: items.map((item) => item._id) },
-    status: { $ne: 'cancelled' as const },
+    status: { $nin: DROPPED_RESERVATION_STATUSES },
   }
 
   if (viewer.role === 'recipient') {

@@ -6,6 +6,7 @@ import {
   disconnectDatabase,
   explainConnectionError,
 } from './config/database.ts'
+import { startTimer } from './services/timedActionService.ts'
 
 try {
   const databaseName = await connectDatabase()
@@ -21,9 +22,14 @@ const server = app.listen(config.port, (error) => {
   console.log(`Server running on http://localhost:${config.port}`)
 })
 
+const stopTimer = startTimer()
+
 function shutDown() {
-  // Requests that are still running finish first, then the database connection closes.
+  // Requests and timed actions that are still running finish first, then the database
+  // connection closes.
+  const timerStopped = stopTimer()
   server.close(async () => {
+    await timerStopped
     await disconnectDatabase()
     console.log('Database connection closed, server stopped')
     process.exit(0)

@@ -98,8 +98,8 @@ notifications in step 8.
   cancelled.
 - A recipient without a phone number can still ask for delivery. The volunteer then
   gets only the name.
-- An open request stays open after the pickup deadline. What happens to packages
-  after their deadline is decided in step 9.
+- An open request stays open after the pickup deadline, until the package expires two
+  hours after it (see 14).
 - Payment has no part on the server. The pages tell the volunteer and the recipient
   about it (decision 4).
 

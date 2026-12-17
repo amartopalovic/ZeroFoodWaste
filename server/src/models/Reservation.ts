@@ -17,6 +17,13 @@ export const ACTIVE_RESERVATION_STATUSES: (
   'reserved' | 'preparing' | 'ready' | 'inDelivery'
 )[] = [...WAITING_RESERVATION_STATUSES, 'inDelivery']
 
+// A reservation in one of these ended without the package being picked up. It counts for none
+// of the rules, and nobody needs its details any more.
+export const DROPPED_RESERVATION_STATUSES: ('cancelled' | 'expired')[] = [
+  'cancelled',
+  'expired',
+]
+
 const statusChangeSchema = new Schema(
   {
     status: { type: String, enum: RESERVATION_STATUSES, required: true },
@@ -53,6 +60,9 @@ const reservationSchema = new Schema(
     // The time of each status change, oldest first
     statusHistory: { type: [statusChangeSchema], required: true },
     cancelledBy: { type: String, enum: ['recipient', 'donator', 'admin'] },
+    // When the recipient was told that no volunteer has accepted the delivery. Missing until
+    // then, so that they are told only once.
+    fallbackNoticeAt: { type: Date },
   },
   { timestamps: true },
 )
@@ -96,6 +106,8 @@ reservationSchema.index(
 reservationSchema.index({ volunteer: 1, createdAt: -1 })
 // For the open delivery requests, oldest first
 reservationSchema.index({ method: 1, status: 1, createdAt: 1 })
+// For the timed actions, which look for the waiting ones every minute
+reservationSchema.index({ status: 1 })
 // For the recipient's own list, newest first
 reservationSchema.index({ recipient: 1, createdAt: -1 })
 // For the reservation that belongs to a package

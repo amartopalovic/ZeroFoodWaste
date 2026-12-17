@@ -23,6 +23,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 11-reservations.md: reservation rules, who sees what, build order of step 6
 - 12-delivery.md: delivery rules, who sees what, build order of step 7
 - 13-notifications.md: who is told what, the texts, the switches, build order of step 8
+- 14-timed-actions.md: expiry, the 10-minute notice, build order of step 9
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

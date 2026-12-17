@@ -13,10 +13,14 @@ import {
 } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
-import { notifyCancelled } from './notificationService.ts'
+import { notifyCancelled, notifyExpired } from './notificationService.ts'
 
-// A package in one of these can be cancelled. One that is in delivery has left the business.
-const CANCELLABLE_STATUSES: PackageStatus[] = [
+// A package expires this long after its pickup deadline.
+const EXPIRY_DELAY_MS = 2 * 60 * 60 * 1000
+
+// A package in one of these is still at the business, so it can be cancelled and it can
+// expire.
+const OPEN_STATUSES: PackageStatus[] = [
   'announced',
   'reserved',
   'preparing',
@@ -96,7 +100,7 @@ export async function cancelPackage(user: UserDocument, id: string) {
   requireOwnerOrAdmin(user, item)
 
   const cancelled = await Package.findOneAndUpdate(
-    { _id: id, status: { $in: CANCELLABLE_STATUSES } },
+    { _id: id, status: { $in: OPEN_STATUSES } },
     { status: 'cancelled' },
     { returnDocument: 'after' },
   )
@@ -104,21 +108,25 @@ export async function cancelPackage(user: UserDocument, id: string) {
   const reservation = await changeReservationStatus(
     { package: item._id, status: { $in: WAITING_RESERVATION_STATUSES } },
     'cancelled',
-    user.role === 'admin' ? 'admin' : 'donator',
+    { cancelledBy: user.role === 'admin' ? 'admin' : 'donator' },
   )
 
-  // The pickup may have been confirmed just before. The reservation then already says so, and
-  // the package has to follow it.
-  const collected = await Reservation.findOne({
-    package: item._id,
-    status: { $in: ['pickedUp', 'inDelivery', 'delivered'] },
-  })
-  if (collected) {
-    await Package.updateOne({ _id: item._id }, { status: collected.status })
-    throw notCancellableError()
-  }
+  if (await followPickup(item)) throw notCancellableError()
   if (reservation) await notifyCancelled(reservation)
   return cancelled
+}
+
+// The pickup may have been confirmed just before a package is cancelled or expires. The
+// reservation then already says so, and the package has to follow it. Answers whether that
+// was the case.
+async function followPickup({ _id }: PackageDocument) {
+  const collected = await Reservation.findOne({
+    package: _id,
+    status: { $in: ['pickedUp', 'inDelivery', 'delivered'] },
+  })
+  if (!collected) return false
+  await Package.updateOne({ _id }, { status: collected.status })
+  return true
 }
 
 const notCancellableError = () =>
@@ -127,14 +135,14 @@ const notCancellableError = () =>
 // A package that is in delivery stays as it is.
 export async function cancelOpenPackagesOf(donator: UserDocument) {
   await Package.updateMany(
-    { donator: donator._id, status: { $in: CANCELLABLE_STATUSES } },
+    { donator: donator._id, status: { $in: OPEN_STATUSES } },
     { status: 'cancelled' },
   )
   const cancelNextReservation = () =>
     changeReservationStatus(
       { donator: donator._id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
-      'donator',
+      { cancelledBy: 'donator' },
     )
   let reservation = await cancelNextReservation()
   while (reservation) {
@@ -143,18 +151,59 @@ export async function cancelOpenPackagesOf(donator: UserDocument) {
   }
 }
 
+// Expires every package that nobody collected in time, together with its reservation.
+export async function expirePackages(now: Date) {
+  const isDue = {
+    status: { $in: OPEN_STATUSES },
+    pickupUntil: { $lte: new Date(now.getTime() - EXPIRY_DELAY_MS) },
+  }
+  for (const { _id } of await Package.find(isDue).select('_id')) {
+    // Checked again in the same step as the change: the package may have been cancelled, or
+    // got a new deadline, in the meantime.
+    const expired = await Package.findOneAndUpdate(
+      { ...isDue, _id },
+      { status: 'expired' },
+      { returnDocument: 'after' },
+    )
+    if (expired) await expireReservationOf(expired, now)
+  }
+
+  // If a run stopped between a package and its reservation, this one finishes the work.
+  const waiting = await Reservation.find({
+    status: { $in: WAITING_RESERVATION_STATUSES },
+  }).select('package')
+  const left = await Package.find({
+    _id: { $in: waiting.map((reservation) => reservation.package) },
+    status: 'expired',
+  })
+  for (const item of left) await expireReservationOf(item, now)
+}
+
+async function expireReservationOf(item: PackageDocument, now: Date) {
+  const reservation = await changeReservationStatus(
+    { package: item._id, status: { $in: WAITING_RESERVATION_STATUSES } },
+    'expired',
+    { at: now },
+  )
+  if (reservation) await notifyExpired(reservation)
+  else await followPickup(item)
+}
+
 // Changes the status of a reservation that matches, in one step with the check, and records
 // the time. Answers with the changed reservation, or null when none matches.
 export function changeReservationStatus(
   filter: QueryFilter<ReservationDocument>,
   status: ReservationStatus,
-  cancelledBy?: ReservationDocument['cancelledBy'],
+  {
+    cancelledBy,
+    at = new Date(),
+  }: { cancelledBy?: ReservationDocument['cancelledBy']; at?: Date } = {},
 ) {
   return Reservation.findOneAndUpdate(
     filter,
     {
       $set: { status, ...(cancelledBy && { cancelledBy }) },
-      $push: { statusHistory: { status, at: new Date() } },
+      $push: { statusHistory: { status, at } },
     },
     { returnDocument: 'after' },
   )

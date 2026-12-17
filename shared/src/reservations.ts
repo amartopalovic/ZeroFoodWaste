@@ -8,6 +8,7 @@ export const RESERVATION_STATUSES = [
   'inDelivery',
   'delivered',
   'cancelled',
+  'expired',
 ] as const
 
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]

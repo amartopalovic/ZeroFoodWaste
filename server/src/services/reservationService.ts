@@ -7,6 +7,7 @@ import { isObjectIdOrHexString, type QueryFilter, type Types } from 'mongoose'
 import { Package, type PackageDocument } from '../models/Package.ts'
 import {
   ACTIVE_RESERVATION_STATUSES,
+  DROPPED_RESERVATION_STATUSES,
   Reservation,
   type ReservationDocument,
   WAITING_RESERVATION_STATUSES,
@@ -62,7 +63,7 @@ export async function reservePackage(
   if (await Reservation.exists({ recipient: recipient._id, ...active })) {
     throw activeReservationError()
   }
-  const taken = { ...ofToday, status: { $ne: 'cancelled' as const } }
+  const taken = { ...ofToday, status: { $nin: DROPPED_RESERVATION_STATUSES } }
   if (await Reservation.exists({ recipient: recipient._id, ...taken })) {
     throw sameDayError()
   }
@@ -108,7 +109,7 @@ export async function reservePackage(
     await changeReservationStatus(
       { _id: reservation._id, ...active },
       'cancelled',
-      'donator',
+      { cancelledBy: 'donator' },
     )
     throw unavailableError()
   }
@@ -160,7 +161,7 @@ export async function cancelReservation(recipient: UserDocument, id: string) {
   const cancelled = await changeReservationStatus(
     { _id: reservation._id, status: { $in: ['reserved', 'preparing'] } },
     'cancelled',
-    'recipient',
+    { cancelledBy: 'recipient' },
   )
   if (!cancelled) {
     throw new AppError(409, 'This reservation can no longer be cancelled.')
@@ -181,7 +182,7 @@ export async function cancelWaitingReservationsOf(recipient: UserDocument) {
     const cancelled = await changeReservationStatus(
       { _id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
-      'recipient',
+      { cancelledBy: 'recipient' },
     )
     if (cancelled) {
       await releasePackage(packageId)

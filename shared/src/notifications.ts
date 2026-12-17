@@ -8,10 +8,12 @@ export const NOTIFICATION_TYPES = [
   'packagePreparing',
   'packageReady',
   'packageCancelled',
+  'packageExpired',
   'deliveryRequested',
   'deliveryAccepted',
   'deliveryGivenUp',
   'deliveryCancelled',
+  'collectYourself',
   'packageOnItsWay',
   'packageDelivered',
 ] as const

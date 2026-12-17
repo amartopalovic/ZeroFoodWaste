@@ -29,10 +29,10 @@ to the package it refers to, and whether it was read (04); the routes are
 ## Switches (approved 2026-12-17)
 | Role | Switch | Covers |
 |---|---|---|
-| Donator | "Reservations of my packages" | reserved; the recipient cancels |
+| Donator | "Reservations of my packages" | reserved; the recipient cancels; expired without being collected |
 | Donator | "Deliveries of my packages" | a volunteer accepts; delivered |
-| Recipient | "Updates on my reservation" | being prepared; ready for pickup; cancelled by the business or the admin |
-| Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way |
+| Recipient | "Updates on my reservation" | being prepared; ready for pickup; cancelled by the business or the admin; expired |
+| Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way; no volunteer after 10 minutes |
 | Volunteer | "New delivery requests" | a new request appears |
 | Volunteer | "Updates on my deliveries" | ready for pickup; cancelled |
 
@@ -56,6 +56,10 @@ as the recipient and "Emir K." as the volunteer.
 | Volunteer | a new request | "New delivery request: Bread bag from Pekara Centar." |
 | Volunteer | ready | "Bread bag is ready for pickup at Pekara Centar." |
 | Volunteer | cancelled | "The delivery of Bread bag was cancelled." |
+| Donator | expired, was reserved (step 9) | "Bread bag expired. It was not collected in time." |
+| Recipient | expired (step 9) | "Your reservation of Bread bag expired because it was not collected in time." |
+| Recipient | no volunteer after 10 minutes (step 9) | "No volunteer has accepted the delivery of Bread bag yet. You can collect it yourself with your pickup code." |
+| Volunteer | their delivery expired (step 9) | "The delivery of Bread bag was cancelled." |
 
 ## Details
 - **Switches**: all are on for a new account, and a missing value means on. A group that

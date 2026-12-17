@@ -88,8 +88,8 @@ The main page shows this as a progress bar on a package.
 - **Volunteer delivery** for recipients who cannot reach the location.
 - **Pickup code**: the recipient (or volunteer) shows a code and the donator confirms
   it, which sets the package to Picked up.
-- **Automatic expiry**: a package nobody reserved becomes Expired when the closing
-  time passes.
+- **Automatic expiry**: a package that nobody reserved, or that nobody collected,
+  becomes Expired two hours after its pickup deadline (see 14).
 - **Notifications list**: package reserved, package ready, delivery accepted.
 - **Reset password by email.**
 - **Authentication and authorization**: signup, login, JWT, bcrypt, role-based access.

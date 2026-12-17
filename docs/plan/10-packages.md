@@ -50,8 +50,8 @@ Set by the server, not by the donator:
   (changed on 2026-12-17, see 12).
 - **The list for the map** shows packages that are announced and whose pickup deadline
   has not passed, soonest deadline first.
-- A package past its deadline disappears from the list at once. Marking it expired in
-  the database is the job of the timed actions in step 9.
+- A package past its deadline disappears from the list at once. It becomes Expired two
+  hours after the deadline (see 14).
 - **Deleting a donator's account** cancels their open packages.
 
 ## Details

@@ -513,7 +513,8 @@ describe('a new delivery request', () => {
 
     await allowed(accept, world)
     await allowed(deleteAccountOf('volunteer'), world)
-    expect(await requests()).toBe(2)
+    // Only the other volunteer's is left: the notifications of a deleted account go with it.
+    expect(await requests()).toBe(1)
   })
 })
 

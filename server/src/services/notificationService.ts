@@ -44,6 +44,11 @@ export async function markAllAsRead(user: UserDocument) {
   await Notification.updateMany({ user: user._id, read: false }, { read: true })
 }
 
+// When the user deletes their account
+export async function deleteNotificationsOf(user: UserDocument) {
+  await Notification.deleteMany({ user: user._id })
+}
+
 // The other services call the functions below after their change has succeeded. These never
 // throw: what cannot be written is logged, and the change stays.
 
@@ -123,13 +128,37 @@ export function notifyCancelled(reservation: ReservationDocument) {
               : `${item.businessName} cancelled ${item.title}`,
           ),
         },
-    ...toVolunteerOf(reservation, {
-      group: 'acceptedDeliveries',
-      type: 'deliveryCancelled',
-      message: `The delivery of ${item.title} was cancelled.`,
-    }),
+    ...toCancelledVolunteer(reservation, item),
   ])
 }
+
+export function notifyExpired(reservation: ReservationDocument) {
+  return notify(reservation, (item) => [
+    {
+      to: { _id: reservation.recipient },
+      group: 'reservationUpdates',
+      type: 'packageExpired',
+      message: `Your reservation of ${item.title} expired because it was not collected in time.`,
+    },
+    {
+      to: { _id: reservation.donator },
+      group: 'packageReservations',
+      type: 'packageExpired',
+      message: `${item.title} expired. It was not collected in time.`,
+    },
+    ...toCancelledVolunteer(reservation, item),
+  ])
+}
+
+const toCancelledVolunteer = (
+  reservation: ReservationDocument,
+  { title }: PackageDocument,
+) =>
+  toVolunteerOf(reservation, {
+    group: 'acceptedDeliveries',
+    type: 'deliveryCancelled',
+    message: `The delivery of ${title} was cancelled.`,
+  })
 
 async function describeCancelledReservation(
   { recipient }: ReservationDocument,
@@ -165,6 +194,17 @@ export function notifyAccepted(
       },
     ]
   })
+}
+
+export function notifyNoVolunteer(reservation: ReservationDocument) {
+  return notify(reservation, ({ title }) => [
+    {
+      to: { _id: reservation.recipient },
+      group: 'deliveryUpdates',
+      type: 'collectYourself',
+      message: `No volunteer has accepted the delivery of ${title} yet. You can collect it yourself with your pickup code.`,
+    },
+  ])
 }
 
 export function notifyGivenUp(

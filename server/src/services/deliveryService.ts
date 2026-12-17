@@ -18,11 +18,15 @@ import {
   notifyAccepted,
   notifyDelivered,
   notifyGivenUp,
+  notifyNoVolunteer,
 } from './notificationService.ts'
 import { changeReservationStatus } from './packageService.ts'
 import { getReservation } from './reservationService.ts'
 
 // A delivery is a reservation whose recipient asked for it. It has no document of its own.
+
+// After this long without a volunteer, the recipient is told to collect the package.
+const VOLUNTEER_WAIT_MS = 10 * 60 * 1000
 
 const waiting = { status: { $in: WAITING_RESERVATION_STATUSES } }
 
@@ -166,6 +170,26 @@ export async function setDelivered(volunteer: UserDocument, id: string) {
   await notifyDelivered(delivered)
   const [answer] = await answerOwnDeliveries({ _id })
   return answer
+}
+
+// Tells every recipient who has waited long enough that they can collect the package
+// themselves. The request stays open.
+export async function sendNoVolunteerNotices(now: Date) {
+  // The notice is recorded in the same step that checks for it, so nobody gets it twice.
+  const takeNext = () =>
+    Reservation.findOneAndUpdate(
+      {
+        ...openRequest,
+        createdAt: { $lte: new Date(now.getTime() - VOLUNTEER_WAIT_MS) },
+        fallbackNoticeAt: null,
+      },
+      { fallbackNoticeAt: now },
+    )
+  let reservation = await takeNext()
+  while (reservation) {
+    await notifyNoVolunteer(reservation)
+    reservation = await takeNext()
+  }
 }
 
 async function getOwnDelivery(volunteer: UserDocument, id: string) {

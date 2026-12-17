@@ -67,7 +67,8 @@ Database: MongoDB through Mongoose. Four collections.
 - Final states: Picked up when the recipient collected it; Delivered when a volunteer
   brought it.
 - A recipient can cancel until the package is Ready for pickup.
-- A package with no reservation becomes Expired when `pickupUntil` passes.
+- A package that is not collected becomes Expired two hours after `pickupUntil`, with
+  or without a reservation (see 14).
 - A delivery reservation with no volunteer after 10 minutes triggers a notification
   to the recipient to collect it themselves.
 
