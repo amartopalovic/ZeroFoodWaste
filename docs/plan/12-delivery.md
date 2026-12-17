@@ -197,6 +197,30 @@ notifications in step 8.
   Finished, "Nothing here yet." "Packages delivered" counts delivered packages and is
   shown with 0 as well.
 
+## The donator's side (step 7.5), approved 2026-12-17
+1. **Wording in the row and on the package's page, after "Reserved by Amar T."**:
+   | When | Text |
+   |---|---|
+   | No volunteer yet | "Delivery, no volunteer yet" |
+   | A volunteer accepted | "Emir K. will collect it" |
+   | In delivery | "Emir K. is delivering it" |
+   | Delivered | "Delivered by Emir K." |
+2. **In the pickup form**, when a volunteer has accepted: the line "Emir K. collects
+   this package for Amar T." above the code field, so staff know that the person at
+   the counter is the volunteer.
+
+### Details
+- A package In delivery stays under Active with the status "In delivery" and only the
+  "View" button: no step buttons, no "Confirm pickup" and no "Cancel", because the
+  server refuses to cancel it. A delivered package is under Finished as "Delivered".
+- A delivery that the recipient collected in person, and every collect reservation,
+  shows none of these texts.
+- Without a volunteer the pickup form has no extra line: the recipient may still come
+  with the code.
+- When the volunteer's account no longer exists, the texts with a name are left out.
+- On the package's page the text stands below "Reserved by ...", for the owner and the
+  admin.
+
 ## Build order inside step 7
 | Prompt | Builds |
 |---|---|

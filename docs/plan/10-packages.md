@@ -156,7 +156,7 @@ Set by the server, not by the donator:
     whose deadline has passed stays under Active with the status "Deadline passed", so
     the donator can give it a new deadline or cancel it.
   - Actions on a row: "View" (the package's page), "Edit" (only while announced),
-    "Cancel" (while active).
+    "Cancel" (while active, but not once the package is In delivery, see 12).
   - The edit form has the same fields without "How many", and the buttons "Save" and
     "Close".
   - Empty texts: Active "You have no active packages."; Finished "Nothing here yet."

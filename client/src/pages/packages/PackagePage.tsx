@@ -13,6 +13,7 @@ import {
   useOpenDeliveries,
 } from '../../hooks/useDeliveries.ts'
 import {
+  getDeliveryText,
   getRecipientName,
   type Package,
   usePackage,
@@ -145,6 +146,7 @@ function PackageDetails({
   const ownReservation =
     reservation && 'status' in reservation ? reservation : undefined
   const recipientName = getRecipientName(item)
+  const deliveryText = getDeliveryText(item)
   const isAvailable = status === 'announced' && !isPastDeadline(item)
   // A delivery that the recipient collected in person ends like any other pickup.
   const steps =
@@ -267,10 +269,11 @@ function PackageDetails({
               <p role="status" className="sr-only">
                 Current step: {statusLabels[status]}
               </p>
-              {recipientName && (
-                <p className="mb-6 wrap-anywhere">
-                  Reserved by {recipientName}
-                </p>
+              {(recipientName || deliveryText) && (
+                <div className="mb-6 wrap-anywhere">
+                  {recipientName && <p>Reserved by {recipientName}</p>}
+                  {deliveryText && <p>{deliveryText}</p>}
+                </div>
               )}
               <StatusBar steps={steps} current={status} />
             </>

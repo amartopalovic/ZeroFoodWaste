@@ -28,18 +28,50 @@ export type Package = {
   pickupPin: Pin
   createdAt: string
   // Only for a reserved package, and only for those who may know. The recipient gets their
-  // own reservation, the owner and the admin get the recipient's name.
+  // own reservation, the owner and the admin get the names of the recipient and the volunteer.
   reservation?:
     | Reservation
-    | { id: string; method: ReservationMethod; recipientName?: string }
+    | {
+        id: string
+        method: ReservationMethod
+        recipientName?: string
+        volunteerName?: string
+      }
 }
 
-// Only the owner and the admin get a name, and there is none when the recipient has deleted
-// their account.
+// Only the owner and the admin get names. There is none for someone who has deleted their
+// account, and no volunteer before one has accepted the delivery.
+
 export function getRecipientName({ reservation }: Package) {
   return reservation && 'recipientName' in reservation
     ? reservation.recipientName
     : undefined
+}
+
+export function getVolunteerName({ reservation }: Package) {
+  return reservation && 'volunteerName' in reservation
+    ? reservation.volunteerName
+    : undefined
+}
+
+// Who brings the package to the recipient, for the owner and the admin. Nothing when the
+// recipient collects it, or has collected it after all.
+export function getDeliveryText(item: Package) {
+  const { status, reservation } = item
+  // Only the recipient's own reservation has a status. They read about it in other words.
+  if (reservation?.method !== 'delivery' || 'status' in reservation) return
+
+  const name = getVolunteerName(item)
+  switch (status) {
+    case 'reserved':
+    case 'preparing':
+    case 'ready':
+      return name ? `${name} will collect it` : 'Delivery, no volunteer yet'
+    case 'inDelivery':
+      return name && `${name} is delivering it`
+    case 'delivered':
+      return name && `Delivered by ${name}`
+  }
 }
 
 const REFRESH_INTERVAL_MS = 15_000

@@ -4,8 +4,11 @@ import { flushSync } from 'react-dom'
 import Button from '../../components/ui/Button.tsx'
 import CancelQuestion from '../../components/ui/CancelQuestion.tsx'
 import FormError from '../../components/ui/FormError.tsx'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import {
+  getDeliveryText,
   getRecipientName,
+  getVolunteerName,
   type Package,
   useCancelPackage,
   useSetPackageStatus,
@@ -57,10 +60,14 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
   const steps = nextSteps[item.status]
   const reservationId = steps && item.reservation?.id
   const recipientName = getRecipientName(item)
+  const deliveryText = getDeliveryText(item)
+  // A package In delivery has left the business.
+  const canCancel = isActive && item.status !== 'inDelivery'
   const isConfirming =
     reservationId !== undefined && reservationId === confirmingId
 
   const setStatus = useSetPackageStatus(item.id)
+  useKeepFocus(setStatus.isPending)
   const confirmPickup = useConfirmPickup(reservationId ?? '')
   const cancelPackage = useCancelPackage(item.id)
   const errorMessage =
@@ -81,7 +88,12 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
   // keyboard then goes to the first button that is left, or to the tab.
   const hasActed = useRef(false)
   const keepKeyboard = useEffectEvent((isRowGone: boolean) => {
-    if (hasActed.current && document.activeElement === document.body) {
+    // The open question also goes when the package was collected in the meantime.
+    const isQuestionGone = isAsking && !canCancel && !isRowGone
+    if (
+      (hasActed.current || isQuestionGone) &&
+      document.activeElement === document.body
+    ) {
       if (isRowGone) onLeave()
       else focusButton()
     }
@@ -121,13 +133,18 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
           status={
             isPastDeadline(item) ? 'Deadline passed' : statusLabels[item.status]
           }
-          extra={recipientName && <p>Reserved by {recipientName}</p>}
+          extra={
+            <>
+              {recipientName && <p>Reserved by {recipientName}</p>}
+              {deliveryText && <p>{deliveryText}</p>}
+            </>
+          }
         >
           {categoryLabels[item.category]} · {formatPrice(item)} ·{' '}
           {formatDeadline(item.pickupUntil)}
         </RowDetails>
 
-        {isAsking ? (
+        {isAsking && canCancel ? (
           <CancelQuestion
             question={
               steps && recipientName
@@ -190,7 +207,7 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
                 Edit{titleForScreenReaders}
               </Button>
             )}
-            {isActive && (
+            {canCancel && (
               <Button
                 ref={cancelButton}
                 variant="ghost"
@@ -216,6 +233,8 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
       {isConfirming && (
         <PickupForm
           packageTitle={item.title}
+          recipientName={recipientName}
+          volunteerName={getVolunteerName(item)}
           mutation={confirmPickup}
           onSubmit={() => {
             hasActed.current = true
