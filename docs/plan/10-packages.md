@@ -132,8 +132,8 @@ Set by the server, not by the donator:
    closing time, with "today" or "tomorrow" shown next to it automatically.
 
 ### Details
-- Page title "Dashboard". Other roles see "Your dashboard is coming soon." until their
-  steps (recipient 6, volunteer 7, admin 11).
+- Page title "Dashboard". The other roles have their own dashboards: the recipient's is
+  in 11, the volunteer's in 12 and the admin's in 16.
 - **Section "Announce a package"**
   | Field | Notes |
   |---|---|

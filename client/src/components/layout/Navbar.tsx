@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCurrentUser, useLogOut } from '../../hooks/useAuth.ts'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import Button from '../ui/Button.tsx'
 import Logo from '../ui/Logo.tsx'
 import NotificationBell from './NotificationBell.tsx'
@@ -24,7 +25,15 @@ function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const closeMenu = () => setIsOpen(false)
   const { user, isPending } = useCurrentUser()
+  const menuButton = useRef<HTMLButtonElement>(null)
   const logOut = useLogOut()
+  useKeepFocus(logOut.isPending)
+
+  // The login can also end in another way. The message must not come back with the next one.
+  const { reset: resetLogOut } = logOut
+  useEffect(() => {
+    if (!user) resetLogOut()
+  }, [user, resetLogOut])
 
   // While it is not known whether someone is logged in, neither set of links is shown.
   const isLoggedOut = !isPending && !user
@@ -40,6 +49,7 @@ function Navbar() {
         <div className="ml-auto flex shrink-0 items-center gap-3 max-desktop:gap-2 navbar:hidden">
           {hasBell && <NotificationBell onClick={closeMenu} />}
           <button
+            ref={menuButton}
             type="button"
             aria-expanded={isOpen}
             aria-controls="main-menu"
@@ -104,6 +114,9 @@ function Navbar() {
                 disabled={logOut.isPending}
                 onClick={() => {
                   closeMenu()
+                  // In the menu panel this button is now hidden. Where there is no panel,
+                  // the Menu button is hidden instead and this does nothing.
+                  menuButton.current?.focus()
                   logOut.mutate()
                 }}
                 className={`shrink-0 ${panelButton}`}
@@ -114,6 +127,16 @@ function Navbar() {
           )}
         </nav>
       </div>
+      {user && logOut.isError && (
+        <div className="border-t border-ps-900">
+          <p
+            role="alert"
+            className="mx-auto max-w-[1280px] px-4 py-3 text-[16px] text-danger"
+          >
+            Logging out failed. Try again.
+          </p>
+        </div>
+      )}
     </header>
   )
 }

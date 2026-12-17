@@ -26,6 +26,8 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 14-timed-actions.md: expiry, the 10-minute notice, build order of step 9
 - 15-password-reset.md: reset rules, the email, the two pages, build order of step 10
 - 16-admin.md: the admin's rules, lists, texts, build order of step 11
+- 17-finish.md: the not-found page, demo data, leftovers, README, build order of
+  step 12
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

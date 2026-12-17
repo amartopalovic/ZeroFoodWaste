@@ -177,5 +177,7 @@ export function useLogOut() {
       }
     },
     onSuccess: leave,
+    // Without a connection it fails, instead of waiting for one.
+    networkMode: 'always',
   })
 }

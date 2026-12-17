@@ -116,7 +116,6 @@ collecting and delivery, is step 7: in step 6 every reservation is collected in 
   "Find a package" to the main page. Finished, "Nothing here yet."
 - **"Packages collected"** counts the recipient's reservations that were picked up. It
   is shown with 0 as well.
-- Volunteers and the admin still see "Your dashboard is coming soon."
 
 ## The donator's side (step 6.4), approved 2026-12-17
 1. **Where the donator handles a reserved package**: in its row on the dashboard. The

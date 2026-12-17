@@ -5,8 +5,8 @@ import ForgotPasswordPage from './pages/auth/ForgotPasswordPage.tsx'
 import LoginPage from './pages/auth/LoginPage.tsx'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage.tsx'
 import SignupPage from './pages/auth/SignupPage.tsx'
-import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import DashboardPage from './pages/dashboard/DashboardPage.tsx'
+import NotFoundPage from './pages/NotFoundPage.tsx'
 import NotificationsPage from './pages/notifications/NotificationsPage.tsx'
 import PackagePage from './pages/packages/PackagePage.tsx'
 import PackagesPage from './pages/packages/PackagesPage.tsx'
@@ -35,7 +35,7 @@ function App() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
-        <Route path="*" element={<ComingSoonPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )
