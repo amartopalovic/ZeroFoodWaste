@@ -10,7 +10,9 @@ type HeroProps = {
 
 function Hero({ children }: HeroProps) {
   return (
-    <section className="hero relative isolate overflow-hidden pt-[clamp(56px,5.9vw,112px)] text-center leading-[normal]">
+    // Clipped, not hidden: the planet's lower half reaches below the content, and a section
+    // with hidden overflow could still be scrolled inside itself, such as by a link to #how.
+    <section className="hero relative isolate overflow-clip pt-[clamp(56px,5.9vw,112px)] text-center leading-[normal]">
       <p className="mb-[clamp(24px,2.5vw,48px)] text-[clamp(16px,1.1vw,20px)] font-extralight font-stretch-condensed">
         Surplus food, shared before closing
       </p>
