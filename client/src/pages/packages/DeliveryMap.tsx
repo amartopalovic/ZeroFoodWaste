@@ -5,8 +5,10 @@ import MapBase from '../../components/ui/MapBase.tsx'
 import {
   createDeliveryPinIcon,
   createPinIcon,
+  moveIcon,
   pinDot,
 } from '../../utils/pinIcon.ts'
+import { spreadPins } from '../../utils/spreadPins.ts'
 
 type DeliveryMapProps = {
   pickupPin: Pin
@@ -18,18 +20,23 @@ const deliveryIcon = createDeliveryPinIcon('Deliver to')
 
 // Where a volunteer collects the package and where they bring it
 function DeliveryMap({ pickupPin, deliveryPin }: DeliveryMapProps) {
+  const offsets = spreadPins([
+    { id: 'from', pin: pickupPin },
+    { id: 'to', pin: deliveryPin },
+  ])
+
   return (
     <MapBase>
       <ShowBothPins pickupPin={pickupPin} deliveryPin={deliveryPin} />
       <Marker
         position={[pickupPin.latitude, pickupPin.longitude]}
-        icon={pickupIcon}
+        icon={moveIcon(pickupIcon, offsets.get('from'))}
         interactive={false}
         keyboard={false}
       />
       <Marker
         position={[deliveryPin.latitude, deliveryPin.longitude]}
-        icon={deliveryIcon}
+        icon={moveIcon(deliveryIcon, offsets.get('to'))}
         interactive={false}
         keyboard={false}
       />

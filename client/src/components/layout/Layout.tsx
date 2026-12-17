@@ -1,11 +1,13 @@
 import { useLayoutEffect } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
+import { useSaveScrollPosition } from '../../hooks/useScrollPosition.ts'
 import Footer from './Footer.tsx'
 import Navbar from './Navbar.tsx'
 
 function Layout() {
   const location = useLocation()
   const navigationType = useNavigationType()
+  useSaveScrollPosition(location.key)
 
   // React Router does not handle scrolling. After a click, a page opens at the top, or at
   // the section named in the address (/#how). location is a new object on every click, so
@@ -29,7 +31,7 @@ function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main className="grow">
+      <main className="grow outline-none">
         <Outlet />
       </main>
       <Footer />

@@ -5,6 +5,7 @@ import {
   type MapContainerProps,
   TileLayer,
 } from 'react-leaflet'
+import { MAX_ZOOM } from '../../utils/spreadPins.ts'
 import './MapBase.css'
 
 type MapBaseProps = Omit<MapContainerProps, 'center'> & {
@@ -34,7 +35,7 @@ function MapBase({ start, children, ...props }: MapBaseProps) {
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={19}
+        maxZoom={MAX_ZOOM}
         attribution='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       />
       <AttributionControl prefix={false} />

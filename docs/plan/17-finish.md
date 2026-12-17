@@ -54,6 +54,16 @@ script (06).
   volunteer's delivery pins) and on the map of a package's page (the pickup pin and
   the "Deliver to" pin). "The same place" means so close that zooming in does not
   separate them. Pins that are apart stay exactly on their place.
+- **Built as**: the main file went from 529 kB to 327 kB. The loader is the project's
+  own instead of React's `lazy()`, so that "Try again" can download the code again.
+  While a page loads or has failed, the browser tab says "Zero Food Waste".
+- **Scroll position**: because a page's code can arrive after the browser has tried to
+  restore the position, the position is also kept in the browser's history entry and
+  put back after Back or a reload.
+- **"The same place" in numbers**: pins that still cover each other at the closest zoom,
+  less than about 8 m apart sideways or 10 m up and down. They stand from west to
+  east and keep the same spacing at every zoom. More than about nine at one place
+  would not fit on a phone without moving the map.
 
 ## Build order inside step 12
 | Prompt | Builds |

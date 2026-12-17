@@ -7,6 +7,7 @@ import MapBase from '../../components/ui/MapBase.tsx'
 import type { Delivery } from '../../hooks/useDeliveries.ts'
 import { formatDeadline, formatPrice } from '../../utils/packageText.ts'
 import { createDeliveryPinIcon, createPinIcon } from '../../utils/pinIcon.ts'
+import { spreadPins } from '../../utils/spreadPins.ts'
 import type { Business } from './groupPackages.ts'
 import MapPin from './MapPin.tsx'
 import YoursTag from './YoursTag.tsx'
@@ -30,23 +31,35 @@ function PackagesMap({
   ownId,
   filterKey,
 }: PackagesMapProps) {
-  const pins = [
-    ...businesses.map(({ pin }) => pin),
-    ...requests.flatMap(({ deliveryPin }) => deliveryPin ?? []),
+  const places = [
+    ...businesses.map(({ id, pin }) => ({ id, pin })),
+    ...requests.flatMap(({ id, deliveryPin }) =>
+      deliveryPin ? { id, pin: deliveryPin } : [],
+    ),
   ]
+  const offsets = spreadPins(places)
 
   return (
     <MapBase>
-      <ShowAllPins pins={pins} filterKey={filterKey} />
+      <ShowAllPins
+        pins={places.map(({ pin }) => pin)}
+        maxOffset={Math.max(0, ...offsets.values())}
+        filterKey={filterKey}
+      />
       {businesses.map((business) => (
         <BusinessPin
           key={business.id}
           business={business}
+          offset={offsets.get(business.id)}
           isYours={business.id === ownId}
         />
       ))}
       {requests.map((request) => (
-        <RequestPin key={request.id} request={request} />
+        <RequestPin
+          key={request.id}
+          request={request}
+          offset={offsets.get(request.id)}
+        />
       ))}
     </MapBase>
   )
@@ -54,11 +67,12 @@ function PackagesMap({
 
 type BusinessPinProps = {
   business: Business
+  offset?: number
   isYours: boolean
 }
 
 // A pin with the number of available packages. Its box lists the packages.
-function BusinessPin({ business, isYours }: BusinessPinProps) {
+function BusinessPin({ business, offset, isYours }: BusinessPinProps) {
   const { name, address, pin, groups, count } = business
   const icon = useMemo(() => createNumberIcon(count, isYours), [count, isYours])
 
@@ -66,6 +80,7 @@ function BusinessPin({ business, isYours }: BusinessPinProps) {
     <MapPin
       pin={pin}
       icon={icon}
+      offset={offset}
       label={`${name}${isYours ? ', yours' : ''}, ${count} available`}
     >
       <div className="flex items-start gap-2.5 pr-4">
@@ -102,7 +117,9 @@ function createNumberIcon(count: number, isYours: boolean) {
 }
 
 // A pin where a package must be delivered to. Only volunteers get these.
-function RequestPin({ request }: { request: Delivery }) {
+type RequestPinProps = { request: Delivery; offset?: number }
+
+function RequestPin({ request, offset }: RequestPinProps) {
   const { deliveryPin, package: item } = request
   if (!deliveryPin) return null
 
@@ -110,6 +127,7 @@ function RequestPin({ request }: { request: Delivery }) {
     <MapPin
       pin={deliveryPin}
       icon={deliveryPinIcon}
+      offset={offset}
       label={`Delivery request: ${item.title}`}
     >
       <h3 className="pr-4 text-[18px] leading-[1.2] font-extrabold font-stretch-90%">
@@ -125,13 +143,15 @@ function RequestPin({ request }: { request: Delivery }) {
 
 type ShowAllPinsProps = {
   pins: Pin[]
+  // How far a pin stands from its place, when others are at the same place
+  maxOffset: number
   filterKey: string
 }
 
 // Moves the map so that every pin is visible, or to Sarajevo when there are none: at the
 // start, after a change of the filters, and when the pins change by themselves. In that last
 // case a map that the visitor has moved, or a box they are reading, is left alone.
-function ShowAllPins({ pins, filterKey }: ShowAllPinsProps) {
+function ShowAllPins({ pins, maxOffset, filterKey }: ShowAllPinsProps) {
   const map = useMap()
   const isInUse = useRef(false)
   const shownFilterKey = useRef(filterKey)
@@ -154,10 +174,11 @@ function ShowAllPins({ pins, filterKey }: ShowAllPinsProps) {
       const { center, zoom } = map.options
       if (center) map.setView(center, zoom, { animate: false })
     } else if (!isInUse.current || isNewFilter) {
+      // Room for the pins, which stand above their place. Never the whole width of the map.
+      const side = Math.min(50 + maxOffset, map.getSize().x / 2 - 10)
       map.fitBounds(places, {
-        // Room for the pins, which stand above their place
-        paddingTopLeft: [50, 80],
-        paddingBottomRight: [50, 30],
+        paddingTopLeft: [side, 80],
+        paddingBottomRight: [side, 30],
         maxZoom: 15,
         animate: false,
       })
@@ -166,7 +187,7 @@ function ShowAllPins({ pins, filterKey }: ShowAllPinsProps) {
     }
     // The move above was not made by the visitor.
     isInUse.current = false
-  }, [map, placesText, filterKey])
+  }, [map, placesText, maxOffset, filterKey])
 
   return null
 }
