@@ -9,7 +9,7 @@ import {
 import ChoiceCards from '../../components/ui/ChoiceCards.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import { categoryLabels } from '../../utils/packageText.ts'
-import { getDeadline, type PackageFormValues } from './packageForm.ts'
+import { getDeadline, getTime, type PackageFormValues } from './packageForm.ts'
 
 const categoryChoices = PACKAGE_CATEGORIES.map((value) => ({
   value,
@@ -26,6 +26,8 @@ type PackageFieldsProps<Data> = {
   register: UseFormRegister<PackageFormValues>
   control: Control<PackageFormValues, unknown, Data>
   errors: FieldErrors<PackageFormValues>
+  // When a time that was not touched keeps this deadline, also one that has passed
+  savedDeadline?: string
 }
 
 // The fields that announcing and editing a package have in common
@@ -33,6 +35,7 @@ function PackageFields<Data>({
   register,
   control,
   errors,
+  savedDeadline,
 }: PackageFieldsProps<Data>) {
   const [priceType, time] = useWatch({
     control,
@@ -81,7 +84,7 @@ function PackageFields<Data>({
         {...register('pickupUntil')}
         label="Pick up until"
         type="time"
-        action={<DeadlineDay time={time} />}
+        action={<DeadlineDay time={time} savedDeadline={savedDeadline} />}
         error={errors.pickupUntil?.message}
       />
     </>
@@ -91,17 +94,29 @@ function PackageFields<Data>({
 const CHECK_INTERVAL_MS = 5_000
 
 // "today" or "tomorrow", next to the chosen time. It also changes by itself when that time
-// passes while the form is open.
-function DeadlineDay({ time }: { time: string }) {
+// passes while the form is open. Nothing for a saved deadline that is on neither day.
+function DeadlineDay({
+  time,
+  savedDeadline,
+}: {
+  time: string
+  savedDeadline?: string
+}) {
   const [, checkAgain] = useReducer((count: number) => count + 1, 0)
   useEffect(() => {
     const timer = setInterval(checkAgain, CHECK_INTERVAL_MS)
     return () => clearInterval(timer)
   }, [])
 
+  const next = getDeadline(time)
+  const isOtherDay =
+    savedDeadline !== undefined &&
+    time === getTime(savedDeadline) &&
+    next?.date.toDateString() !== new Date(savedDeadline).toDateString()
+
   return (
     <span aria-live="polite" className="pr-2 text-[16px] text-ps-200">
-      {getDeadline(time)?.day}
+      {!isOtherDay && next?.day}
     </span>
   )
 }

@@ -36,18 +36,22 @@ export function getStartValues(user: User): PackageFormValues {
   }
 }
 
-export function getEditValues(item: Package): PackageFormValues {
-  const deadline = new Date(item.pickupUntil)
+// The time of a deadline, as the field holds it
+export function getTime(pickupUntil: string) {
+  const deadline = new Date(pickupUntil)
   const hours = String(deadline.getHours()).padStart(2, '0')
   const minutes = String(deadline.getMinutes()).padStart(2, '0')
+  return `${hours}:${minutes}`
+}
 
+export function getEditValues(item: Package): PackageFormValues {
   return {
     title: item.title,
     category: item.category,
     description: item.description ?? '',
     priceType: item.priceType,
     price: item.priceType === 'symbolic' ? item.price.toFixed(2) : '',
-    pickupUntil: `${hours}:${minutes}`,
+    pickupUntil: getTime(item.pickupUntil),
   }
 }
 
@@ -79,9 +83,37 @@ function toRequestData({ count, ...values }: PackageFormValues) {
   }
 }
 
+// Only the fields that differ from the saved ones, in the form the server expects. The price
+// and its type belong together.
+function toChanges(saved: PackageFormValues) {
+  return (values: PackageFormValues) => {
+    const data = toRequestData(values)
+    const isPriceChanged =
+      values.priceType !== saved.priceType ||
+      (values.priceType === 'symbolic' &&
+        data.price !== parsePrice(saved.price))
+
+    return {
+      ...(values.title !== saved.title && { title: data.title }),
+      ...(values.category !== saved.category && { category: data.category }),
+      ...(values.description !== saved.description && {
+        description: data.description,
+      }),
+      ...(isPriceChanged && { priceType: data.priceType, price: data.price }),
+      ...(values.pickupUntil !== saved.pickupUntil && {
+        // A time that was cleared is refused instead of left out.
+        pickupUntil: data.pickupUntil ?? '',
+      }),
+    }
+  }
+}
+
 type PackageResolver<Data> = Resolver<PackageFormValues, unknown, Data>
 
-function createResolver<Data>(schema: unknown): PackageResolver<Data> {
+function createResolver<Data>(
+  schema: unknown,
+  toData: (values: PackageFormValues) => object = toRequestData,
+): PackageResolver<Data> {
   const checkRules = zodResolver(schema as never) as unknown as (
     data: object,
     context: unknown,
@@ -89,7 +121,7 @@ function createResolver<Data>(schema: unknown): PackageResolver<Data> {
   ) => ReturnType<PackageResolver<Data>>
 
   return async (values, context, options) => {
-    const data = toRequestData(values)
+    const data = toData(values)
     const result = await checkRules(data, context, options)
     if (!('priceType' in result.errors)) return result
 
@@ -106,3 +138,10 @@ function createResolver<Data>(schema: unknown): PackageResolver<Data> {
 
 export const postResolver = createResolver<PackagePostData>(packagePostSchema)
 export const editResolver = createResolver<PackageEditData>(packageEditSchema)
+
+// Checks and sends only what differs from the saved package.
+export const createChangesResolver = (saved: Package) =>
+  createResolver<PackageEditData>(
+    packageEditSchema,
+    toChanges(getEditValues(saved)),
+  )

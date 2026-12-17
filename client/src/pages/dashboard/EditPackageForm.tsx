@@ -1,23 +1,42 @@
+import { useState } from 'react'
 import Button from '../../components/ui/Button.tsx'
 import FormError from '../../components/ui/FormError.tsx'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import { type Package, useEditPackage } from '../../hooks/usePackages.ts'
 import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 import PackageFields from './PackageFields.tsx'
-import { editResolver, getEditValues } from './packageForm.ts'
+import {
+  createChangesResolver,
+  editResolver,
+  getEditValues,
+} from './packageForm.ts'
 
 type EditPackageFormProps = {
   item: Package
   onClose: () => void
+  // For the admin, who edits packages in any status: sends only the fields that were changed,
+  // so that a deadline that has passed can stay as it is.
+  onlyChanges?: boolean
 }
 
-function EditPackageForm({ item, onClose }: EditPackageFormProps) {
+function EditPackageForm({
+  item,
+  onClose,
+  onlyChanges = false,
+}: EditPackageFormProps) {
+  // What the form started from. The package itself can change while the form is open.
+  const [saved, setSaved] = useState(item)
   const { register, control, errors, sectionProps } = useSubmitForm({
-    resolver: editResolver,
+    resolver: onlyChanges ? createChangesResolver(saved) : editResolver,
     defaultValues: getEditValues(item),
-    mutation: useEditPackage(item.id),
-    getNextValues: getEditValues,
+    mutation: useEditPackage(item),
+    getNextValues: (next) => {
+      setSaved(next)
+      return getEditValues(next)
+    },
   })
   const { onSubmit, isPending, errorMessage, isSaved } = sectionProps
+  useKeepFocus(onlyChanges && isPending)
 
   return (
     <form
@@ -27,7 +46,12 @@ function EditPackageForm({ item, onClose }: EditPackageFormProps) {
       className="mt-6 grid max-w-[608px] gap-6"
     >
       <FormError message={errorMessage} />
-      <PackageFields register={register} control={control} errors={errors} />
+      <PackageFields
+        register={register}
+        control={control}
+        errors={errors}
+        savedDeadline={onlyChanges ? saved.pickupUntil : undefined}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={isPending}>
           Save

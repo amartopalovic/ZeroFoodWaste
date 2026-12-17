@@ -30,6 +30,12 @@ build.
 9. **A new notification**: when blocking cancels a recipient's reservation, the donator
    is told "The reservation of Bread bag was cancelled by the admin. It is available
    again."
+10. **Editing a package as the admin** (2026-12-17): "Edit" is on every package, in
+    any status, and the form sends only the fields the admin changed. A pickup deadline
+    that was not touched stays as it is.
+11. **The status filter** is a row of buttons like the role filter: All and the nine
+    statuses, wrapping onto more lines on a phone.
+12. **The "Blocked" tag** is red, in the colour of the things that cannot be undone.
 
 Already decided elsewhere: the admin's part is sections of the admin's dashboard (03);
 the admin can block and unblock users, remove packages, and edit other people's
@@ -127,9 +133,37 @@ follows the pages that exist.
 - **Pages**: "Previous" and "Next", with a line such as "Page 2 of 5 · 83 users".
 - **Texts**: loading "Loading users…", nothing found "No users match.", a failed load
   with "Try again".
-- **Packages tab** (step 11.4): a field "Search by title or business", a filter by
-  status, the same paging, and rows with "View", "Edit", "Cancel" and "Remove". Until
-  it is built, the tab says "This part is coming soon."
+- **Packages tab** (step 11.4): a field "Search by title or business", the status
+  buttons of decision 11 (All, Announced, Reserved, Preparing, Ready for pickup, Picked
+  up, In delivery, Delivered, Cancelled, Expired), the list and the same paging, with a
+  line such as "Page 2 of 5 · 83 packages".
+- **A package's row**: the title, a tag with the status, "Reserved by Amar T." and the
+  delivery text as in the donator's row, then the business name, the price and the day
+  of posting, such as "Posted 17 December 2026".
+- **Buttons in the row**: "View" opens the package's page. "Edit" opens the package form
+  in the row (decision 10). "Cancel" shows only while the package is announced or waits
+  for pickup, and asks the donator's question, "Cancel this package?" or "Cancel this
+  package? Amar T. has reserved it." "Remove" shows on every package that is not In
+  delivery and asks the question of decision 8, with "Yes, remove" in the red border.
+- **After removing**, the row is gone and the list loads again. When that empties the
+  last page, the page before it is shown. A refusal shows in the row.
+- **The packages list does not refresh by itself**, like the users list. It loads again
+  on a search, a filter, another page, when the tab is opened again and after each of
+  the admin's own actions.
+- **Texts**: loading "Loading packages…", nothing found "No packages match.", a failed
+  load with "Try again".
+- **A package the admin has worked with keeps its row** until the next search, filter or
+  page, also when it no longer matches the filter, so that the row can show what
+  happened. A package that someone else removed in the meantime keeps its row with
+  "This package does not exist."
+- **The tag shows the real status**, the same words as the filter buttons. An announced
+  package past its deadline says "Announced", not "Deadline passed" as in the
+  donator's row.
+- **In the admin's edit form**, "today" or "tomorrow" next to the pickup time shows only
+  once the time is changed, when the saved deadline is on another day. A cleared time
+  is refused with "Enter a pickup deadline."
+- **After "Yes, remove"** the keyboard goes to "View" of the next row, or to the chosen
+  filter button when the list is empty.
 
 ## Build order inside step 11
 | Prompt | Builds |

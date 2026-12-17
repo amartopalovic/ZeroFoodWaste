@@ -8,6 +8,7 @@ import { type AdminUser, useEditUser } from '../../../hooks/useAdmin.ts'
 import { formatFullDate } from '../../../utils/packageText.ts'
 import RowDetails from '../RowDetails.tsx'
 import EditUserForm from './EditUserForm.tsx'
+import { useRowEditing } from './useRowEditing.ts'
 
 const roleLabels = {
   admin: 'Admin',
@@ -19,10 +20,9 @@ const roleLabels = {
 // One user, with what the admin can do
 function UserRow({ user }: { user: AdminUser }) {
   const { name, email, role, recipientType, blocked, createdAt } = user
-  const [isEditing, setIsEditing] = useState(false)
+  const { row, editButton, isEditing, toggleEditing, closeEditing } =
+    useRowEditing()
   const [isAsking, setIsAsking] = useState(false)
-  const row = useRef<HTMLLIElement>(null)
-  const editButton = useRef<HTMLButtonElement>(null)
   const blockButton = useRef<HTMLButtonElement>(null)
   // Apart from the one of the form, which shows its own errors
   const { mutate, isPending, error, reset } = useEditUser(user.id)
@@ -49,15 +49,6 @@ function UserRow({ user }: { user: AdminUser }) {
     reset()
     blockButton.current?.focus({ preventScroll: true })
   }
-  const closeEditing = () => {
-    flushSync(() => setIsEditing(false))
-    // While the question is open, its "Keep" is there instead of the Edit button.
-    const keepButton = row.current?.querySelector<HTMLElement>(
-      '[role=group] button:last-child',
-    )
-    const target = editButton.current ?? keepButton
-    target?.focus({ preventScroll: true })
-  }
 
   const nameForScreenReaders = <span className="sr-only"> {name}</span>
 
@@ -69,7 +60,7 @@ function UserRow({ user }: { user: AdminUser }) {
           status={
             recipientType === 'organization' ? 'Organization' : roleLabels[role]
           }
-          extra={blocked && <StatusTag status="Blocked" />}
+          extra={blocked && <StatusTag status="Blocked" isDanger />}
         >
           {email} · Signed up {formatFullDate(createdAt)}
         </RowDetails>
@@ -91,7 +82,7 @@ function UserRow({ user }: { user: AdminUser }) {
               variant="ghost"
               size="small"
               aria-expanded={isEditing}
-              onClick={() => setIsEditing(!isEditing)}
+              onClick={toggleEditing}
             >
               Edit{nameForScreenReaders}
             </Button>

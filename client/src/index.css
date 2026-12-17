@@ -24,8 +24,8 @@
   --color-ps-900: #331400;
   --color-ps-950: #240e00;
 
-  /* Only for error text, the border of a field with an error, and buttons for actions
-     that cannot be undone */
+  /* Only for error text, the border of a field with an error, buttons for actions that
+     cannot be undone, and the tag of a blocked user */
   --color-danger: #ff5c5c;
 }
 

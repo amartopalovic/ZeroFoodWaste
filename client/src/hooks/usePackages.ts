@@ -123,16 +123,23 @@ export function useMyPackages() {
   })
 }
 
+// The admin's lists of packages (useAdmin.ts)
+export const adminPackagesKey = ['packages', 'admin']
+
 // Loads every list, package and reservation again that was loaded before, also those of pages that are not
 // open now, so that no page shows the old state first.
 export function useRefreshPackages() {
   const queryClient = useQueryClient()
 
-  return () =>
-    queryClient.invalidateQueries({
+  return () => {
+    // Every search and page of the admin is a list of its own. Those that are not open now
+    // are dropped instead, and load when they are opened.
+    queryClient.removeQueries({ queryKey: adminPackagesKey, type: 'inactive' })
+    return queryClient.invalidateQueries({
       queryKey: ['packages'],
       refetchType: 'all',
     })
+  }
 }
 
 // The changes below are finished only when the lists show them.
@@ -156,18 +163,23 @@ export function usePostPackages() {
 // When the server refuses one of these, the package has usually changed in the meantime,
 // so the lists are loaded again as well.
 
-export function useEditPackage(id: string) {
+// Changes only the fields that are sent. Without any there is nothing to ask the server.
+export function useEditPackage(item: Package) {
   const refresh = useRefreshPackages()
+  const isEmpty = (data: PackageEditData) => Object.keys(data).length === 0
 
   return useMutation<Package, Error, PackageEditData>({
     mutationFn: async (data) =>
-      (
-        await api<{ package: Package }>(`/packages/${id}`, {
-          method: 'PATCH',
-          body: data,
-        })
-      ).package,
-    onSettled: refresh,
+      isEmpty(data)
+        ? item
+        : (
+            await api<{ package: Package }>(`/packages/${item.id}`, {
+              method: 'PATCH',
+              body: data,
+            })
+          ).package,
+    onSettled: (_saved, _error, data) =>
+      isEmpty(data) ? undefined : refresh(),
     networkMode: 'always',
   })
 }

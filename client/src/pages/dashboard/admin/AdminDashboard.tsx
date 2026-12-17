@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
 import Tabs from '../Tabs.tsx'
+import PackagesTab from './PackagesTab.tsx'
 import StatisticsTab from './StatisticsTab.tsx'
 import UsersTab from './UsersTab.tsx'
 
@@ -30,9 +31,7 @@ function AdminDashboard() {
         ) : chosen === 1 ? (
           <UsersTab />
         ) : (
-          <p className="pt-4 text-[18px] text-ps-100">
-            This part is coming soon.
-          </p>
+          <PackagesTab />
         )}
       </Tabs>
     </div>
