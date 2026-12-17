@@ -1,0 +1,115 @@
+# 13 — Notifications
+
+Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
+implementation details that follow from the decisions and may be adjusted during the
+build.
+
+## Approved decisions
+1. **Which events notify whom**:
+   | Who | Is told when |
+   |---|---|
+   | Donator | their package is reserved; the recipient cancels; a volunteer accepts the delivery; the package is delivered |
+   | Recipient | the package is being prepared; it is ready for pickup; the business or the admin cancels it; a volunteer accepts; the volunteer gives up; the package is on its way |
+   | Volunteer | a new delivery request appears; the package of their delivery is ready for pickup; their delivery is cancelled |
+   | Admin | nothing |
+2. **Preferences in Settings**: two switches per role.
+3. **Marking as read**: clicking a notification marks it read and opens its package. A
+   "Mark all as read" button clears the rest.
+4. **How many are kept**: all stay in the database, and the list shows the newest 50.
+
+Already decided elsewhere: notifications are shown only inside the app, with no emails;
+a bell in the navbar opens the list at `/notifications`; Settings has a Notifications
+section with the preferences (03); a notification has a user, a type, a message, a link
+to the package it refers to, and whether it was read (04); the routes are
+`GET /api/notifications`, `PATCH /api/notifications/:id/read` and
+`PATCH /api/notifications/read-all`, and the preferences are saved with
+`PATCH /api/users/me` (05); pages check for updates every 15 seconds (01). The notice
+"collect it yourself" after 10 minutes without a volunteer is built in step 9.
+
+## Switches (approved 2026-12-17)
+| Role | Switch | Covers |
+|---|---|---|
+| Donator | "Reservations of my packages" | reserved; the recipient cancels |
+| Donator | "Deliveries of my packages" | a volunteer accepts; delivered |
+| Recipient | "Updates on my reservation" | being prepared; ready for pickup; cancelled by the business or the admin |
+| Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way |
+| Volunteer | "New delivery requests" | a new request appears |
+| Volunteer | "Updates on my deliveries" | ready for pickup; cancelled |
+
+## Texts (approved 2026-12-17)
+The examples use "Bread bag" as the package, "Pekara Centar" as the business, "Amar T."
+as the recipient and "Emir K." as the volunteer.
+
+| For | Event | Text |
+|---|---|---|
+| Donator | reserved | "Amar T. reserved Bread bag." |
+| Donator | the recipient cancels | "Amar T. cancelled their reservation of Bread bag. It is available again." |
+| Donator | a volunteer accepts | "Emir K. will collect Bread bag for Amar T." |
+| Donator | delivered | "Bread bag was delivered to Amar T." |
+| Recipient | being prepared | "Pekara Centar is preparing Bread bag." |
+| Recipient | ready | "Bread bag is ready for pickup at Pekara Centar." |
+| Recipient | cancelled by the business | "Pekara Centar cancelled Bread bag." |
+| Recipient | cancelled by the admin | "Bread bag was cancelled by the admin." |
+| Recipient | a volunteer accepts | "Emir K. will deliver Bread bag." |
+| Recipient | the volunteer gives up | "Emir K. can no longer deliver Bread bag. You have a new pickup code." |
+| Recipient | on its way | "Emir K. is on the way with Bread bag." |
+| Volunteer | a new request | "New delivery request: Bread bag from Pekara Centar." |
+| Volunteer | ready | "Bread bag is ready for pickup at Pekara Centar." |
+| Volunteer | cancelled | "The delivery of Bread bag was cancelled." |
+
+## Details
+- **Switches**: all are on for a new account, and a missing value means on. A group that
+  is switched off creates no notification at all, including the cancellations in it.
+- **A new delivery request** tells every volunteer whose switch is on, once, when the
+  recipient reserves. A request that is open again because a volunteer gave up does not
+  tell everyone again.
+- **Cancellations caused by deleting an account** notify the same people as an ordinary
+  cancellation. A volunteer who deletes their account before collecting counts as
+  giving up.
+- **"Ready for pickup" for a volunteer** is sent only when one has accepted the delivery
+  by then.
+- **"Their delivery is cancelled"** is sent to the volunteer who had accepted, whoever
+  cancelled.
+- **The text is written when the event happens** and stored. Old notifications keep the
+  names they were written with.
+- **The admin** gets no notifications and sees no switches.
+- **The list** answers with the newest 50 notifications and the number of all unread
+  ones, which the bell shows.
+- A notification that cannot be written never undoes the action that caused it.
+- **A late cancellation**: when the recipient cancels after the pickup deadline, the
+  donator's text ends after "... cancelled their reservation of Bread bag." without
+  "It is available again.", because the package has expired (chosen by Amar during the
+  build of step 8.1).
+- A text never ends in two full stops after a name such as "Amar T.".
+- **Names in the code**: the switches are `packageReservations` and `packageDeliveries`
+  (donator), `reservationUpdates` and `deliveryUpdates` (recipient), `deliveryRequests`
+  and `acceptedDeliveries` (volunteer). They travel as `notificationPreferences`, and
+  the user's answer always carries both switches of their role as true or false. A
+  switch of another role is refused.
+- **Answers**: `GET /api/notifications` gives `{ notifications, unreadCount }`, each
+  notification with `id`, `type`, `message`, `packageId`, `read` and `createdAt`.
+
+## The bell and the page (step 8.2), approved 2026-12-17
+1. **The bell on phones**: always visible in the navbar, next to the Menu button.
+2. **The unread number**: a small orange badge on the bell showing the count, and "9+"
+   above nine.
+3. **A row in the list**: the message, with the time below it written like
+   "17 December, 14:05". Unread rows are marked with an orange dot and bold text.
+4. **Empty list**: "You have no notifications yet."
+
+### Details
+- The bell is a link to `/notifications`, for every logged-in user except the admin,
+  who gets no notifications. With nothing unread it shows no badge.
+- The number follows the server every 15 seconds.
+- **The page**: title "Notifications" and, while something is unread, the button
+  "Mark all as read". A click on a row opens its package at once and marks the row as
+  read. Loading text: "Loading notifications…". When the list is full, a line below it
+  says "Showing your newest 50 notifications."
+- Times are shown in the visitor's own time zone, in the 24-hour form.
+
+## Build order inside step 8
+| Prompt | Builds |
+|---|---|
+| 8.1 | Server: the Notification model, writing a notification at each event, the three routes and the preferences, with tests |
+| 8.2 | Client: the bell with the number of unread notifications, and the notifications page |
+| 8.3 | Client: the Notifications section in Settings |

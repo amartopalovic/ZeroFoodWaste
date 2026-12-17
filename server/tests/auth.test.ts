@@ -1,3 +1,4 @@
+import { NOTIFICATION_SWITCHES, type Role } from '@zfw/shared'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import request from 'supertest'
@@ -63,6 +64,13 @@ describe('POST /api/auth/signup', () => {
         ...roleFields,
         // A donator starts with a closing time.
         ...(roleFields.role === 'donator' && { closingTime: '21:00' }),
+        // Every notification is on.
+        notificationPreferences: Object.fromEntries(
+          NOTIFICATION_SWITCHES[roleFields.role as Role].map((name) => [
+            name,
+            true,
+          ]),
+        ),
       },
     })
 

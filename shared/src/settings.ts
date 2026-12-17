@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import type { RecipientType } from './auth.ts'
 import { nameSchema, newPasswordSchema, requiredName } from './fields.ts'
+import {
+  getNotificationPreferencesSchema,
+  type NotificationPreferences,
+} from './notifications.ts'
 import type { Role } from './roles.ts'
 
 function coordinate(name: string, limit: number) {
@@ -57,21 +61,30 @@ const organizationSchema = recipientSchema.extend({
 
 // Every field that some role can edit
 export type ProfileData = Partial<
-  z.infer<typeof donatorSchema> & z.infer<typeof organizationSchema>
+  z.infer<typeof donatorSchema> &
+    z.infer<typeof organizationSchema> & {
+      notificationPreferences: NotificationPreferences
+    }
 >
 
-// The fields this user may edit. Anything else in a request is dropped.
+// The fields this user may edit. Anything else in a request is dropped, except a
+// notification switch of another role, which is refused.
 export function getProfileSchema(user: {
   role: Role
   recipientType?: RecipientType | null
 }): z.ZodType<ProfileData> {
-  if (user.role === 'donator') return donatorSchema.partial()
+  const preferences = {
+    notificationPreferences: getNotificationPreferencesSchema(user.role),
+  }
+  if (user.role === 'donator') {
+    return donatorSchema.extend(preferences).partial()
+  }
   if (user.role === 'recipient') {
     return user.recipientType === 'organization'
-      ? organizationSchema.partial()
-      : recipientSchema.partial()
+      ? organizationSchema.extend(preferences).partial()
+      : recipientSchema.extend(preferences).partial()
   }
-  return everyoneSchema.partial()
+  return everyoneSchema.extend(preferences).partial()
 }
 
 const currentPasswordMessage = 'Enter your current password.'

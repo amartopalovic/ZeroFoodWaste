@@ -13,6 +13,7 @@ import {
 } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
+import { notifyCancelled } from './notificationService.ts'
 
 // A package in one of these can be cancelled. One that is in delivery has left the business.
 const CANCELLABLE_STATUSES: PackageStatus[] = [
@@ -100,7 +101,7 @@ export async function cancelPackage(user: UserDocument, id: string) {
     { returnDocument: 'after' },
   )
   if (!cancelled) throw notCancellableError()
-  await changeReservationStatus(
+  const reservation = await changeReservationStatus(
     { package: item._id, status: { $in: WAITING_RESERVATION_STATUSES } },
     'cancelled',
     user.role === 'admin' ? 'admin' : 'donator',
@@ -116,6 +117,7 @@ export async function cancelPackage(user: UserDocument, id: string) {
     await Package.updateOne({ _id: item._id }, { status: collected.status })
     throw notCancellableError()
   }
+  if (reservation) await notifyCancelled(reservation)
   return cancelled
 }
 
@@ -128,25 +130,34 @@ export async function cancelOpenPackagesOf(donator: UserDocument) {
     { donator: donator._id, status: { $in: CANCELLABLE_STATUSES } },
     { status: 'cancelled' },
   )
-  await changeReservationStatus(
-    { donator: donator._id, status: { $in: WAITING_RESERVATION_STATUSES } },
-    'cancelled',
-    'donator',
-  )
+  const cancelNextReservation = () =>
+    changeReservationStatus(
+      { donator: donator._id, status: { $in: WAITING_RESERVATION_STATUSES } },
+      'cancelled',
+      'donator',
+    )
+  let reservation = await cancelNextReservation()
+  while (reservation) {
+    await notifyCancelled(reservation)
+    reservation = await cancelNextReservation()
+  }
 }
 
-// Changes the status of the reservations that match, in one step with the check, and records
-// the time. Answers whether there was any.
-export async function changeReservationStatus(
+// Changes the status of a reservation that matches, in one step with the check, and records
+// the time. Answers with the changed reservation, or null when none matches.
+export function changeReservationStatus(
   filter: QueryFilter<ReservationDocument>,
   status: ReservationStatus,
   cancelledBy?: ReservationDocument['cancelledBy'],
 ) {
-  const { modifiedCount } = await Reservation.updateMany(filter, {
-    $set: { status, ...(cancelledBy && { cancelledBy }) },
-    $push: { statusHistory: { status, at: new Date() } },
-  })
-  return modifiedCount > 0
+  return Reservation.findOneAndUpdate(
+    filter,
+    {
+      $set: { status, ...(cancelledBy && { cancelledBy }) },
+      $push: { statusHistory: { status, at: new Date() } },
+    },
+    { returnDocument: 'after' },
+  )
 }
 
 export function requireOwner(user: UserDocument, item: PackageDocument) {

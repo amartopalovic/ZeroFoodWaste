@@ -1,3 +1,4 @@
+import { NOTIFICATION_SWITCHES } from '@zfw/shared'
 import type { UserDocument } from '../models/User.ts'
 import { toPin } from './point.ts'
 
@@ -17,5 +18,20 @@ export function toUserAnswer(user: UserDocument) {
     organizationName: user.organizationName,
     deliveryAddress: user.deliveryAddress,
     deliveryPin: toPin(user.deliveryPin),
+    notificationPreferences: getNotificationPreferences(user),
   }
+}
+
+// Both switches of the user's role, also when they were never set. The admin has none.
+function getNotificationPreferences({
+  role,
+  notificationPreferences,
+}: UserDocument) {
+  if (role === 'admin') return undefined
+  return Object.fromEntries(
+    NOTIFICATION_SWITCHES[role].map((name) => [
+      name,
+      notificationPreferences?.[name] ?? true,
+    ]),
+  )
 }

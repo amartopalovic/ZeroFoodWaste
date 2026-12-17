@@ -17,7 +17,7 @@ import { cancelWaitingReservationsOf } from './reservationService.ts'
 
 export async function updateProfile(
   user: UserDocument,
-  { pickupPin, deliveryPin, ...fields }: ProfileData,
+  { pickupPin, deliveryPin, notificationPreferences, ...fields }: ProfileData,
 ) {
   for (const [field, value] of Object.entries(fields)) {
     // An empty text removes the field.
@@ -25,6 +25,10 @@ export async function updateProfile(
   }
   if (pickupPin) user.set('pickupPin', toPoint(pickupPin))
   if (deliveryPin) user.set('deliveryPin', toPoint(deliveryPin))
+  // One by one, so that a switch that was not sent stays as it is.
+  for (const [name, isOn] of Object.entries(notificationPreferences ?? {})) {
+    user.set(`notificationPreferences.${name}`, isOn)
+  }
   return user.save()
 }
 

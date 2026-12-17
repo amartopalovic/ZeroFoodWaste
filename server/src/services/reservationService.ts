@@ -20,6 +20,13 @@ import { getSarajevoDay } from '../utils/sarajevoDay.ts'
 import { toPackageAnswer } from '../utils/toPackageAnswer.ts'
 import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
 import {
+  notifyCancelled,
+  notifyOnItsWay,
+  notifyPreparing,
+  notifyReady,
+  notifyReserved,
+} from './notificationService.ts'
+import {
   changeReservationStatus,
   getPackage,
   requireOwner,
@@ -105,6 +112,7 @@ export async function reservePackage(
     )
     throw unavailableError()
   }
+  await notifyReserved(reservation)
   return getOwnReservation(recipient, reservation._id)
 }
 
@@ -149,15 +157,16 @@ export async function cancelReservation(recipient: UserDocument, id: string) {
     throw new AppError(403, 'You can cancel only your own reservations.')
   }
 
-  const isCancelled = await changeReservationStatus(
+  const cancelled = await changeReservationStatus(
     { _id: reservation._id, status: { $in: ['reserved', 'preparing'] } },
     'cancelled',
     'recipient',
   )
-  if (!isCancelled) {
+  if (!cancelled) {
     throw new AppError(409, 'This reservation can no longer be cancelled.')
   }
   await releasePackage(reservation.package)
+  await notifyCancelled(cancelled)
   return getOwnReservation(recipient, reservation._id)
 }
 
@@ -169,12 +178,15 @@ export async function cancelWaitingReservationsOf(recipient: UserDocument) {
     status: { $in: WAITING_RESERVATION_STATUSES },
   })
   for (const { _id, package: packageId } of active) {
-    const isCancelled = await changeReservationStatus(
+    const cancelled = await changeReservationStatus(
       { _id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
       'recipient',
     )
-    if (isCancelled) await releasePackage(packageId)
+    if (cancelled) {
+      await releasePackage(packageId)
+      await notifyCancelled(cancelled)
+    }
   }
 }
 
@@ -208,11 +220,11 @@ export async function setPackageStatus(
   const item = await getPackage(id)
   requireOwner(donator, item)
 
-  const isChanged = await changeReservationStatus(
+  const reservation = await changeReservationStatus(
     { package: item._id, status: { $in: PREVIOUS_STATUSES[status] } },
     status,
   )
-  if (!isChanged) {
+  if (!reservation) {
     throw new AppError(
       409,
       'The status of this package cannot be changed like that.',
@@ -222,6 +234,7 @@ export async function setPackageStatus(
     { _id: item._id, status: { $in: PREVIOUS_STATUSES[status] } },
     { status },
   )
+  await (status === 'ready' ? notifyReady : notifyPreparing)(reservation)
   return getPackage(id)
 }
 
@@ -254,11 +267,10 @@ export async function confirmPickup(
   // Whether a volunteer collects it and whether the code is right are both checked in the
   // same step as the change. The order matters: a volunteer who accepts between the two
   // steps is found by the second one, and one who gives up has made the code wrong.
-  let status: 'pickedUp' | 'inDelivery'
-  if (await change({ volunteer: null }, 'pickedUp')) status = 'pickedUp'
-  else if (await change({ volunteer: { $ne: null } }, 'inDelivery')) {
-    status = 'inDelivery'
-  } else {
+  const changed =
+    (await change({ volunteer: null }, 'pickedUp')) ??
+    (await change({ volunteer: { $ne: null } }, 'inDelivery'))
+  if (!changed) {
     const current = await getReservation(id)
     if (isWaiting(current)) {
       throw fieldError('pickupCode', 'This is not the right code.')
@@ -270,8 +282,9 @@ export async function confirmPickup(
       _id: reservation.package,
       status: { $in: WAITING_RESERVATION_STATUSES },
     },
-    { status },
+    { status: changed.status },
   )
+  if (changed.status === 'inDelivery') await notifyOnItsWay(changed)
   return getPackage(reservation.package.toString())
 }
 

@@ -1007,11 +1007,13 @@ describe('two requests at the same moment', () => {
         ? { $unset: { volunteer: 1 }, $set: { pickupCode: 'none' } }
         : { volunteer: (await createVolunteer())._id }
 
-      const updateMany = Reservation.updateMany.bind(Reservation)
-      const spy = vi.spyOn(Reservation, 'updateMany')
-      spy.mockImplementationOnce(((...args: Parameters<typeof updateMany>) =>
+      const findOneAndUpdate = Reservation.findOneAndUpdate.bind(Reservation)
+      const spy = vi.spyOn(Reservation, 'findOneAndUpdate')
+      spy.mockImplementationOnce(((
+        ...args: Parameters<typeof findOneAndUpdate>
+      ) =>
         Reservation.updateOne({ _id: id }, change).then(() =>
-          updateMany(...args),
+          findOneAndUpdate(...args),
         )) as never)
       const response = await confirm(donator, id, pickupCode)
       spy.mockRestore()

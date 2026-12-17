@@ -75,7 +75,17 @@ describe('PATCH /api/users/me', () => {
 
   test.each([
     ['an admin', admin, everyone],
-    ['a volunteer', volunteer, everyone],
+    [
+      'a volunteer',
+      volunteer,
+      {
+        ...everyone,
+        notificationPreferences: {
+          deliveryRequests: false,
+          acceptedDeliveries: true,
+        },
+      },
+    ],
     [
       'a donator',
       donator,
@@ -85,6 +95,10 @@ describe('PATCH /api/users/me', () => {
         closingTime: '19:30',
         address: 'Ferhadija 1, Sarajevo',
         pickupPin: SARAJEVO,
+        notificationPreferences: {
+          packageReservations: false,
+          packageDeliveries: true,
+        },
       },
     ],
     [
@@ -94,6 +108,10 @@ describe('PATCH /api/users/me', () => {
         ...everyone,
         deliveryAddress: 'Titova 2, Sarajevo',
         deliveryPin: SARAJEVO,
+        notificationPreferences: {
+          reservationUpdates: true,
+          deliveryUpdates: false,
+        },
       },
     ],
     [
@@ -104,6 +122,10 @@ describe('PATCH /api/users/me', () => {
         organizationName: 'New Charity',
         deliveryAddress: 'Titova 2, Sarajevo',
         deliveryPin: SARAJEVO,
+        notificationPreferences: {
+          reservationUpdates: false,
+          deliveryUpdates: false,
+        },
       },
     ],
   ])('lets %s change all their own fields', async (_who, user, changes) => {

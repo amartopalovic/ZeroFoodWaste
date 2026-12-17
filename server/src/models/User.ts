@@ -39,6 +39,19 @@ const userSchema = new Schema(
     organizationName: { type: String, trim: true },
     deliveryAddress: { type: String, trim: true },
     deliveryPin: { type: pointSchema },
+    // Which in-app notifications the user wants. Each role has its own two switches, and one
+    // that is missing is on.
+    notificationPreferences: {
+      // Donators only
+      packageReservations: { type: Boolean },
+      packageDeliveries: { type: Boolean },
+      // Recipients only
+      reservationUpdates: { type: Boolean },
+      deliveryUpdates: { type: Boolean },
+      // Volunteers only
+      deliveryRequests: { type: Boolean },
+      acceptedDeliveries: { type: Boolean },
+    },
   },
   {
     timestamps: true,

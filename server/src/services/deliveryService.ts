@@ -14,6 +14,11 @@ import {
   toOpenDeliveryAnswer,
   toOwnDeliveryAnswer,
 } from '../utils/toDeliveryAnswer.ts'
+import {
+  notifyAccepted,
+  notifyDelivered,
+  notifyGivenUp,
+} from './notificationService.ts'
 import { changeReservationStatus } from './packageService.ts'
 import { getReservation } from './reservationService.ts'
 
@@ -70,7 +75,8 @@ async function answerOwnDeliveries(filter: QueryFilter<ReservationDocument>) {
 }
 
 export async function acceptDelivery(volunteer: UserDocument, id: string) {
-  const { _id } = await getReservation(id)
+  const reservation = await getReservation(id)
+  const { _id } = reservation
 
   // This only chooses the right message. The unique index enforces the rule.
   const isBusy = await Reservation.exists({
@@ -92,6 +98,7 @@ export async function acceptDelivery(volunteer: UserDocument, id: string) {
     throw error
   }
   if (!isAccepted) throw unavailableError()
+  await notifyAccepted(reservation, volunteer)
 
   const [answer] = await answerOwnDeliveries({ _id })
   return answer
@@ -126,8 +133,9 @@ export async function giveUpWaitingDeliveryOf(volunteer: UserDocument) {
 // With a new pickup code, so that the volunteer can no longer collect the package.
 async function openAgain(
   volunteer: UserDocument,
-  { _id, pickupCode }: ReservationDocument,
+  reservation: ReservationDocument,
 ) {
+  const { _id, pickupCode } = reservation
   const { modifiedCount } = await Reservation.updateOne(
     { ...waiting, _id, volunteer: volunteer._id },
     {
@@ -135,17 +143,19 @@ async function openAgain(
       $set: { pickupCode: createPickupCode(pickupCode) },
     },
   )
-  return modifiedCount > 0
+  if (modifiedCount === 0) return false
+  await notifyGivenUp(reservation, volunteer)
+  return true
 }
 
 export async function setDelivered(volunteer: UserDocument, id: string) {
   const { _id, package: packageId } = await getOwnDelivery(volunteer, id)
 
-  const isDelivered = await changeReservationStatus(
+  const delivered = await changeReservationStatus(
     { _id, volunteer: volunteer._id, status: 'inDelivery' },
     'delivered',
   )
-  if (!isDelivered) {
+  if (!delivered) {
     throw new AppError(409, 'This package is not in delivery.')
   }
   // The package may still be a step behind, when the pickup was confirmed just now.
@@ -153,6 +163,7 @@ export async function setDelivered(volunteer: UserDocument, id: string) {
     { _id: packageId, status: { $in: ACTIVE_RESERVATION_STATUSES } },
     { status: 'delivered' },
   )
+  await notifyDelivered(delivered)
   const [answer] = await answerOwnDeliveries({ _id })
   return answer
 }

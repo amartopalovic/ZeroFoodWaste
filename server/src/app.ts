@@ -6,6 +6,7 @@ import { notFound } from './middleware/notFound.ts'
 import authRoutes from './routes/authRoutes.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 import deliveryRoutes from './routes/deliveryRoutes.ts'
+import notificationRoutes from './routes/notificationRoutes.ts'
 import packageRoutes from './routes/packageRoutes.ts'
 import reservationRoutes from './routes/reservationRoutes.ts'
 import userRoutes from './routes/userRoutes.ts'
@@ -22,6 +23,7 @@ app.use('/api/users', userRoutes)
 app.use('/api/packages', packageRoutes)
 app.use('/api/reservations', reservationRoutes)
 app.use('/api/deliveries', deliveryRoutes)
+app.use('/api/notifications', notificationRoutes)
 
 // These two stay last: unknown addresses first, then every error.
 app.use('/api', notFound)

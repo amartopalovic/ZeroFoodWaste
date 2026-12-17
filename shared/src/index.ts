@@ -1,4 +1,5 @@
 export * from './auth.ts'
+export * from './notifications.ts'
 export * from './packages.ts'
 export * from './reservations.ts'
 export * from './roles.ts'
