@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/layout/Layout.tsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.tsx'
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage.tsx'
 import LoginPage from './pages/auth/LoginPage.tsx'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage.tsx'
 import SignupPage from './pages/auth/SignupPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import DashboardPage from './pages/dashboard/DashboardPage.tsx'
@@ -24,6 +26,8 @@ function App() {
         <Route path="/for-volunteers" element={<ForVolunteersPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/packages" element={<PackagesPage />} />
           <Route path="/packages/:id" element={<PackagePage />} />

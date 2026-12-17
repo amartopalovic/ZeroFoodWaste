@@ -11,14 +11,14 @@ type AuthPageProps = {
   // The name in the browser tab
   name: string
   title: string
-  // The line below the form that leads to the other page
-  other: { question: string; label: string; to: string }
+  // The line below the form that leads to another page
+  other?: { question?: string; label: string; to: string }
   children: ReactNode
 }
 
-// The shared structure of the login and signup pages. It sends a logged-in user on, to the
-// page they wanted or else to the packages: someone who opens the page while logged in, and
-// everyone right after logging in or signing up.
+// The shared structure of the login, signup and password reset pages. It sends a logged-in
+// user on, to the page they wanted or else to the packages: someone who opens the page while
+// logged in, and everyone right after logging in or signing up.
 function AuthPage({ name, title, other, children }: AuthPageProps) {
   usePageTitle(name)
   const { user, isPending } = useCurrentUser()
@@ -35,15 +35,17 @@ function AuthPage({ name, title, other, children }: AuthPageProps) {
         {title}
       </h1>
       {children}
-      <p className="mt-8 text-[16px] text-ps-100">
-        {other.question}{' '}
-        <Link
-          to={withReturnAddress(other.to, returnAddress)}
-          className="font-semibold text-ps-50 underline underline-offset-4 hover:text-ps-200"
-        >
-          {other.label}
-        </Link>
-      </p>
+      {other && (
+        <p className="mt-8 text-[16px] text-ps-100">
+          {other.question}{' '}
+          <Link
+            to={withReturnAddress(other.to, returnAddress)}
+            className="font-semibold text-ps-50 underline underline-offset-4 hover:text-ps-200"
+          >
+            {other.label}
+          </Link>
+        </p>
+      )}
     </div>
   )
 }

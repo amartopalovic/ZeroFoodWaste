@@ -16,8 +16,9 @@ type SubmitFormOptions<Values extends FieldValues, Data, Result> = {
   getNextValues: (result: Result) => Values
 }
 
-// What the forms of the Settings page and the dashboard do: check the fields with the shared
-// rules, send them, and show the answer. Spread sectionProps on FormSection.
+// What the forms of the Settings page, the dashboard and the password reset do: check the
+// fields with the shared rules, send them, and show the answer. A FormSection takes
+// sectionProps as they are.
 export function useSubmitForm<Values extends FieldValues, Data, Result>({
   resolver,
   defaultValues,

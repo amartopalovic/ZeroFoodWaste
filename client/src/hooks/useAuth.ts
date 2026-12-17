@@ -5,10 +5,12 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import type {
+  ForgotPasswordData,
   LoginData,
   NotificationPreferences,
   Pin,
   RecipientType,
+  ResetPasswordData,
   Role,
   SignupData,
 } from '@zfw/shared'
@@ -105,6 +107,33 @@ export function useLogIn() {
 
 export function useSignUp() {
   return useAuthMutation<SignupData>('/auth/signup')
+}
+
+// Both steps of a password reset answer with a message to show.
+type MessageAnswer = { message: string }
+
+export function useForgotPassword() {
+  return useMutation<MessageAnswer, Error, ForgotPasswordData>({
+    mutationFn: (data) =>
+      api('/auth/forgot-password', { method: 'POST', body: data }),
+    networkMode: 'always',
+  })
+}
+
+// Leads to the login page, which shows the message. The address with the used link does not
+// stay in the browser's history.
+export function useResetPassword() {
+  const navigate = useNavigate()
+
+  return useMutation<MessageAnswer, Error, ResetPasswordData>({
+    mutationFn: (data) =>
+      api('/auth/reset-password', { method: 'POST', body: data }),
+    onSuccess: ({ message }) =>
+      navigate('/login', { replace: true, state: { message } }),
+    networkMode: 'always',
+    // As above: the request holds the password.
+    gcTime: 0,
+  })
 }
 
 // Shows the new details of the user who is logged in, without asking the server again.

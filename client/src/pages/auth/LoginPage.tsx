@@ -1,14 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema } from '@zfw/shared'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Button from '../../components/ui/Button.tsx'
 import FormError from '../../components/ui/FormError.tsx'
+import { linkStyle } from '../../components/ui/linkStyle.ts'
 import PasswordField from '../../components/ui/PasswordField.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import { useCurrentUser, useLogIn } from '../../hooks/useAuth.ts'
+import {
+  getReturnAddress,
+  withReturnAddress,
+} from '../../utils/returnAddress.ts'
+import AuthMessage from './AuthMessage.tsx'
 import AuthPage from './AuthPage.tsx'
 
 function LoginPage() {
+  const [searchParams] = useSearchParams()
+
   return (
     <AuthPage
       name="Log in"
@@ -16,6 +26,17 @@ function LoginPage() {
       other={{ question: 'No account yet?', label: 'Sign up', to: '/signup' }}
     >
       <LoginForm />
+      <p className="mt-8 text-[16px]">
+        <Link
+          to={withReturnAddress(
+            '/forgot-password',
+            getReturnAddress(searchParams),
+          )}
+          className={linkStyle}
+        >
+          Forgot your password?
+        </Link>
+      </p>
     </AuthPage>
   )
 }
@@ -23,6 +44,7 @@ function LoginPage() {
 function LoginForm() {
   const logIn = useLogIn()
   const { blockedMessage } = useCurrentUser()
+  const passedMessage = usePassedMessage()
   const {
     register,
     handleSubmit,
@@ -38,6 +60,10 @@ function LoginForm() {
       onSubmit={handleSubmit((data) => logIn.mutate(data))}
       className="grid gap-6"
     >
+      {/* Only until the user tries to log in */}
+      {passedMessage && logIn.isIdle && !blockedMessage && (
+        <AuthMessage message={passedMessage} />
+      )}
       <FormError message={logIn.error?.message ?? blockedMessage} />
       <TextField
         {...register('email')}
@@ -57,6 +83,19 @@ function LoginForm() {
       </Button>
     </form>
   )
+}
+
+// The message from the page that led here, such as after a password reset. The browser would
+// keep it for a reload, so it is removed there and only this page still has it.
+function usePassedMessage() {
+  const { state, ...location } = useLocation()
+  const navigate = useNavigate()
+  const [message] = useState<string | undefined>(state?.message)
+
+  useEffect(() => {
+    if (state) navigate(location, { replace: true })
+  })
+  return message
 }
 
 export default LoginPage
