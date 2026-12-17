@@ -1,10 +1,10 @@
-import { lazy } from 'react'
+import { lazy, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import LoadError from '../../components/ui/LoadError.tsx'
 import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
 import StatusBar from '../../components/ui/StatusBar.tsx'
-import { useCurrentUser } from '../../hooks/useAuth.ts'
+import { type User, useCurrentUser } from '../../hooks/useAuth.ts'
 import { type Package, usePackage } from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { ApiError } from '../../utils/api.ts'
@@ -16,6 +16,9 @@ import {
   type ProgressStatus,
   statusLabels,
 } from '../../utils/packageText.ts'
+import { linkStyle } from './linkStyle.ts'
+import ReserveButton from './ReserveButton.tsx'
+import YourReservation from './YourReservation.tsx'
 import YoursTag from './YoursTag.tsx'
 
 const PickupMap = lazy(() =>
@@ -29,8 +32,6 @@ const pickupSteps: ProgressStatus[] = [
   'ready',
   'pickedUp',
 ]
-
-const linkStyle = 'font-semibold underline underline-offset-4 hover:text-ps-200'
 
 function PackagePage() {
   const { id = '' } = useParams()
@@ -65,13 +66,9 @@ function PackagePage() {
               Loading package…
             </p>
           )}
-          {item && (
+          {item && user && (
             // The key gives another package its own map, centered on its own pin.
-            <PackageDetails
-              key={item.id}
-              item={item}
-              isYours={item.donatorId === user?.id}
-            />
+            <PackageDetails key={item.id} item={item} user={user} />
           )}
         </div>
       )}
@@ -81,11 +78,33 @@ function PackagePage() {
 
 type PackageDetailsProps = {
   item: Package
-  isYours: boolean
+  user: User
 }
 
-function PackageDetails({ item, isYours }: PackageDetailsProps) {
-  const { status } = item
+function PackageDetails({ item, user }: PackageDetailsProps) {
+  const { status, reservation } = item
+  const isYours = item.donatorId === user.id
+  const isRecipient = user.role === 'recipient'
+  // Only the recipient's own reservation has a status of its own.
+  const ownReservation =
+    reservation && 'status' in reservation ? reservation : undefined
+  const isAvailable = status === 'announced' && !isPastDeadline(item)
+  const canFollow =
+    isAvailable || isYours || user.role === 'admin' || ownReservation
+
+  // Reserving and cancelling take the pressed button off the page. The keyboard, and with it
+  // a screen reader, then continues at what has taken its place.
+  const changingPart = useRef<HTMLDivElement>(null)
+  const hasPressed = useRef(false)
+  const onPress = () => {
+    hasPressed.current = true
+  }
+  useEffect(() => {
+    if (hasPressed.current && document.activeElement === document.body) {
+      changingPart.current?.focus({ preventScroll: true })
+    }
+    hasPressed.current = false
+  }, [status, ownReservation?.id])
 
   return (
     <>
@@ -119,21 +138,40 @@ function PackageDetails({ item, isYours }: PackageDetailsProps) {
         )}
       </div>
 
-      <section aria-label="Status">
-        {status === 'cancelled' ? (
-          <StatusMessage text="This package was cancelled." />
-        ) : status === 'expired' || isPastDeadline(item) ? (
-          <StatusMessage text="The pickup deadline has passed." />
-        ) : (
-          <>
-            {/* Tells screen readers when the package moves on to another step. */}
-            <p role="status" className="sr-only">
-              Current step: {statusLabels[status]}
-            </p>
-            <StatusBar steps={pickupSteps} current={status} />
-          </>
+      <div
+        ref={changingPart}
+        tabIndex={-1}
+        className="grid gap-12 outline-none"
+      >
+        {isRecipient && isAvailable && (
+          <ReserveButton packageId={item.id} onPress={onPress} />
         )}
-      </section>
+        {ownReservation && (
+          <YourReservation
+            item={item}
+            reservation={ownReservation}
+            onPress={onPress}
+          />
+        )}
+
+        <section aria-label="Status">
+          {status === 'cancelled' ? (
+            <StatusMessage text="This package was cancelled." />
+          ) : status === 'expired' || isPastDeadline(item) ? (
+            <StatusMessage text="The pickup deadline has passed." />
+          ) : !canFollow ? (
+            <StatusMessage text="This package is no longer available." />
+          ) : (
+            <>
+              {/* Tells screen readers when the package moves on to another step. */}
+              <p role="status" className="sr-only">
+                Current step: {statusLabels[status]}
+              </p>
+              <StatusBar steps={pickupSteps} current={status} />
+            </>
+          )}
+        </section>
+      </div>
 
       <section aria-labelledby="pickup-place">
         <h2

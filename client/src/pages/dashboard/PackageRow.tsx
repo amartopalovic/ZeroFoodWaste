@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Button from '../../components/ui/Button.tsx'
+import CancelQuestion from '../../components/ui/CancelQuestion.tsx'
 import FormError from '../../components/ui/FormError.tsx'
 import { type Package, useCancelPackage } from '../../hooks/usePackages.ts'
 import {
@@ -74,28 +75,15 @@ function PackageRow({ item, isActive, onCancelled }: PackageRowProps) {
         </div>
 
         {isAsking ? (
-          // The keys keep React from reusing the buttons, so that autoFocus works.
-          <div
-            key="question"
-            role="group"
-            aria-label={`Cancel ${item.title}`}
-            className="flex flex-wrap items-center gap-3"
-          >
-            <p className="text-[16px] font-semibold">Cancel this package?</p>
-            <Button
-              variant="danger"
-              size="small"
-              disabled={cancelPackage.isPending}
-              onClick={cancel}
-            >
-              Yes, cancel
-            </Button>
-            <Button variant="ghost" size="small" autoFocus onClick={keep}>
-              Keep it
-            </Button>
-          </div>
+          <CancelQuestion
+            question="Cancel this package?"
+            label={`Cancel ${item.title}`}
+            isPending={cancelPackage.isPending}
+            onConfirm={cancel}
+            onKeep={keep}
+          />
         ) : (
-          <div key="actions" className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button to={`/packages/${item.id}`} variant="ghost" size="small">
               View{titleForScreenReaders}
             </Button>

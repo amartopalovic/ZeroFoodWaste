@@ -56,3 +56,9 @@ export function isPastDeadline(item: {
 }) {
   return item.status === 'announced' && new Date(item.pickupUntil) <= new Date()
 }
+
+// For a link that calls the number. Phones cannot dial the "(0)" in +387 (0)33 111 222.
+export function toPhoneLink(phone: string) {
+  const number = phone.startsWith('+') ? phone.replace('(0)', '') : phone
+  return `tel:${number.replace(/[^+0-9]/g, '')}`
+}

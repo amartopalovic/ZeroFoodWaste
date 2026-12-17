@@ -9,6 +9,7 @@ import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { groupByBusiness, groupIdentical } from './groupPackages.ts'
 import PackageCard from './PackageCard.tsx'
 import PackageFilters, { type Filters } from './PackageFilters.tsx'
+import ReservationStrip from './ReservationStrip.tsx'
 
 const PackagesMap = lazy(() =>
   import('./PackagesMap.tsx').catch(() => ({ default: MapUnavailable })),
@@ -41,6 +42,7 @@ function PackagesPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-[clamp(40px,5vw,88px)] pb-24">
+      {user?.role === 'recipient' && <ReservationStrip />}
       <h1 className="mb-8 text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85%">
         Packages
       </h1>

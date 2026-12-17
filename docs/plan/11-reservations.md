@@ -70,6 +70,31 @@ collecting and delivery, is step 7: in step 6 every reservation is collected in 
 - The answer for a package includes the viewer's own reservation when they are the
   recipient, and the recipient's name when they are the owner or the admin.
 
+## Reserving, for the recipient (step 6.2), approved 2026-12-17
+1. **Where to reserve**: only on the package's own page, with the button
+   "Reserve this package". One click reserves; there is no confirmation question.
+2. **Reminder on the main page**: a recipient with an active reservation sees a strip at
+   the top of the main page with the package's title and a link to it.
+3. **After reserving**, the package's page shows the heading "Your pickup code" above
+   the four digits shown large, then "Show this code at the counter." and, for a priced
+   package, "Pay 2.50 KM in cash when you collect it." (with the package's own price).
+4. **Cancelling**: the button "Cancel reservation" asks "Cancel your reservation?" with
+   "Yes, cancel" and "Keep it". Once the package is Ready for pickup the button is
+   replaced by "It's ready, so it can no longer be cancelled."
+
+### Details
+- A refusal from the server is shown next to the Reserve button, with the server's
+  message.
+- **Business phone**: when the business has one, "Call the business:" followed by the
+  number as a phone link.
+- **After pickup**: "You collected this package." The code is no longer shown.
+- **Strip on the main page**: "You have a reserved package: <title>, <business>." with
+  the link "Show pickup code".
+- **Other users** (not the recipient, the owner or the admin) who open a package that is
+  reserved or further along see its details and "This package is no longer available."
+  instead of the status bar.
+- Donators, volunteers and the admin have no Reserve button.
+
 ## Build order inside step 6
 | Prompt | Builds |
 |---|---|

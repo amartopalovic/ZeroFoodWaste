@@ -8,6 +8,7 @@ import type {
   PriceType,
 } from '@zfw/shared'
 import { api, ApiError } from '../utils/api.ts'
+import type { Reservation } from './useReservations.ts'
 
 export type Package = {
   id: string
@@ -24,13 +25,16 @@ export type Package = {
   address?: string
   pickupPin: Pin
   createdAt: string
+  // Only for a reserved package, and only for those who may know. The recipient gets their
+  // own reservation, the owner and the admin get the recipient's name.
+  reservation?: Reservation | { id: string; recipientName?: string }
 }
 
 const REFRESH_INTERVAL_MS = 15_000
 
 // Loads again every 15 seconds, and when the window is opened again (TanStack Query does that
 // by itself).
-const autoRefresh = {
+export const autoRefresh = {
   // After a failed first load the page waits for "Try again" instead of switching between
   // the error and the loading text.
   refetchInterval: (query: { state: { status: string; data?: unknown } }) =>
@@ -75,9 +79,9 @@ export function useMyPackages() {
   })
 }
 
-// Loads every list and package again that was loaded before, also those of pages that are not
+// Loads every list, package and reservation again that was loaded before, also those of pages that are not
 // open now, so that no page shows the old state first.
-function useRefreshPackages() {
+export function useRefreshPackages() {
   const queryClient = useQueryClient()
 
   return () =>
