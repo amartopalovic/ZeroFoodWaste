@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { ROLES } from './roles.ts'
+import { PACKAGE_STATUSES } from './packages.ts'
+import { type Role, ROLES } from './roles.ts'
 
 // Rules for the query of the admin's lists.
 
@@ -20,3 +21,21 @@ export const userListQuerySchema = listQuerySchema.extend({
 })
 
 export type UserListQuery = z.infer<typeof userListQuerySchema>
+
+export const packageListQuerySchema = listQuerySchema.extend({
+  status: z.enum(PACKAGE_STATUSES, 'This status does not exist.').optional(),
+})
+
+export type PackageListQuery = z.infer<typeof packageListQuerySchema>
+
+// How many in all, and how many of them in the last 7 days
+type Count = { total: number; last7Days: number }
+
+// The answer of GET /api/admin/stats
+export type Statistics = {
+  users: Record<Exclude<Role, 'admin'>, Count>
+  packages: Record<
+    'posted' | 'collected' | 'delivered' | 'expired' | 'cancelled',
+    Count
+  >
+}

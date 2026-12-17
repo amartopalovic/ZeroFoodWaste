@@ -87,8 +87,41 @@ administrator." (08); the admin account is created by a script and cannot delete
 - An empty list counts as one page.
 - Editing a donator's business details does not change packages that are already
   posted, as in Settings.
+- A package In delivery counts only as posted until it is delivered. Blocked users are
+  counted like everyone else.
+- If someone reserves a package at the moment it is removed, their reservation is
+  dropped and they see "This package is no longer available."
 - Notifications about a removed package stay in people's lists. Opening one shows
   "This package does not exist."
+
+## The admin's pages (steps 11.3 and 11.4)
+The layout, the lists and the two questions are decisions 5 to 8 above. The rest
+follows the pages that exist.
+
+### Details
+- **Tabs**: Statistics, Users, Packages, looking like the Active and Finished tabs. The
+  chosen tab is part of the address, so a reload keeps it. Statistics is the first.
+- **Statistics tab**: two small tables, "Users" (Donators, Recipients, Volunteers) and
+  "Packages" (Posted, Collected, Delivered, Expired, Cancelled), each with the columns
+  "Total" and "Last 7 days". Loading text: "Loading statistics…".
+- **Users tab**: a field "Search by name or email", buttons to filter by role (All,
+  Donators, Recipients, Volunteers), and the list. The search runs by itself shortly
+  after typing stops. A new search or filter starts at page 1.
+- **A user's row**: the name, a tag with the role (Donator, Recipient, Organization,
+  Volunteer, Admin), the tag "Blocked" when blocked, then the email and the day they
+  signed up. Buttons: "Edit", and "Block" or "Unblock". The admin's own row has no
+  buttons.
+- **Editing** opens a form in the row, as for a package: Name, Phone, for a donator
+  also Business name, Closing time and Address, for an organization also Organization
+  name, with "Save" and "Close" and "Saved." after success.
+- **Blocking** asks the question of decision 8; "Yes, block" has the red border.
+  "Unblock" works with one click. A refusal shows in the row.
+- **Pages**: "Previous" and "Next", with a line such as "Page 2 of 5 · 83 users".
+- **Texts**: loading "Loading users…", nothing found "No users match.", a failed load
+  with "Try again".
+- **Packages tab** (step 11.4): a field "Search by title or business", a filter by
+  status, the same paging, and rows with "View", "Edit", "Cancel" and "Remove". Until
+  it is built, the tab says "This part is coming soon."
 
 ## Build order inside step 11
 | Prompt | Builds |

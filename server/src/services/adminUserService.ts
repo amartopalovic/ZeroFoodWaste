@@ -2,6 +2,7 @@ import { getUserEditSchema, type UserListQuery } from '@zfw/shared'
 import { isObjectIdOrHexString } from 'mongoose'
 import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
+import { loadPage } from '../utils/loadPage.ts'
 import { toSearchPattern } from '../utils/toSearchPattern.ts'
 import {
   giveUpWaitingDeliveryOf,
@@ -11,25 +12,17 @@ import { cancelOpenPackagesOf } from './packageService.ts'
 import { cancelWaitingReservationsOf } from './reservationService.ts'
 import { updateProfile } from './userService.ts'
 
-const PAGE_SIZE = 20
-
 // One page of the users who match, newest first
-export async function listUsers({ search, role, page }: UserListQuery) {
+export function listUsers({ search, role, page }: UserListQuery) {
   const pattern = toSearchPattern(search)
-  const filter = {
-    ...(role && { role }),
-    ...(search && { $or: [{ name: pattern }, { email: pattern }] }),
-  }
-  const [users, total] = await Promise.all([
-    User.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * PAGE_SIZE)
-      .limit(PAGE_SIZE),
-    User.countDocuments(filter),
-  ])
-  // An empty list still has one page.
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  return { users, page, pageCount, total }
+  return loadPage(
+    User,
+    {
+      ...(role && { role }),
+      ...(search && { $or: [{ name: pattern }, { email: pattern }] }),
+    },
+    page,
+  )
 }
 
 // Which fields may be changed depends on the user, so the request is checked here.

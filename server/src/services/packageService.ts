@@ -20,7 +20,7 @@ const EXPIRY_DELAY_MS = 2 * 60 * 60 * 1000
 
 // A package in one of these is still at the business, so it can be cancelled and it can
 // expire.
-const OPEN_STATUSES: PackageStatus[] = [
+export const OPEN_STATUSES: PackageStatus[] = [
   'announced',
   'reserved',
   'preparing',

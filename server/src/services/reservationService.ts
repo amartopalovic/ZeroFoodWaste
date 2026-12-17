@@ -103,9 +103,14 @@ export async function reservePackage(
     throw fields.includes('day') ? sameDayError() : activeReservationError()
   }
 
-  // The donator may have cancelled the package just before its reservation existed.
-  const { status } = await getPackage(id)
-  if (status === 'cancelled') {
+  // The package may have been cancelled, or removed by the admin, just before its reservation
+  // existed.
+  const current = await Package.findById(item._id)
+  if (!current) {
+    await Reservation.deleteOne({ _id: reservation._id })
+    throw unavailableError()
+  }
+  if (current.status === 'cancelled') {
     await changeReservationStatus(
       { _id: reservation._id, ...active },
       'cancelled',
