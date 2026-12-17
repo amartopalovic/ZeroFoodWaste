@@ -41,7 +41,8 @@ Cannot be changed by the user: email, role, citizen or organization, blocked.
 - **Password change**: current password plus a new one that passes the signup rule.
   The user stays logged in. A wrong current password is reported under that field.
 - **Delete**: a wrong password is reported under the field. On success the account is
-  removed and the login cookie is cleared.
+  removed and the login cookie is cleared. The user's notifications are deleted with
+  the account (see 13).
 - **Pins**: sent and answered as latitude and longitude; stored in the form MongoDB
   uses for map searches.
 

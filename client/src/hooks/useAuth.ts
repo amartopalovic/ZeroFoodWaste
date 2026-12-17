@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   LoginData,
+  NotificationPreferences,
   Pin,
   RecipientType,
   Role,
@@ -29,6 +30,8 @@ export type User = {
   pickupPin?: Pin
   deliveryAddress?: string
   deliveryPin?: Pin
+  // Both switches of the user's role. The admin has none.
+  notificationPreferences?: NotificationPreferences
 }
 
 export type UserAnswer = { user: User }

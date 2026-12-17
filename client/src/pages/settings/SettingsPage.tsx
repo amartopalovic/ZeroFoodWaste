@@ -3,6 +3,7 @@ import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import BusinessSection from './BusinessSection.tsx'
 import DeleteAccountSection from './DeleteAccountSection.tsx'
 import DeliverySection from './DeliverySection.tsx'
+import NotificationsSection from './NotificationsSection.tsx'
 import PasswordSection from './PasswordSection.tsx'
 import ProfileSection from './ProfileSection.tsx'
 
@@ -21,6 +22,7 @@ function SettingsPage() {
       <ProfileSection user={user} />
       {user.role === 'donator' && <BusinessSection user={user} />}
       {user.role === 'recipient' && <DeliverySection user={user} />}
+      {user.role !== 'admin' && <NotificationsSection user={user} />}
       <PasswordSection />
       {user.role !== 'admin' && <DeleteAccountSection />}
     </div>

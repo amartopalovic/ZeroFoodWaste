@@ -1,4 +1,5 @@
 import { PACKAGE_CATEGORIES, type PackageCategory } from '@zfw/shared'
+import Switch from '../../components/ui/Switch.tsx'
 import { categoryLabels } from '../../utils/packageText.ts'
 
 export type Filters = {
@@ -38,18 +39,11 @@ function PackageFilters({ filters, onChange }: PackageFiltersProps) {
           )
         })}
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={filters.freeOnly}
-        onClick={() => onChange({ ...filters, freeOnly: !filters.freeOnly })}
-        className="group flex items-center gap-2.5 py-2"
-      >
-        <span className="flex h-6 w-11 items-center rounded-full border border-ps-300 px-[3px] group-aria-checked:border-ps-500 group-aria-checked:bg-ps-500">
-          <span className="size-4 rounded-full bg-ps-300 transition-transform group-aria-checked:translate-x-5 group-aria-checked:bg-ps-950 motion-reduce:transition-none" />
-        </span>
-        Free only
-      </button>
+      <Switch
+        label="Free only"
+        isOn={filters.freeOnly}
+        onChange={(freeOnly) => onChange({ ...filters, freeOnly })}
+      />
     </div>
   )
 }

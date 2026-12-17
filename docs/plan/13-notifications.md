@@ -81,6 +81,8 @@ as the recipient and "Emir K." as the volunteer.
   "It is available again.", because the package has expired (chosen by Amar during the
   build of step 8.1).
 - A text never ends in two full stops after a name such as "Amar T.".
+- **Deleting an account** deletes that user's notifications with it (approved by Amar
+  on 2026-12-17, built with the server part of step 9).
 - **Names in the code**: the switches are `packageReservations` and `packageDeliveries`
   (donator), `reservationUpdates` and `deliveryUpdates` (recipient), `deliveryRequests`
   and `acceptedDeliveries` (volunteer). They travel as `notificationPreferences`, and
