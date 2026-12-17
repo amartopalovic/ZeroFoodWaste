@@ -4,8 +4,12 @@ import LoadError from '../../components/ui/LoadError.tsx'
 import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
+import { useOpenDeliveries } from '../../hooks/useDeliveries.ts'
 import { useAvailablePackages } from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import CardList from './CardList.tsx'
+import DeliveryRequests from './DeliveryRequests.tsx'
+import DeliveryStrip from './DeliveryStrip.tsx'
 import { groupByBusiness, groupIdentical } from './groupPackages.ts'
 import PackageCard from './PackageCard.tsx'
 import PackageFilters, { type Filters } from './PackageFilters.tsx'
@@ -19,6 +23,8 @@ function PackagesPage() {
   usePageTitle('Packages')
   const { user } = useCurrentUser()
   const { data, error, isFetching, refetch } = useAvailablePackages()
+  const isVolunteer = user?.role === 'volunteer'
+  const requests = useOpenDeliveries(isVolunteer).data ?? []
   const [filters, setFilters] = useState<Filters>({
     category: 'all',
     freeOnly: false,
@@ -43,6 +49,7 @@ function PackagesPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-[clamp(40px,5vw,88px)] pb-24">
       {user?.role === 'recipient' && <ReservationStrip />}
+      {isVolunteer && <DeliveryStrip />}
       <h1 className="mb-8 text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85%">
         Packages
       </h1>
@@ -50,11 +57,14 @@ function PackagesPage() {
         <MapFrame className="h-[440px] max-desktop:h-80">
           <PackagesMap
             businesses={groupByBusiness(packages)}
+            requests={requests}
             ownId={user?.id}
             filterKey={`${filters.category} ${filters.freeOnly}`}
           />
         </MapFrame>
       </section>
+
+      {isVolunteer && <DeliveryRequests />}
 
       <section aria-labelledby="available-packages" className="mt-12">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
@@ -83,7 +93,7 @@ function PackagesPage() {
         <p role="status" className="mt-6 text-[18px] text-ps-100">
           {message}
         </p>
-        <ul className="grid grid-cols-3 gap-5 max-navbar:grid-cols-2 max-desktop:grid-cols-1">
+        <CardList>
           {groupIdentical(packages).map((group) => (
             <PackageCard
               key={group.item.id}
@@ -91,7 +101,7 @@ function PackagesPage() {
               isYours={group.item.donatorId === user?.id}
             />
           ))}
-        </ul>
+        </CardList>
       </section>
     </div>
   )

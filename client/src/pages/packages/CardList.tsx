@@ -1,0 +1,12 @@
+import type { ReactNode } from 'react'
+
+// The cards of the main page, in three columns or fewer
+function CardList({ children }: { children: ReactNode }) {
+  return (
+    <ul className="grid grid-cols-3 gap-5 max-navbar:grid-cols-2 max-desktop:grid-cols-1">
+      {children}
+    </ul>
+  )
+}
+
+export default CardList

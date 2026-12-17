@@ -139,10 +139,69 @@ notifications in step 8.
   a delivered one is under Finished as "Delivered". The row shows the pickup code only
   when the package's page does.
 
+## The volunteer's side (steps 7.3 and 7.4), approved 2026-12-17
+1. **Where volunteers find open requests**: a section "Delivery requests" on the main
+   page above "Available packages", as cards, plus a pin on the main map at each place
+   a package must be delivered to, in a different style from the business pins.
+2. **Where the volunteer accepts and follows a delivery**: on the package's page, which
+   for a volunteer gains a "Deliver to" pin on the map, the "Accept delivery" button
+   and, after accepting, the code and the recipient's details.
+3. **Volunteer's dashboard**: "Your deliveries" with the Active and Finished tabs, the
+   active row showing the status and the pickup code, and a line "Packages delivered: 5"
+   at the top.
+4. **Texts on the package's page**:
+   | When | Text |
+   |---|---|
+   | Before accepting, for a priced package | "You pay 2.50 KM at the counter. The recipient pays you back on delivery." (with the package's own price) |
+   | Button | "Accept delivery" |
+   | After accepting | "Your pickup code", the code, "Show this code at the counter.", then "Deliver to: Amar T., Titova 12", "Call the recipient:" and "Call the business:" |
+   | Giving up | "Give up delivery" asks "Give up this delivery?" with "Yes, give up" and "Keep it" |
+   | In delivery | "Bring the package to Amar T." and the button "Mark as delivered", which asks "Did you hand over the package?" with "Yes, delivered" and "Not yet" |
+   | Delivered | "You delivered this package." |
+5. **Distance on a request**: left out for now.
+
+### Details
+- **Section on the main page**, for volunteers only: a card shows the package's title,
+  its status, the business with its address, the pickup deadline, the price and a "View"
+  button to the package's page. Empty text: "No delivery requests right now." Loading:
+  "Loading delivery requests…". The filters belong to "Available packages" and do not
+  touch the requests.
+- **Pins for requests** stand at the delivery place. A click opens a small box with the
+  package's title as a link, the business and the pickup deadline.
+- **Strip on the main page**: a volunteer with an active delivery sees "You have an
+  active delivery: <title>, <business>." with the link "View delivery".
+- **The package's page** shows the delivery part to a volunteer when the package is an
+  open request or their own delivery. Otherwise it stays "This package is no longer
+  available."
+- **The map on the package's page** then shows both places, labelled "Pickup" and
+  "Deliver to", under the heading "Pickup and delivery places". After the delivery has
+  ended it shows the pickup place only.
+- **A volunteer who already has an active delivery** sees, instead of "Accept delivery",
+  "You already have an active delivery." with the link "View your delivery".
+- The payment sentence stays in the box after accepting, until the package is delivered.
+- The address and the phone numbers are shown when they exist.
+- **A delivery that was cancelled** while the volunteer had it: when the package itself
+  was cancelled, the page shows "This package was cancelled." When the recipient
+  cancelled their reservation, it shows "This delivery was cancelled." (chosen by Amar
+  during the build of step 7.3).
+- **Look**: a request's pin is dark with a light house. On the package's page the label
+  "Pickup" is above its pin and "Deliver to" below its pin, so both can be read when
+  the places are close. "Yes, delivered" is a filled orange button; "Yes, give up" has
+  the red border of "Yes, cancel".
+- **Dashboard (step 7.4)**: a row shows the package's title, the status and, while the
+  volunteer has it, the pickup code; then the business, the price and the pickup
+  deadline, or for a finished delivery the day of the request. Each row has a "View"
+  link to the package's page. Active means accepted and not yet delivered or cancelled.
+  Finished rows are tagged "Delivered" or "Cancelled". Empty texts: Active, "You have
+  no active delivery." with the link "Find a delivery request" to the main page;
+  Finished, "Nothing here yet." "Packages delivered" counts delivered packages and is
+  shown with 0 as well.
+
 ## Build order inside step 7
 | Prompt | Builds |
 |---|---|
 | 7.1 | Server: the choice of delivery, open requests, accepting, giving up, In delivery and Delivered, with tests |
 | 7.2 | Client: the recipient chooses collect or delivery, and sees the volunteer |
-| 7.3 | Client: the volunteer's side, with open requests, the active delivery and the history |
-| 7.4 | Client: the donator's side of a delivery |
+| 7.3 | Client: the volunteer finds requests on the main page, and accepts and follows a delivery on the package's page |
+| 7.4 | Client: the volunteer's dashboard, with the active delivery and the history |
+| 7.5 | Client: the donator's side of a delivery |

@@ -1,4 +1,4 @@
-import { lazy, useEffect, useRef } from 'react'
+import { type FocusEvent, lazy, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { linkStyle } from '../../components/ui/linkStyle.ts'
 import LoadError from '../../components/ui/LoadError.tsx'
@@ -6,6 +6,12 @@ import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
 import StatusBar from '../../components/ui/StatusBar.tsx'
 import { type User, useCurrentUser } from '../../hooks/useAuth.ts'
+import {
+  type Delivery,
+  isActiveDelivery,
+  useMyDeliveries,
+  useOpenDeliveries,
+} from '../../hooks/useDeliveries.ts'
 import {
   getRecipientName,
   type Package,
@@ -21,12 +27,17 @@ import {
   type ProgressStatus,
   statusLabels,
 } from '../../utils/packageText.ts'
+import AcceptDelivery from './AcceptDelivery.tsx'
 import ReserveChoice from './ReserveChoice.tsx'
+import YourDelivery from './YourDelivery.tsx'
 import YourReservation from './YourReservation.tsx'
 import YoursTag from './YoursTag.tsx'
 
 const PickupMap = lazy(() =>
   import('./PickupMap.tsx').catch(() => ({ default: MapUnavailable })),
+)
+const DeliveryMap = lazy(() =>
+  import('./DeliveryMap.tsx').catch(() => ({ default: MapUnavailable })),
 )
 
 const pickupSteps: ProgressStatus[] = [
@@ -48,8 +59,17 @@ const deliverySteps: ProgressStatus[] = [
 function PackagePage() {
   const { id = '' } = useParams()
   const { user } = useCurrentUser()
-  const { data: item, error, isFetching, refetch } = usePackage(id)
-  const isUnknown = error instanceof ApiError && error.status === 404
+  const isVolunteer = user?.role === 'volunteer'
+  const packageQuery = usePackage(id)
+  const openQuery = useOpenDeliveries(isVolunteer)
+  const myQuery = useMyDeliveries(isVolunteer)
+  const item = packageQuery.data
+  // A volunteer's page depends on their deliveries, so it waits for them as well.
+  const isLoaded = item && (!isVolunteer || (openQuery.data && myQuery.data))
+  const failed = [packageQuery, openQuery, myQuery].filter(({ error }) => error)
+  const error = failed[0]?.error
+  const isUnknown =
+    packageQuery.error instanceof ApiError && packageQuery.error.status === 404
   usePageTitle(isUnknown ? undefined : item?.title)
 
   return (
@@ -69,18 +89,24 @@ function PackagePage() {
           {error && (
             <LoadError
               message={error.message}
-              isRetrying={isFetching}
-              onRetry={() => refetch()}
+              isRetrying={failed.some(({ isFetching }) => isFetching)}
+              onRetry={() => failed.forEach(({ refetch }) => refetch())}
             />
           )}
-          {!item && !error && (
+          {!isLoaded && !error && (
             <p role="status" className="text-ps-100">
               Loading package…
             </p>
           )}
-          {item && user && (
+          {isLoaded && user && (
             // The key gives another package its own map, centered on its own pin.
-            <PackageDetails key={item.id} item={item} user={user} />
+            <PackageDetails
+              key={item.id}
+              item={item}
+              user={user}
+              requests={openQuery.data}
+              deliveries={myQuery.data}
+            />
           )}
         </div>
       )}
@@ -91,10 +117,28 @@ function PackagePage() {
 type PackageDetailsProps = {
   item: Package
   user: User
+  // Only for a volunteer: the open requests and their own deliveries
+  requests?: Delivery[]
+  deliveries?: Delivery[]
 }
 
-function PackageDetails({ item, user }: PackageDetailsProps) {
+function PackageDetails({
+  item: loadedItem,
+  user,
+  requests = [],
+  deliveries = [],
+}: PackageDetailsProps) {
+  const isVolunteer = user.role === 'volunteer'
+  const isOfThisPackage = (delivery: Delivery) =>
+    delivery.package.id === loadedItem.id
+  const request = requests.find(isOfThisPackage)
+  const ownDeliveries = deliveries.filter(isOfThisPackage)
+  const ownDelivery = ownDeliveries.find(({ status }) => status !== 'cancelled')
+  const delivery = ownDelivery ?? request
+  // A delivery brings its package along, so that the box and the status bar always agree.
+  const item = delivery?.package ?? loadedItem
   const { status, reservation } = item
+  const activeDelivery = deliveries.find(isActiveDelivery)
   const isYours = item.donatorId === user.id
   const isRecipient = user.role === 'recipient'
   // Only the recipient's own reservation has a status of its own.
@@ -104,25 +148,43 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
   const isAvailable = status === 'announced' && !isPastDeadline(item)
   // A delivery that the recipient collected in person ends like any other pickup.
   const steps =
-    reservation?.method === 'delivery' && status !== 'pickedUp'
+    delivery || (reservation?.method === 'delivery' && status !== 'pickedUp')
       ? deliverySteps
       : pickupSteps
   const canFollow =
-    isAvailable || isYours || user.role === 'admin' || ownReservation
+    isAvailable ||
+    isYours ||
+    user.role === 'admin' ||
+    ownReservation ||
+    delivery
 
-  // Reserving and cancelling take the pressed button off the page. The keyboard, and with it
-  // a screen reader, then continues at what has taken its place.
+  // Reserving, accepting, cancelling and the changes made by others take buttons off the page.
+  // If the keyboard was on one, it continues at what has taken the button's place, and a
+  // screen reader with it.
   const changingPart = useRef<HTMLDivElement>(null)
-  const hasPressed = useRef(false)
+  const hasKeyboard = useRef(false)
   const onPress = () => {
-    hasPressed.current = true
+    hasKeyboard.current = true
+  }
+  const onBlur = ({ target }: FocusEvent) => {
+    // Not when only the window was left, or when the button was disabled for its request.
+    if (document.activeElement !== target && !target.matches(':disabled')) {
+      hasKeyboard.current = false
+    }
   }
   useEffect(() => {
-    if (hasPressed.current && document.activeElement === document.body) {
+    if (hasKeyboard.current && document.activeElement === document.body) {
       changingPart.current?.focus({ preventScroll: true })
     }
-    hasPressed.current = false
-  }, [status, ownReservation?.id])
+    hasKeyboard.current =
+      changingPart.current?.contains(document.activeElement) ?? false
+  }, [
+    status,
+    ownReservation?.id,
+    request?.id,
+    ownDelivery?.status,
+    activeDelivery?.id,
+  ])
 
   return (
     <>
@@ -159,6 +221,8 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
       <div
         ref={changingPart}
         tabIndex={-1}
+        onFocus={onPress}
+        onBlur={onBlur}
         className="grid gap-12 outline-none"
       >
         {isRecipient && isAvailable && (
@@ -176,9 +240,23 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
           />
         )}
 
+        {isVolunteer && !ownDelivery && (
+          <AcceptDelivery
+            request={request}
+            active={activeDelivery}
+            onPress={onPress}
+          />
+        )}
+        {ownDelivery && (
+          <YourDelivery delivery={ownDelivery} onPress={onPress} />
+        )}
+
         <section aria-label="Status">
           {status === 'cancelled' ? (
             <StatusMessage text="This package was cancelled." />
+          ) : ownDeliveries.length > 0 && !delivery ? (
+            // The recipient cancelled, and others can reserve the package again.
+            <StatusMessage text="This delivery was cancelled." />
           ) : status === 'expired' || isPastDeadline(item) ? (
             <StatusMessage text="The pickup deadline has passed." />
           ) : !canFollow ? (
@@ -205,10 +283,19 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
           id="pickup-place"
           className="mb-5 text-[28px] leading-[1.1] font-extrabold font-stretch-90%"
         >
-          Pickup place
+          {delivery?.deliveryPin
+            ? 'Pickup and delivery places'
+            : 'Pickup place'}
         </h2>
         <MapFrame className="h-72 max-w-[640px]">
-          <PickupMap pin={item.pickupPin} />
+          {delivery?.deliveryPin ? (
+            <DeliveryMap
+              pickupPin={item.pickupPin}
+              deliveryPin={delivery.deliveryPin}
+            />
+          ) : (
+            <PickupMap pin={item.pickupPin} />
+          )}
         </MapFrame>
       </section>
     </>

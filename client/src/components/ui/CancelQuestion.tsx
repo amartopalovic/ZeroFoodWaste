@@ -5,15 +5,23 @@ type CancelQuestionProps = {
   question: string
   // Names the group for screen readers
   label: string
+  confirmText?: string
+  keepText?: string
+  // For confirming something good, instead of ending something
+  isHarmless?: boolean
   isPending: boolean
   onConfirm: () => void
   onKeep: () => void
 }
 
-// Takes the place of a cancel button that was pressed. The keyboard starts on "Keep it".
+// Takes the place of a button that was pressed, such as Cancel, and asks first. The keyboard
+// starts on the answer that changes nothing.
 function CancelQuestion({
   question,
   label,
+  confirmText = 'Yes, cancel',
+  keepText = 'Keep it',
+  isHarmless = false,
   isPending,
   onConfirm,
   onKeep,
@@ -28,15 +36,15 @@ function CancelQuestion({
     >
       <p className="text-[16px] font-semibold wrap-anywhere">{question}</p>
       <Button
-        variant="danger"
+        variant={isHarmless ? 'primary' : 'danger'}
         size="small"
         disabled={isPending}
         onClick={onConfirm}
       >
-        Yes, cancel
+        {confirmText}
       </Button>
       <Button variant="ghost" size="small" autoFocus onClick={onKeep}>
-        Keep it
+        {keepText}
       </Button>
     </div>
   )

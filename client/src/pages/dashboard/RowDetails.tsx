@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import StatusTag from '../../components/ui/StatusTag.tsx'
 
 type RowDetailsProps = {
   title: string
@@ -17,9 +18,7 @@ function RowDetails({ title, status, extra, children }: RowDetailsProps) {
         <h3 className="text-[20px] leading-[1.2] font-extrabold font-stretch-90%">
           {title}
         </h3>
-        <p className="rounded-md border border-ps-700 px-2 py-0.5 text-[14px] leading-[normal] font-semibold font-stretch-semi-condensed text-ps-200">
-          {status}
-        </p>
+        <StatusTag status={status} />
         {extra}
       </div>
       <p className="mt-1.5 text-ps-100">{children}</p>
