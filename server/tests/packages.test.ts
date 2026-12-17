@@ -605,7 +605,7 @@ describe('POST /api/packages/:id/cancel', () => {
     expect(await statusOf(item.id)).toBe('cancelled')
   })
 
-  test.each<PackageStatus>(['reserved', 'preparing', 'ready', 'inDelivery'])(
+  test.each<PackageStatus>(['reserved', 'preparing', 'ready'])(
     'is possible while the package is %s',
     async (status) => {
       const donator = await createDonator()
@@ -616,20 +616,23 @@ describe('POST /api/packages/:id/cancel', () => {
     },
   )
 
-  test.each<PackageStatus>(['cancelled', 'expired', 'pickedUp', 'delivered'])(
-    'is refused when the package is already %s',
-    async (status) => {
-      const donator = await createDonator()
-      const item = await createPackage(donator, { status })
-      const response = await cancel(donator, item.id)
+  test.each<PackageStatus>([
+    'cancelled',
+    'expired',
+    'pickedUp',
+    'inDelivery',
+    'delivered',
+  ])('is refused when the package is already %s', async (status) => {
+    const donator = await createDonator()
+    const item = await createPackage(donator, { status })
+    const response = await cancel(donator, item.id)
 
-      expect(response.status).toBe(409)
-      expect(response.body).toEqual({
-        message: 'This package can no longer be cancelled.',
-      })
-      expect(await statusOf(item.id)).toBe(status)
-    },
-  )
+    expect(response.status).toBe(409)
+    expect(response.body).toEqual({
+      message: 'This package can no longer be cancelled.',
+    })
+    expect(await statusOf(item.id)).toBe(status)
+  })
 
   test.each([
     ['another donator', createDonator],

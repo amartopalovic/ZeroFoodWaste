@@ -1,6 +1,7 @@
 # 05 — Permissions and API
 
-Status: permissions and API both approved by Amar on 2026-12-16.
+Status: permissions and API both approved by Amar on 2026-12-16. Delivery additions
+(giving up a delivery) approved on 2026-12-17, see 12.
 
 ## Approved decisions (permissions)
 1. A recipient may take one package per donator per day (on top of one active
@@ -21,11 +22,12 @@ Status: permissions and API both approved by Amar on 2026-12-16.
 | Post packages (one or several at once) | – | yes | – | – |
 | Edit or cancel a package | any | own | – | – |
 | Set Preparing / Ready | – | own | – | – |
-| Confirm the pickup code (sets Picked up) | – | own | – | – |
+| Confirm the pickup code (sets Picked up, or In delivery when a volunteer collects) | – | own | – | – |
 | Reserve a package, choosing collect or delivery | – | – | yes | – |
 | Cancel a reservation (until Ready for pickup) | – | – | own | – |
 | See open delivery requests with the exact pin | – | – | – | yes |
 | Accept a delivery (one active at a time) | – | – | – | yes |
+| Give up an accepted delivery (until the package is collected) | – | – | – | own |
 | Set Delivered | – | – | – | own |
 | Read own notifications, change preferences | yes | yes | yes | yes |
 | Edit own profile, change password, delete own account | yes | yes | yes | yes |
@@ -73,10 +75,11 @@ message with the matching HTTP status code.
 | POST `/api/packages/:id/reservation` | Reserve, choosing collect or delivery | Recipient |
 | GET `/api/reservations/mine` | Own reservations and history | Recipient |
 | POST `/api/reservations/:id/cancel` | Cancel own reservation | Recipient |
-| POST `/api/reservations/:id/confirm-pickup` | Check the pickup code, set Picked up | Donator (owner of the package) |
+| POST `/api/reservations/:id/confirm-pickup` | Check the pickup code, set Picked up, or In delivery when a volunteer collects | Donator (owner of the package) |
 | GET `/api/deliveries/open` | Open delivery requests | Volunteer |
 | GET `/api/deliveries/mine` | Own deliveries | Volunteer |
 | POST `/api/reservations/:id/accept-delivery` | Accept a delivery | Volunteer |
+| POST `/api/reservations/:id/give-up-delivery` | Give up an accepted delivery; the request is open again | Volunteer (the one who accepted) |
 | POST `/api/reservations/:id/delivered` | Set Delivered | Volunteer (the one who accepted) |
 
 ### Notifications

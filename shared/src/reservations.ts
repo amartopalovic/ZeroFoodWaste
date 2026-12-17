@@ -5,10 +5,29 @@ export const RESERVATION_STATUSES = [
   'preparing',
   'ready',
   'pickedUp',
+  'inDelivery',
+  'delivered',
   'cancelled',
 ] as const
 
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
+
+// How the package gets to the recipient
+export const RESERVATION_METHODS = ['collect', 'delivery'] as const
+
+export type ReservationMethod = (typeof RESERVATION_METHODS)[number]
+
+// What the recipient chooses when reserving. Nothing means that they collect it.
+export const reservationSchema = z.object({
+  method: z
+    .enum(
+      RESERVATION_METHODS,
+      'Choose whether you collect the package or need delivery.',
+    )
+    .default('collect'),
+})
+
+export type ReservationData = z.infer<typeof reservationSchema>
 
 // What the donator can set on a reserved package
 export const packageStatusSchema = z.object({

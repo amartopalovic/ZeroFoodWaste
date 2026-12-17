@@ -148,6 +148,7 @@ describe('POST /api/packages/:id/reservation', () => {
     expect(response.status).toBe(201)
     expect(response.body.reservation).toEqual({
       id: expect.any(String),
+      method: 'collect',
       status: 'reserved',
       statusHistory: [{ status: 'reserved', at: expect.any(String) }],
       pickupCode: expect.stringMatching(/^[0-9]{4}$/),
@@ -673,7 +674,7 @@ describe('deleting an account', () => {
     expect((await storedReservation(id)).status).toBe('pickedUp')
     // The donator still sees the package, only without the name.
     const { package: answer } = (await getPackage(donator, item)).body
-    expect(answer.reservation).toEqual({ id })
+    expect(answer.reservation).toEqual({ id, method: 'collect' })
   })
 
   test("a donator's packages are cancelled together with their reservations", async () => {
@@ -727,7 +728,11 @@ describe('who sees what', () => {
   test("the owner sees only the recipient's name, in every answer", async () => {
     const { donator, recipient, item, id, pickupCode } =
       await setUpReserved('reserved')
-    const expected = { id, recipientName: 'Test Recipient' }
+    const expected = {
+      id,
+      method: 'collect',
+      recipientName: 'Test Recipient',
+    }
 
     const details = await getPackage(donator, item)
     const list = await send(donator, 'get', '/api/packages/mine')
@@ -749,6 +754,7 @@ describe('who sees what', () => {
 
     expect(response.body.package.reservation).toEqual({
       id,
+      method: 'collect',
       recipientName: 'Test Recipient',
     })
     expectNoSecrets(response.text, recipient)
@@ -781,13 +787,14 @@ describe('who sees what', () => {
 })
 
 describe('the Reservation model', () => {
-  test('has the unique indexes that enforce the two limits', async () => {
+  test('has the unique indexes that enforce the limits', async () => {
     const indexes = await Reservation.collection.indexes()
     const unique = indexes.filter((index) => index.unique)
 
     expect(unique.map((index) => index.key)).toEqual([
       { recipient: 1 },
       { recipient: 1, donator: 1, day: 1 },
+      { volunteer: 1 },
     ])
   })
 })

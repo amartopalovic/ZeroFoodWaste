@@ -1,15 +1,21 @@
-import { randomInt } from 'node:crypto'
-import type { PackageStatusData, PickupCodeData } from '@zfw/shared'
-import { isObjectIdOrHexString, type Types } from 'mongoose'
+import type {
+  PackageStatusData,
+  PickupCodeData,
+  ReservationData,
+} from '@zfw/shared'
+import { isObjectIdOrHexString, type QueryFilter, type Types } from 'mongoose'
 import { Package, type PackageDocument } from '../models/Package.ts'
 import {
   ACTIVE_RESERVATION_STATUSES,
   Reservation,
+  type ReservationDocument,
+  WAITING_RESERVATION_STATUSES,
 } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 import { getDuplicateFields } from '../utils/duplicateKey.ts'
 import { fieldError } from '../utils/fieldError.ts'
+import { createPickupCode } from '../utils/pickupCode.ts'
 import { getSarajevoDay } from '../utils/sarajevoDay.ts'
 import { toPackageAnswer } from '../utils/toPackageAnswer.ts'
 import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
@@ -34,12 +40,17 @@ const sameDayError = () =>
 const unavailableError = () =>
   new AppError(409, 'This package is no longer available.')
 
-export async function reservePackage(recipient: UserDocument, id: string) {
+export async function reservePackage(
+  recipient: UserDocument,
+  id: string,
+  { method }: ReservationData,
+) {
   const item = await getPackage(id)
   const now = new Date()
   const ofToday = { donator: item.donator, day: getSarajevoDay(now) }
 
-  // These two only choose the right message. The unique indexes enforce the rules.
+  // The unique indexes enforce these two rules as well, except for a package in delivery or
+  // delivered.
   const active = { status: { $in: ACTIVE_RESERVATION_STATUSES } }
   if (await Reservation.exists({ recipient: recipient._id, ...active })) {
     throw activeReservationError()
@@ -47,6 +58,12 @@ export async function reservePackage(recipient: UserDocument, id: string) {
   const taken = { ...ofToday, status: { $ne: 'cancelled' as const } }
   if (await Reservation.exists({ recipient: recipient._id, ...taken })) {
     throw sameDayError()
+  }
+  if (method === 'delivery' && !recipient.deliveryPin) {
+    throw new AppError(
+      409,
+      'Set your delivery location in Settings before asking for delivery.',
+    )
   }
 
   // Of several recipients at the same moment, only one finds the package still announced.
@@ -63,6 +80,11 @@ export async function reservePackage(recipient: UserDocument, id: string) {
       package: item._id,
       recipient: recipient._id,
       pickupCode: createPickupCode(),
+      method,
+      ...(method === 'delivery' && {
+        deliveryPin: recipient.deliveryPin,
+        deliveryAddress: recipient.deliveryAddress,
+      }),
       status: 'reserved',
       statusHistory: [{ status: 'reserved', at: now }],
     })
@@ -84,10 +106,6 @@ export async function reservePackage(recipient: UserDocument, id: string) {
     throw unavailableError()
   }
   return getOwnReservation(recipient, reservation._id)
-}
-
-function createPickupCode() {
-  return String(randomInt(10_000)).padStart(4, '0')
 }
 
 // The recipient's own reservations with their packages, newest first
@@ -115,8 +133,12 @@ async function answerReservations(filter: {
       'donator',
       'phone',
     )
+    .populate<{ volunteer: Pick<UserDocument, 'name' | 'phone'> | null }>(
+      'volunteer',
+      'name phone',
+    )
   return reservations.map((reservation) => ({
-    ...toReservationAnswer(reservation, reservation.donator?.phone),
+    ...toReservationAnswer(reservation, reservation),
     package: toPackageAnswer(reservation.package),
   }))
 }
@@ -140,14 +162,15 @@ export async function cancelReservation(recipient: UserDocument, id: string) {
 }
 
 // When a recipient deletes their account, also a package that is ready becomes available.
-export async function cancelActiveReservationsOf(recipient: UserDocument) {
+// A package in delivery stays as it is.
+export async function cancelWaitingReservationsOf(recipient: UserDocument) {
   const active = await Reservation.find({
     recipient: recipient._id,
-    status: { $in: ACTIVE_RESERVATION_STATUSES },
+    status: { $in: WAITING_RESERVATION_STATUSES },
   })
   for (const { _id, package: packageId } of active) {
     const isCancelled = await changeReservationStatus(
-      { _id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
+      { _id, status: { $in: WAITING_RESERVATION_STATUSES } },
       'cancelled',
       'recipient',
     )
@@ -157,7 +180,7 @@ export async function cancelActiveReservationsOf(recipient: UserDocument) {
 
 // Others can reserve the package again. After its deadline nobody can, so it expires.
 async function releasePackage(id: Types.ObjectId) {
-  const isReserved = { _id: id, status: { $in: ACTIVE_RESERVATION_STATUSES } }
+  const isReserved = { _id: id, status: { $in: WAITING_RESERVATION_STATUSES } }
   const now = new Date()
   await Package.updateOne(
     { ...isReserved, pickupUntil: { $gt: now } },
@@ -215,31 +238,48 @@ export async function confirmPickup(
     )
   }
 
-  const isActive = ACTIVE_RESERVATION_STATUSES.some(
-    (status) => status === reservation.status,
-  )
-  if (isActive && reservation.pickupCode !== pickupCode) {
-    throw fieldError('pickupCode', 'This is not the right code.')
-  }
-
-  const isChanged = await changeReservationStatus(
-    { _id: reservation._id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
-    'pickedUp',
-  )
-  if (!isChanged) {
+  const change = (
+    filter: QueryFilter<ReservationDocument>,
+    status: 'pickedUp' | 'inDelivery',
+  ) =>
+    changeReservationStatus(
+      {
+        _id: reservation._id,
+        status: { $in: WAITING_RESERVATION_STATUSES },
+        pickupCode,
+        ...filter,
+      },
+      status,
+    )
+  // Whether a volunteer collects it and whether the code is right are both checked in the
+  // same step as the change. The order matters: a volunteer who accepts between the two
+  // steps is found by the second one, and one who gives up has made the code wrong.
+  let status: 'pickedUp' | 'inDelivery'
+  if (await change({ volunteer: null }, 'pickedUp')) status = 'pickedUp'
+  else if (await change({ volunteer: { $ne: null } }, 'inDelivery')) {
+    status = 'inDelivery'
+  } else {
+    const current = await getReservation(id)
+    if (isWaiting(current)) {
+      throw fieldError('pickupCode', 'This is not the right code.')
+    }
     throw new AppError(409, 'This package is not waiting for pickup.')
   }
   await Package.updateOne(
     {
       _id: reservation.package,
-      status: { $in: ACTIVE_RESERVATION_STATUSES },
+      status: { $in: WAITING_RESERVATION_STATUSES },
     },
-    { status: 'pickedUp' },
+    { status },
   )
   return getPackage(reservation.package.toString())
 }
 
-async function getReservation(id: string) {
+function isWaiting({ status }: ReservationDocument) {
+  return WAITING_RESERVATION_STATUSES.some((waiting) => waiting === status)
+}
+
+export async function getReservation(id: string) {
   const reservation = isObjectIdOrHexString(id)
     ? await Reservation.findById(id).select('+pickupCode')
     : null

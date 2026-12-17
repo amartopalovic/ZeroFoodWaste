@@ -45,7 +45,9 @@ Set by the server, not by the donator:
   "Set your pickup location in Settings before posting a package."
 - **Editing**: the owner can edit a package while it is announced. The admin can edit
   any package.
-- **Cancelling**: the owner or the admin, at any time before it is finished.
+- **Cancelling**: the owner or the admin, while the package is announced or waits for
+  pickup. A package that is In delivery has left the business and cannot be cancelled
+  (changed on 2026-12-17, see 12).
 - **The list for the map** shows packages that are announced and whose pickup deadline
   has not passed, soonest deadline first.
 - A package past its deadline disappears from the list at once. Marking it expired in

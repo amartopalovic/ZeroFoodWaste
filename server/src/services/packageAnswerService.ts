@@ -1,3 +1,4 @@
+import type { ReservationMethod } from '@zfw/shared'
 import type { PackageDocument } from '../models/Package.ts'
 import { Reservation } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
@@ -7,7 +8,9 @@ import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
 // Builds the answer for packages as this user may see them. A package that is reserved or
 // picked up gets "reservation", but only for those who may know about it:
 // - the recipient who reserved it gets their reservation with the pickup code
-// - the owner and the admin get the recipient's name, and the id to confirm the pickup with
+// - the owner and the admin get the names of the recipient and the volunteer, and the id to
+//   confirm the pickup with
+// A volunteer sees their deliveries elsewhere (deliveryService).
 // What a user may not see is not even loaded from the database.
 export async function answerPackages(
   viewer: UserDocument,
@@ -30,7 +33,12 @@ export async function answerPackage(
 
 type ReservationAnswer =
   | ReturnType<typeof toReservationAnswer>
-  | { id: string; recipientName: string | undefined }
+  | {
+      id: string
+      method: ReservationMethod
+      recipientName: string | undefined
+      volunteerName: string | undefined
+    }
 
 // By the id of the package
 async function loadReservations(
@@ -52,10 +60,14 @@ async function loadReservations(
         'donator',
         'phone',
       )
+      .populate<{ volunteer: Pick<UserDocument, 'name' | 'phone'> | null }>(
+        'volunteer',
+        'name phone',
+      )
     return new Map(
       own.map((reservation) => [
         reservation.package.toString(),
-        toReservationAnswer(reservation, reservation.donator?.phone),
+        toReservationAnswer(reservation, reservation),
       ]),
     )
   }
@@ -64,16 +76,28 @@ async function loadReservations(
     const received = await Reservation.find({
       ...ofThesePackages,
       ...(viewer.role === 'donator' && { donator: viewer._id }),
-    }).populate<{ recipient: Pick<UserDocument, 'name'> | null }>(
-      'recipient',
-      'name',
-    )
+    })
+      .populate<{ recipient: Pick<UserDocument, 'name'> | null }>(
+        'recipient',
+        'name',
+      )
+      .populate<{ volunteer: Pick<UserDocument, 'name'> | null }>(
+        'volunteer',
+        'name',
+      )
     return new Map(
-      received.map(({ id, package: packageId, recipient }) => [
-        packageId.toString(),
-        // Without a name when the recipient has deleted their account
-        { id: id as string, recipientName: recipient?.name },
-      ]),
+      received.map(
+        ({ id, method, package: packageId, recipient, volunteer }) => [
+          packageId.toString(),
+          // Without the name of someone who has deleted their account
+          {
+            id: id as string,
+            method,
+            recipientName: recipient?.name,
+            volunteerName: volunteer?.name,
+          },
+        ],
+      ),
     )
   }
 

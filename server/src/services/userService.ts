@@ -4,11 +4,16 @@ import type {
   ProfileData,
 } from '@zfw/shared'
 import { User, type UserDocument } from '../models/User.ts'
+import { AppError } from '../utils/AppError.ts'
 import { fieldError } from '../utils/fieldError.ts'
 import { toPoint } from '../utils/point.ts'
 import { hashPassword, isPasswordOf } from './authService.ts'
+import {
+  giveUpWaitingDeliveryOf,
+  hasPackageInDelivery,
+} from './deliveryService.ts'
 import { cancelOpenPackagesOf } from './packageService.ts'
-import { cancelActiveReservationsOf } from './reservationService.ts'
+import { cancelWaitingReservationsOf } from './reservationService.ts'
 
 export async function updateProfile(
   user: UserDocument,
@@ -43,6 +48,15 @@ export async function deleteAccount(
   }
   // First, so that nothing open is left behind if something fails in between.
   await cancelOpenPackagesOf(user)
-  await cancelActiveReservationsOf(user)
+  await cancelWaitingReservationsOf(user)
+  await giveUpWaitingDeliveryOf(user)
+  // Last, because a package that waited until now may have been collected at this moment.
+  // Whoever has one in delivery has nothing that the lines above could have changed.
+  if (await hasPackageInDelivery(user)) {
+    throw new AppError(
+      409,
+      'You have a package in delivery. Delete your account after it is delivered.',
+    )
+  }
   await User.deleteOne({ _id: user._id })
 }

@@ -1,4 +1,8 @@
-import type { PackageStatusData, PickupCodeData } from '@zfw/shared'
+import type {
+  PackageStatusData,
+  PickupCodeData,
+  ReservationData,
+} from '@zfw/shared'
 import type { Request, Response } from 'express'
 import { getCurrentUser } from '../middleware/requireAuth.ts'
 import { answerPackage } from '../services/packageAnswerService.ts'
@@ -8,10 +12,14 @@ type IdParams = { id: string }
 
 // The recipient gets their reservation, with the package inside it.
 
-export async function reserve(req: Request<IdParams>, res: Response) {
+export async function reserve(
+  req: Request<IdParams, unknown, ReservationData>,
+  res: Response,
+) {
   const reservation = await reservationService.reservePackage(
     getCurrentUser(req),
     req.params.id,
+    req.body,
   )
   res.status(201).json({ reservation })
 }

@@ -1,5 +1,6 @@
 import { pickupCodeSchema } from '@zfw/shared'
 import { Router } from 'express'
+import * as deliveryController from '../controllers/deliveryController.ts'
 import * as reservationController from '../controllers/reservationController.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireRole } from '../middleware/requireRole.ts'
@@ -25,6 +26,23 @@ reservationRoutes.post(
   requireRole('donator'),
   validateBody(pickupCodeSchema),
   reservationController.confirmPickup,
+)
+
+reservationRoutes.post(
+  '/:id/accept-delivery',
+  requireRole('volunteer'),
+  deliveryController.accept,
+)
+// For these two the service checks that the delivery belongs to the user.
+reservationRoutes.post(
+  '/:id/give-up-delivery',
+  requireRole('volunteer'),
+  deliveryController.giveUp,
+)
+reservationRoutes.post(
+  '/:id/delivered',
+  requireRole('volunteer'),
+  deliveryController.setDelivered,
 )
 
 export default reservationRoutes

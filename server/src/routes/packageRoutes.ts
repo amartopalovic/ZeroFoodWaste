@@ -2,6 +2,7 @@ import {
   packageEditSchema,
   packagePostSchema,
   packageStatusSchema,
+  reservationSchema,
 } from '@zfw/shared'
 import { Router } from 'express'
 import * as packageController from '../controllers/packageController.ts'
@@ -46,6 +47,7 @@ packageRoutes.patch(
 packageRoutes.post(
   '/:id/reservation',
   requireRole('recipient'),
+  validateBody(reservationSchema),
   reservationController.reserve,
 )
 

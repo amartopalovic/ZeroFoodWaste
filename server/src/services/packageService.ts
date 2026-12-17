@@ -7,20 +7,19 @@ import type {
 import { isObjectIdOrHexString, type QueryFilter } from 'mongoose'
 import { Package, type PackageDocument } from '../models/Package.ts'
 import {
-  ACTIVE_RESERVATION_STATUSES,
+  WAITING_RESERVATION_STATUSES,
   Reservation,
   type ReservationDocument,
 } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 
-// A package in one of these is not finished yet, so it can still be cancelled.
-const OPEN_STATUSES: PackageStatus[] = [
+// A package in one of these can be cancelled. One that is in delivery has left the business.
+const CANCELLABLE_STATUSES: PackageStatus[] = [
   'announced',
   'reserved',
   'preparing',
   'ready',
-  'inDelivery',
 ]
 
 export async function postPackages(
@@ -96,28 +95,41 @@ export async function cancelPackage(user: UserDocument, id: string) {
   requireOwnerOrAdmin(user, item)
 
   const cancelled = await Package.findOneAndUpdate(
-    { _id: id, status: { $in: OPEN_STATUSES } },
+    { _id: id, status: { $in: CANCELLABLE_STATUSES } },
     { status: 'cancelled' },
     { returnDocument: 'after' },
   )
-  if (!cancelled) {
-    throw new AppError(409, 'This package can no longer be cancelled.')
-  }
+  if (!cancelled) throw notCancellableError()
   await changeReservationStatus(
-    { package: item._id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
+    { package: item._id, status: { $in: WAITING_RESERVATION_STATUSES } },
     'cancelled',
     user.role === 'admin' ? 'admin' : 'donator',
   )
+
+  // The pickup may have been confirmed just before. The reservation then already says so, and
+  // the package has to follow it.
+  const collected = await Reservation.findOne({
+    package: item._id,
+    status: { $in: ['pickedUp', 'inDelivery', 'delivered'] },
+  })
+  if (collected) {
+    await Package.updateOne({ _id: item._id }, { status: collected.status })
+    throw notCancellableError()
+  }
   return cancelled
 }
 
+const notCancellableError = () =>
+  new AppError(409, 'This package can no longer be cancelled.')
+
+// A package that is in delivery stays as it is.
 export async function cancelOpenPackagesOf(donator: UserDocument) {
   await Package.updateMany(
-    { donator: donator._id, status: { $in: OPEN_STATUSES } },
+    { donator: donator._id, status: { $in: CANCELLABLE_STATUSES } },
     { status: 'cancelled' },
   )
   await changeReservationStatus(
-    { donator: donator._id, status: { $in: ACTIVE_RESERVATION_STATUSES } },
+    { donator: donator._id, status: { $in: WAITING_RESERVATION_STATUSES } },
     'cancelled',
     'donator',
   )

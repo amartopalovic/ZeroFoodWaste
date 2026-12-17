@@ -21,6 +21,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 09-settings.md: what each role can edit, the Settings page, build order of step 4
 - 10-packages.md: package fields and rules, the main page, build order of step 5
 - 11-reservations.md: reservation rules, who sees what, build order of step 6
+- 12-delivery.md: delivery rules, who sees what, build order of step 7
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack
