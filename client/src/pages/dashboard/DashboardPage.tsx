@@ -1,7 +1,9 @@
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import AnnounceSection from './AnnounceSection.tsx'
+import CollectedCount from './CollectedCount.tsx'
 import YourPackagesSection from './YourPackagesSection.tsx'
+import YourReservationsSection from './YourReservationsSection.tsx'
 
 function DashboardPage() {
   usePageTitle('Dashboard')
@@ -19,6 +21,11 @@ function DashboardPage() {
         <>
           <AnnounceSection user={user} />
           <YourPackagesSection />
+        </>
+      ) : user.role === 'recipient' ? (
+        <>
+          <CollectedCount />
+          <YourReservationsSection />
         </>
       ) : (
         <p className="pb-12 text-[18px] leading-normal text-ps-100">

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
+import { linkStyle } from '../../components/ui/linkStyle.ts'
 import { useMyReservations } from '../../hooks/useReservations.ts'
-import { linkStyle } from './linkStyle.ts'
 
 // Reminds a recipient of the package that waits for them. Nothing without one.
 function ReservationStrip() {

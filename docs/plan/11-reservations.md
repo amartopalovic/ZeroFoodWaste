@@ -95,6 +95,29 @@ collecting and delivery, is step 7: in step 6 every reservation is collected in 
   instead of the status bar.
 - Donators, volunteers and the admin have no Reserve button.
 
+## The recipient's dashboard (step 6.3), approved 2026-12-17
+1. **Layout**: a section "Your reservations" with the same two tabs as the donator's
+   dashboard, Active and Finished.
+2. **Pickup code**: shown right in the row of the active reservation, next to its status.
+3. **Summary**: a line at the top of the dashboard, "Packages collected: 5" (with the
+   recipient's own number).
+4. **Wording for finished reservations**: "Collected", "Cancelled by you", "Cancelled by
+   the business" and "Cancelled by the admin".
+
+### Details
+- **Active** means reserved, preparing or ready. **Finished** means picked up or
+  cancelled. The row goes by the reservation's own status, not the package's: after the
+  recipient cancels, the package is announced again for others.
+- **A row** shows the package's title, the status, then the business's name, the price
+  and, for an active reservation, the pickup deadline, or for a finished one the day it
+  was reserved. Each row has a "View" link to the package's page.
+- **Cancelling** stays on the package's page. The dashboard row has no cancel button.
+- **Empty texts**: Active, "You have no active reservation." with the link
+  "Find a package" to the main page. Finished, "Nothing here yet."
+- **"Packages collected"** counts the recipient's reservations that were picked up. It
+  is shown with 0 as well.
+- Volunteers and the admin still see "Your dashboard is coming soon."
+
 ## Build order inside step 6
 | Prompt | Builds |
 |---|---|

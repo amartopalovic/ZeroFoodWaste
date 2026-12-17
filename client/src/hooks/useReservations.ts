@@ -10,6 +10,7 @@ export type Reservation = {
   // Both are missing once the reservation is cancelled. Not every business has a phone.
   pickupCode?: string
   businessPhone?: string
+  cancelledBy?: 'recipient' | 'donator' | 'admin'
   createdAt: string
 }
 

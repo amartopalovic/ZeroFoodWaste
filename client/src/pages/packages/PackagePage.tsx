@@ -1,5 +1,6 @@
 import { lazy, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
+import { linkStyle } from '../../components/ui/linkStyle.ts'
 import LoadError from '../../components/ui/LoadError.tsx'
 import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
@@ -16,7 +17,6 @@ import {
   type ProgressStatus,
   statusLabels,
 } from '../../utils/packageText.ts'
-import { linkStyle } from './linkStyle.ts'
 import ReserveButton from './ReserveButton.tsx'
 import YourReservation from './YourReservation.tsx'
 import YoursTag from './YoursTag.tsx'

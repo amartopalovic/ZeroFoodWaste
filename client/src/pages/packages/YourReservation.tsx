@@ -3,13 +3,14 @@ import { flushSync } from 'react-dom'
 import Button from '../../components/ui/Button.tsx'
 import CancelQuestion from '../../components/ui/CancelQuestion.tsx'
 import FormError from '../../components/ui/FormError.tsx'
+import { linkStyle } from '../../components/ui/linkStyle.ts'
+import PickupCode from '../../components/ui/PickupCode.tsx'
 import type { Package } from '../../hooks/usePackages.ts'
 import {
   type Reservation,
   useCancelReservation,
 } from '../../hooks/useReservations.ts'
 import { formatPrice, toPhoneLink } from '../../utils/packageText.ts'
-import { linkStyle } from './linkStyle.ts'
 
 type YourReservationProps = {
   item: Package
@@ -38,10 +39,11 @@ function YourReservation({ item, reservation, onPress }: YourReservationProps) {
       >
         Your pickup code
       </h2>
-      <p className="my-5 text-[clamp(72px,9vw,112px)] leading-none font-black tracking-[0.08em] text-ps-400 tabular-nums">
-        <span aria-hidden="true">{pickupCode}</span>
-        {/* The commas make screen readers read digits, not one number. */}
-        <span className="sr-only">{[...pickupCode].join(', ')}</span>
+      <p className="my-5 leading-none">
+        <PickupCode
+          code={pickupCode}
+          className="block text-[clamp(72px,9vw,112px)]"
+        />
       </p>
       <p>Show this code at the counter.</p>
       {item.priceType === 'symbolic' && (

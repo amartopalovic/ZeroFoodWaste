@@ -12,15 +12,16 @@ import {
   statusLabels,
 } from '../../utils/packageText.ts'
 import EditPackageForm from './EditPackageForm.tsx'
+import RowDetails from './RowDetails.tsx'
 
 type PackageRowProps = {
   item: Package
   isActive: boolean
-  onCancelled: () => void
+  onLeave: () => void
 }
 
 // One of the donator's own packages, with what can be done with it
-function PackageRow({ item, isActive, onCancelled }: PackageRowProps) {
+function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [isAsking, setIsAsking] = useState(false)
   const row = useRef<HTMLLIElement>(null)
@@ -50,29 +51,22 @@ function PackageRow({ item, isActive, onCancelled }: PackageRowProps) {
     // The row leaves the list, and the keyboard must not be lost with it.
     const focused = document.activeElement
     if (focused === document.body || row.current?.contains(focused)) {
-      onCancelled()
+      onLeave()
     }
   }
 
   return (
     <li ref={row} className="border-t border-ps-800 py-5 first:border-t-0">
       <div className="flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
-        <div className="min-w-0 text-[16px] leading-snug wrap-anywhere">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h3 className="text-[20px] leading-[1.2] font-extrabold font-stretch-90%">
-              {item.title}
-            </h3>
-            <p className="rounded-md border border-ps-700 px-2 py-0.5 text-[14px] leading-[normal] font-semibold font-stretch-semi-condensed text-ps-200">
-              {isPastDeadline(item)
-                ? 'Deadline passed'
-                : statusLabels[item.status]}
-            </p>
-          </div>
-          <p className="mt-1.5 text-ps-100">
-            {categoryLabels[item.category]} · {formatPrice(item)} ·{' '}
-            {formatDeadline(item.pickupUntil)}
-          </p>
-        </div>
+        <RowDetails
+          title={item.title}
+          status={
+            isPastDeadline(item) ? 'Deadline passed' : statusLabels[item.status]
+          }
+        >
+          {categoryLabels[item.category]} · {formatPrice(item)} ·{' '}
+          {formatDeadline(item.pickupUntil)}
+        </RowDetails>
 
         {isAsking ? (
           <CancelQuestion
