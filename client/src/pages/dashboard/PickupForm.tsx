@@ -4,6 +4,7 @@ import { useId } from 'react'
 import Button from '../../components/ui/Button.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { useConfirmPickup } from '../../hooks/useReservations.ts'
+import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
 
 const resolver = zodResolver(pickupCodeSchema)
@@ -36,6 +37,8 @@ function PickupForm({
     mutation,
     getNextValues: () => emptyValues,
   })
+  // After a failed send the keyboard stays on Confirm. A wrong code takes it to the field.
+  useKeepFocus(sectionProps.isPending)
 
   const noteId = useId()
   const note =

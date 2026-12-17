@@ -1,7 +1,8 @@
 # 06 — Build order
 
 Status: approved by Amar on 2026-12-16. There is no time pressure: every step is built,
-nothing is dropped.
+nothing is dropped. All thirteen steps, 0 to 12, were built and reviewed by 2026-12-18.
+The details of each step are in the other plan documents.
 
 Each step is built through several small Claude Code prompts (one prompt = one small,
 testable step) and reviewed here before the next one starts.
