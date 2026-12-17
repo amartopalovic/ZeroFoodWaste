@@ -100,22 +100,30 @@ follows the pages that exist.
 
 ### Details
 - **Tabs**: Statistics, Users, Packages, looking like the Active and Finished tabs. The
-  chosen tab is part of the address, so a reload keeps it. Statistics is the first.
+  chosen tab is part of the address, so a reload and Back keep it: `/dashboard` for
+  Statistics, `/dashboard?tab=users` and `/dashboard?tab=packages`. The search, the
+  filter and the page are not in the address, so a reload or another tab clears them.
 - **Statistics tab**: two small tables, "Users" (Donators, Recipients, Volunteers) and
   "Packages" (Posted, Collected, Delivered, Expired, Cancelled), each with the columns
-  "Total" and "Last 7 days". Loading text: "Loading statistics…".
+  "Total" and "Last 7 days". It refreshes every 15 seconds. Loading text: "Loading
+  statistics…".
 - **Users tab**: a field "Search by name or email", buttons to filter by role (All,
-  Donators, Recipients, Volunteers), and the list. The search runs by itself shortly
-  after typing stops. A new search or filter starts at page 1.
+  Donators, Recipients, Volunteers), and the list. The search runs by itself 0.3
+  seconds after typing stops. A new search or filter starts at page 1.
+- **The users list does not refresh by itself**, so that a new signup cannot move the
+  user who is being edited to the next page. It loads again on a search, a filter,
+  another page or when the tab is opened again.
 - **A user's row**: the name, a tag with the role (Donator, Recipient, Organization,
   Volunteer, Admin), the tag "Blocked" when blocked, then the email and the day they
-  signed up. Buttons: "Edit", and "Block" or "Unblock". The admin's own row has no
-  buttons.
+  signed up, with the year, such as "Signed up 17 December 2026". Buttons: "Edit", and
+  "Block" or "Unblock". The admin's own row has no buttons.
 - **Editing** opens a form in the row, as for a package: Name, Phone, for a donator
   also Business name, Closing time and Address, for an organization also Organization
-  name, with "Save" and "Close" and "Saved." after success.
+  name, with "Save" and "Close" and "Saved." after success. An edited user stays in
+  the list even when they no longer match the search.
 - **Blocking** asks the question of decision 8; "Yes, block" has the red border.
-  "Unblock" works with one click. A refusal shows in the row.
+  "Unblock" works with one click. A refusal shows in the row, with the question still
+  open; "Keep" closes both.
 - **Pages**: "Previous" and "Next", with a line such as "Page 2 of 5 · 83 users".
 - **Texts**: loading "Loading users…", nothing found "No users match.", a failed load
   with "Try again".

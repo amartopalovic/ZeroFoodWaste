@@ -1,13 +1,7 @@
-import {
-  type ComponentType,
-  type KeyboardEvent,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { type ComponentType, type ReactNode, useRef, useState } from 'react'
 import LoadError from '../../components/ui/LoadError.tsx'
 import PageSection from '../../components/ui/PageSection.tsx'
+import Tabs, { type TabsHandle } from './Tabs.tsx'
 
 const tabs = ['Active', 'Finished']
 
@@ -38,25 +32,10 @@ function TabbedListSection<Item extends { id: string }>({
   Row,
 }: TabbedListSectionProps<Item>) {
   const [chosen, setChosen] = useState(0)
-  const tabButtons = useRef<(HTMLButtonElement | null)[]>([])
-  const id = useId()
+  const tabsRef = useRef<TabsHandle>(null)
   const isActiveTab = chosen === 0
 
   const items = data?.filter((item) => isActive(item) === isActiveTab)
-
-  // As usual for tabs: the arrow keys choose, and the Tab key leads on to the list.
-  const onKeyDown = (event: KeyboardEvent) => {
-    const next = {
-      ArrowLeft: (chosen + tabs.length - 1) % tabs.length,
-      ArrowRight: (chosen + 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    }[event.key]
-    if (next === undefined) return
-    event.preventDefault()
-    setChosen(next)
-    tabButtons.current[next]?.focus()
-  }
 
   let message: ReactNode = ''
   if (!items) {
@@ -67,40 +46,12 @@ function TabbedListSection<Item extends { id: string }>({
 
   return (
     <PageSection title={title}>
-      <div
-        role="tablist"
-        aria-label={title}
-        onKeyDown={onKeyDown}
-        className="flex gap-2 text-[15px] leading-[normal] font-semibold font-stretch-semi-condensed"
-      >
-        {tabs.map((label, index) => {
-          const isChosen = index === chosen
-          return (
-            <button
-              key={label}
-              ref={(button) => {
-                tabButtons.current[index] = button
-              }}
-              type="button"
-              role="tab"
-              id={`${id}-tab-${index}`}
-              aria-selected={isChosen}
-              aria-controls={`${id}-panel`}
-              tabIndex={isChosen ? 0 : -1}
-              onClick={() => setChosen(index)}
-              className={`rounded-lg border px-3.5 py-2 ${isChosen ? 'border-ps-500 bg-ps-500 text-ps-950' : 'border-ps-700 hover:border-ps-300'}`}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
-
-      <div
-        role="tabpanel"
-        id={`${id}-panel`}
-        aria-labelledby={`${id}-tab-${chosen}`}
-        className="mt-4"
+      <Tabs
+        label={title}
+        tabs={tabs}
+        chosen={chosen}
+        onChoose={setChosen}
+        ref={tabsRef}
       >
         {error && (
           <div className="py-2">
@@ -121,11 +72,11 @@ function TabbedListSection<Item extends { id: string }>({
               key={item.id}
               item={item}
               isActive={isActiveTab}
-              onLeave={() => tabButtons.current[chosen]?.focus()}
+              onLeave={() => tabsRef.current?.focus()}
             />
           ))}
         </ul>
-      </div>
+      </Tabs>
     </PageSection>
   )
 }

@@ -1,4 +1,5 @@
 import { PACKAGE_CATEGORIES, type PackageCategory } from '@zfw/shared'
+import ChoiceButtons from '../../components/ui/ChoiceButtons.tsx'
 import Switch from '../../components/ui/Switch.tsx'
 import { categoryLabels } from '../../utils/packageText.ts'
 
@@ -12,8 +13,8 @@ type PackageFiltersProps = {
   onChange: (filters: Filters) => void
 }
 
-const choices = [
-  { value: 'all' as const, label: 'All' },
+const choices: { value: Filters['category']; label: string }[] = [
+  { value: 'all', label: 'All' },
   ...PACKAGE_CATEGORIES.map((value) => ({
     value,
     label: categoryLabels[value],
@@ -23,22 +24,12 @@ const choices = [
 function PackageFilters({ filters, onChange }: PackageFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-7 gap-y-4 text-[15px] leading-[normal] font-semibold font-stretch-semi-condensed">
-      <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
-        {choices.map(({ value, label }) => {
-          const isChosen = filters.category === value
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={isChosen}
-              onClick={() => onChange({ ...filters, category: value })}
-              className={`rounded-lg border px-3.5 py-2 ${isChosen ? 'border-ps-500 bg-ps-500 text-ps-950' : 'border-ps-700 hover:border-ps-300'}`}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
+      <ChoiceButtons
+        label="Category"
+        choices={choices}
+        chosen={filters.category}
+        onChoose={(category) => onChange({ ...filters, category })}
+      />
       <Switch
         label="Free only"
         isOn={filters.freeOnly}

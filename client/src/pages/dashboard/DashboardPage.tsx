@@ -1,5 +1,6 @@
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
+import AdminDashboard from './admin/AdminDashboard.tsx'
 import AnnounceSection from './AnnounceSection.tsx'
 import CollectedCount from './CollectedCount.tsx'
 import DeliveredCount from './DeliveredCount.tsx'
@@ -35,9 +36,7 @@ function DashboardPage() {
           <YourDeliveriesSection />
         </>
       ) : (
-        <p className="pb-12 text-[18px] leading-normal text-ps-100">
-          Your dashboard is coming soon.
-        </p>
+        <AdminDashboard />
       )}
     </div>
   )

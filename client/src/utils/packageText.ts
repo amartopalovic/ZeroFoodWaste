@@ -58,6 +58,13 @@ export function formatDate(date: string) {
   return dateFormat.format(new Date(date))
 }
 
+const fullDateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' })
+
+// For example 17 December 2026, for a day that can be years ago
+export function formatFullDate(date: string) {
+  return fullDateFormat.format(new Date(date))
+}
+
 // For example 17 December, 14:05, in the visitor's own time zone
 export function formatDateTime(date: string) {
   return `${formatDate(date)}, ${timeFormat.format(new Date(date))}`
