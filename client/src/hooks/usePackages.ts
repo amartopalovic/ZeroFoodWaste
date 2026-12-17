@@ -74,7 +74,7 @@ export function getDeliveryText(item: Package) {
   }
 }
 
-const REFRESH_INTERVAL_MS = 15_000
+export const REFRESH_INTERVAL_MS = 15_000
 
 // Loads again every 15 seconds, and when the window is opened again (TanStack Query does that
 // by itself).

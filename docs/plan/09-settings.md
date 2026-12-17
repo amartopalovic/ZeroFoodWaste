@@ -59,10 +59,11 @@ Sections, top to bottom, each with its own Save button:
 2. **Business** (donators): business name, closing time, address text, pickup pin on a map.
 3. **Delivery address** (recipients): organization name for organizations, delivery
    address text, delivery pin on a map.
-4. **Password**: current password, new password.
-5. **Delete account** (not for the admin): password, and a clear warning that it is
+4. **Notifications** (not for the admin): the two switches of the user's role, built in
+   step 8.3 (see 13).
+5. **Password**: current password, new password.
+6. **Delete account** (not for the admin): password, and a clear warning that it is
    permanent.
-6. **Notifications**: added in step 8.
 
 ### Texts
 | Section | Fields and hints | Button | After success |
@@ -70,6 +71,7 @@ Sections, top to bottom, each with its own Save button:
 | Profile | Name; Phone (hint "Optional"); Email (hint "Your email cannot be changed.") | Save | "Saved." |
 | Business | Business name; Closing time; Address (hint "Optional. Shown next to your pin on the map.") | Save | "Saved." |
 | Delivery address | Organization name (organizations); Delivery address (hint "Optional. Helps the volunteer find you.") | Save | "Saved." |
+| Notifications | The two switches of the role, each with a hint (see 13) | Save | "Saved." |
 | Password | Current password; New password (hint "At least 8 characters, with a number and a capital letter") | Change password | "Your password is changed." |
 | Delete account | Warning "This permanently deletes your account. It cannot be undone."; Password | Delete my account | the user is logged out and taken to the homepage |
 

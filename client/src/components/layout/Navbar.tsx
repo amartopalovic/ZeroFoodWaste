@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useCurrentUser, useLogOut } from '../../hooks/useAuth.ts'
 import Button from '../ui/Button.tsx'
 import Logo from '../ui/Logo.tsx'
+import NotificationBell from './NotificationBell.tsx'
 
 const visitorLinks = [
   { label: 'How it works', to: '/#how' },
@@ -27,21 +28,27 @@ function Navbar() {
 
   // While it is not known whether someone is logged in, neither set of links is shown.
   const isLoggedOut = !isPending && !user
+  // The admin gets no notifications.
+  const hasBell = user !== null && user.role !== 'admin'
   const links = user ? userLinks : isLoggedOut ? visitorLinks : []
 
   return (
     <header className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4 max-desktop:gap-3">
         <Logo to={user ? '/packages' : '/'} onClick={closeMenu} />
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls="main-menu"
-          onClick={() => setIsOpen(!isOpen)}
-          className="ml-auto rounded-md border border-ps-700 px-3.5 py-2.5 text-[15px] font-semibold font-stretch-semi-condensed navbar:hidden"
-        >
-          Menu
-        </button>
+        {/* At 870px and below, the bell stays in the bar, next to the Menu button. */}
+        <div className="ml-auto flex shrink-0 items-center gap-3 max-desktop:gap-2 navbar:hidden">
+          {hasBell && <NotificationBell onClick={closeMenu} />}
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls="main-menu"
+            onClick={() => setIsOpen(!isOpen)}
+            className="rounded-md border border-ps-700 px-3.5 py-2.5 text-[15px] font-semibold font-stretch-semi-condensed"
+          >
+            Menu
+          </button>
+        </div>
         <nav
           id="main-menu"
           aria-label="Main"
@@ -80,7 +87,15 @@ function Navbar() {
           )}
           {user && (
             <>
-              <span className="ml-auto min-w-0 truncate text-ps-200 max-navbar:ml-0">
+              {hasBell && (
+                <NotificationBell
+                  onClick={closeMenu}
+                  className="-mr-3 ml-auto max-navbar:hidden"
+                />
+              )}
+              <span
+                className={`min-w-0 truncate text-ps-200 ${hasBell ? '' : 'ml-auto max-navbar:ml-0'}`}
+              >
                 {user.name}
               </span>
               <Button

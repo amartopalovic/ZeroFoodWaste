@@ -107,6 +107,25 @@ as the recipient and "Emir K." as the volunteer.
   says "Showing your newest 50 notifications."
 - Times are shown in the visitor's own time zone, in the 24-hour form.
 
+## The Notifications section in Settings (step 8.3)
+The switches and their names were approved on 2026-12-17 (see "Switches" above). The
+rest follows the Settings page as it is (09).
+
+### Details
+- The section stands after Business or Delivery address and before Password. The admin
+  does not see it.
+- It has its own "Save" button and shows "Saved." after success, like the other
+  sections. The switches look like the "Free only" switch of the main page.
+- Each switch has a hint:
+  | Switch | Hint |
+  |---|---|
+  | "Reservations of my packages" | "When a package is reserved or its reservation is cancelled." |
+  | "Deliveries of my packages" | "When a volunteer accepts a delivery and when it is delivered." |
+  | "Updates on my reservation" | "When your package is being prepared, is ready or is cancelled." |
+  | "Updates on my delivery" | "When a volunteer accepts, gives up or is on the way." |
+  | "New delivery requests" | "When someone asks for a delivery." |
+  | "Updates on my deliveries" | "When the package of your delivery is ready or the delivery is cancelled." |
+
 ## Build order inside step 8
 | Prompt | Builds |
 |---|---|

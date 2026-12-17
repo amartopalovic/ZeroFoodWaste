@@ -11,10 +11,10 @@ function Logo({ to = '/', onClick }: LogoProps) {
       to={to}
       onClick={onClick}
       aria-label="Zero Food Waste, home"
-      className="flex items-center gap-2.5"
+      className="flex min-w-0 items-center gap-2.5"
     >
       <svg
-        className="h-[34px] w-auto text-ps-500 max-desktop:h-[30px]"
+        className="h-[34px] w-auto shrink-0 text-ps-500 max-desktop:h-[30px]"
         viewBox="-161 -283 321 444"
         fill="currentColor"
         aria-hidden="true"
@@ -25,7 +25,7 @@ function Logo({ to = '/', onClick }: LogoProps) {
         <path d="M4-202C52-191 92-232 103-279C55-279 6-250 4-202Z" />
       </svg>
       <svg
-        className="h-6 w-auto text-ps-50 max-desktop:h-[21px]"
+        className="h-6 w-auto min-w-0 text-ps-50 max-desktop:h-[21px]"
         viewBox="-1 -229 1967 235"
         fill="currentColor"
         aria-hidden="true"

@@ -58,6 +58,11 @@ export function formatDate(date: string) {
   return dateFormat.format(new Date(date))
 }
 
+// For example 17 December, 14:05, in the visitor's own time zone
+export function formatDateTime(date: string) {
+  return `${formatDate(date)}, ${timeFormat.format(new Date(date))}`
+}
+
 // In the visitor's own time zone. A deadline is at most 24 hours ahead, so a later day is
 // always tomorrow. An earlier day, of an older package, is written as a date.
 export function formatDeadline(pickupUntil: string) {

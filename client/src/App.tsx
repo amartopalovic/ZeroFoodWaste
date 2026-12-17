@@ -5,6 +5,7 @@ import LoginPage from './pages/auth/LoginPage.tsx'
 import SignupPage from './pages/auth/SignupPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import DashboardPage from './pages/dashboard/DashboardPage.tsx'
+import NotificationsPage from './pages/notifications/NotificationsPage.tsx'
 import PackagePage from './pages/packages/PackagePage.tsx'
 import PackagesPage from './pages/packages/PackagesPage.tsx'
 import ForBusinessesPage from './pages/role/ForBusinessesPage.tsx'
@@ -28,7 +29,7 @@ function App() {
           <Route path="/packages/:id" element={<PackagePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/notifications" element={<ComingSoonPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
         <Route path="*" element={<ComingSoonPage />} />
       </Route>

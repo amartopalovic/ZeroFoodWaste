@@ -55,6 +55,7 @@ Use only these libraries. Any other dependency needs my approval first.
   - pages/settings/: the Settings page, its sections and their shared parts
   - pages/packages/: the main page with the map and the list of packages
   - pages/dashboard/: the dashboard, with its content by role
+  - pages/notifications/: the list of notifications
   - pages/: pages made of a single file
   - hooks/: shared React hooks
   - utils/: shared code without React, such as api.ts, which talks to the server
