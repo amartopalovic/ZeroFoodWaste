@@ -23,7 +23,7 @@ function CancelQuestion({
       aria-label={label}
       className="flex flex-wrap items-center gap-3"
     >
-      <p className="text-[16px] font-semibold">{question}</p>
+      <p className="text-[16px] font-semibold wrap-anywhere">{question}</p>
       <Button
         variant="danger"
         size="small"

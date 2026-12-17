@@ -4,6 +4,7 @@ import type {
   PackageEditData,
   PackagePostData,
   PackageStatus,
+  PackageStatusData,
   Pin,
   PriceType,
 } from '@zfw/shared'
@@ -28,6 +29,14 @@ export type Package = {
   // Only for a reserved package, and only for those who may know. The recipient gets their
   // own reservation, the owner and the admin get the recipient's name.
   reservation?: Reservation | { id: string; recipientName?: string }
+}
+
+// Only the owner and the admin get a name, and there is none when the recipient has deleted
+// their account.
+export function getRecipientName({ reservation }: Package) {
+  return reservation && 'recipientName' in reservation
+    ? reservation.recipientName
+    : undefined
 }
 
 const REFRESH_INTERVAL_MS = 15_000
@@ -91,7 +100,7 @@ export function useRefreshPackages() {
     })
 }
 
-// The three changes below are finished only when the lists show them.
+// The changes below are finished only when the lists show them.
 
 export function usePostPackages() {
   const refresh = useRefreshPackages()
@@ -109,7 +118,7 @@ export function usePostPackages() {
   })
 }
 
-// When the server refuses one of these two, the package has usually changed in the meantime,
+// When the server refuses one of these, the package has usually changed in the meantime,
 // so the lists are loaded again as well.
 
 export function useEditPackage(id: string) {
@@ -133,6 +142,17 @@ export function useCancelPackage(id: string) {
 
   return useMutation<void, Error>({
     mutationFn: () => api(`/packages/${id}/cancel`, { method: 'POST' }),
+    onSettled: refresh,
+    networkMode: 'always',
+  })
+}
+
+export function useSetPackageStatus(id: string) {
+  const refresh = useRefreshPackages()
+
+  return useMutation<void, Error, PackageStatusData>({
+    mutationFn: (data) =>
+      api(`/packages/${id}/status`, { method: 'PATCH', body: data }),
     onSettled: refresh,
     networkMode: 'always',
   })

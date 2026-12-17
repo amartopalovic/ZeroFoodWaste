@@ -6,7 +6,11 @@ import MapFrame from '../../components/ui/MapFrame.tsx'
 import MapUnavailable from '../../components/ui/MapUnavailable.tsx'
 import StatusBar from '../../components/ui/StatusBar.tsx'
 import { type User, useCurrentUser } from '../../hooks/useAuth.ts'
-import { type Package, usePackage } from '../../hooks/usePackages.ts'
+import {
+  getRecipientName,
+  type Package,
+  usePackage,
+} from '../../hooks/usePackages.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { ApiError } from '../../utils/api.ts'
 import {
@@ -88,6 +92,7 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
   // Only the recipient's own reservation has a status of its own.
   const ownReservation =
     reservation && 'status' in reservation ? reservation : undefined
+  const recipientName = getRecipientName(item)
   const isAvailable = status === 'announced' && !isPastDeadline(item)
   const canFollow =
     isAvailable || isYours || user.role === 'admin' || ownReservation
@@ -167,6 +172,11 @@ function PackageDetails({ item, user }: PackageDetailsProps) {
               <p role="status" className="sr-only">
                 Current step: {statusLabels[status]}
               </p>
+              {recipientName && (
+                <p className="mb-6 wrap-anywhere">
+                  Reserved by {recipientName}
+                </p>
+              )}
               <StatusBar steps={pickupSteps} current={status} />
             </>
           )}

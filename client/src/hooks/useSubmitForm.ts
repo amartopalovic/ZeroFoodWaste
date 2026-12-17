@@ -67,6 +67,7 @@ export function useSubmitForm<Values extends FieldValues, Data, Result>({
   }
 }
 
-function getFieldErrors(error: Error | null) {
+// The fields the server refused. Empty when the error is about something else.
+export function getFieldErrors(error: Error | null) {
   return error instanceof ApiError ? error.fieldErrors : []
 }

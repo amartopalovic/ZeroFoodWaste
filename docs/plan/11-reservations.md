@@ -118,6 +118,32 @@ collecting and delivery, is step 7: in step 6 every reservation is collected in 
   is shown with 0 as well.
 - Volunteers and the admin still see "Your dashboard is coming soon."
 
+## The donator's side (step 6.4), approved 2026-12-17
+1. **Where the donator handles a reserved package**: in its row on the dashboard. The
+   package's page only shows "Reserved by" and the status.
+2. **Step buttons**: a reserved package shows "Start preparing" and "Mark as ready"; a
+   package in preparation shows only "Mark as ready".
+3. **Entering the pickup code**: a "Confirm pickup" button opens a 4-digit field in the
+   row, the way Edit opens its form.
+4. **Recipient's name**: "Reserved by Amar T." in the row, written exactly as the
+   recipient entered it.
+5. **Cancelling a reserved package**: the question names the person, "Cancel this
+   package? Amar T. has reserved it."
+
+### Details
+- **Buttons in a row**, in this order: the step buttons, "Confirm pickup", then "View"
+  and "Cancel" as before. "Confirm pickup" is there while the package is reserved, in
+  preparation or ready. A step button works with one click, without a question.
+- **The pickup form**: a field labelled "Pickup code" with the buttons "Confirm" and
+  "Close". A wrong code is reported under the field with the server's message. After
+  the right code the package is in Finished as "Picked up".
+- **The name** stays in the row as "Reserved by ..." after the pickup. A row has no name
+  when the recipient has deleted their account.
+- **The package's page**, for the owner and the admin: the line "Reserved by ..." in the
+  Status part. It has no buttons for the steps or the code.
+- The donator never gets the pickup code from the server; they type what the recipient
+  tells them.
+
 ## Build order inside step 6
 | Prompt | Builds |
 |---|---|

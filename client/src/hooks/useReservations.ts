@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import type { ReservationStatus } from '@zfw/shared'
+import type { PickupCodeData, ReservationStatus } from '@zfw/shared'
 import { api } from '../utils/api.ts'
 import { autoRefresh, type Package, useRefreshPackages } from './usePackages.ts'
 
@@ -31,7 +31,7 @@ export function useMyReservations() {
   })
 }
 
-// Both changes below are finished only when the pages show them. A refusal usually means
+// The changes below are finished only when the pages show them. A refusal usually means
 // that the package has changed in the meantime, so everything is loaded again then as well.
 
 export function useReserve(packageId: string) {
@@ -50,6 +50,18 @@ export function useCancelReservation(id: string) {
 
   return useMutation<void, Error>({
     mutationFn: () => api(`/reservations/${id}/cancel`, { method: 'POST' }),
+    onSettled: refresh,
+    networkMode: 'always',
+  })
+}
+
+// For the donator. The recipient tells the code at the counter.
+export function useConfirmPickup(id: string) {
+  const refresh = useRefreshPackages()
+
+  return useMutation<void, Error, PickupCodeData>({
+    mutationFn: (data) =>
+      api(`/reservations/${id}/confirm-pickup`, { method: 'POST', body: data }),
     onSettled: refresh,
     networkMode: 'always',
   })
