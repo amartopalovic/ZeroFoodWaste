@@ -1,7 +1,10 @@
 import RolePage from './RolePage.tsx'
 
 const steps = [
-  { title: 'See delivery requests', text: 'Open requests appear on the map.' },
+  {
+    title: 'Get verified',
+    text: 'Request a review on your dashboard. Show your photo ID in person to an administrator to unlock the delivery map.',
+  },
   { title: 'Accept one', text: 'You take one delivery at a time.' },
   {
     title: 'Pick up and deliver',

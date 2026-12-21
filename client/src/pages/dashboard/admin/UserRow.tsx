@@ -1,3 +1,4 @@
+import VerificationReview from './VerificationReview.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Button from '../../../components/ui/Button.tsx'
@@ -107,6 +108,7 @@ function UserRow({ user }: { user: AdminUser }) {
         )}
       </div>
 
+      {role === 'volunteer' && <VerificationReview user={user} />}
       {errorMessage && (
         <div className="mt-4">
           <FormError message={errorMessage} />

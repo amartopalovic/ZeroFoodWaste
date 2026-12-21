@@ -1,3 +1,4 @@
+import { Link as DashboardLink } from 'react-router'
 import { lazy, useRef, useState } from 'react'
 import Button from '../../components/ui/Button.tsx'
 import LoadError from '../../components/ui/LoadError.tsx'
@@ -37,7 +38,8 @@ function PackagesPage() {
   const available = useAvailablePackages()
   const { error, isFetching, refetch } = available
   const isRecipient = user?.role === 'recipient'
-  const isVolunteer = user?.role === 'volunteer'
+  const isVolunteer =
+    user?.role === 'volunteer' && user.verification === 'verified'
   const requests = useOpenDeliveries(isVolunteer).data ?? []
   // The strip at the top and the list appear together, so that the strip does not push the
   // page down later. Only its first answer is waited for: when it fails, the page shows
@@ -77,6 +79,14 @@ function PackagesPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-[clamp(40px,5vw,88px)] pb-24">
+      {user?.role === 'volunteer' && !isVolunteer && (
+        <p className="mb-6 text-ps-100">
+          Delivery requests require verification.{' '}
+          <DashboardLink className="underline text-ps-300" to="/dashboard">
+            Check your dashboard
+          </DashboardLink>
+        </p>
+      )}
       {isRecipient && <ReservationStrip isListShown={isListShown} />}
       {isVolunteer && <DeliveryStrip isListShown={isListShown} />}
       <h1 className="mb-8 text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85%">

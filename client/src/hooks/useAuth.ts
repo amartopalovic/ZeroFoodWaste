@@ -22,6 +22,7 @@ export type User = {
   id: string
   name: string
   email: string
+  verification?: import('@zfw/shared').VerificationStatus
   role: Role
   businessName?: string
   recipientType?: RecipientType
@@ -72,6 +73,8 @@ export function useCurrentUser() {
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: currentUserKey,
     queryFn: loadCurrentUser,
+    refetchInterval: (query) =>
+      query.state.data?.user?.role === 'volunteer' ? 30000 : false,
     retry: false,
     // A page that appears after the failure must not start the check again.
     retryOnMount: false,

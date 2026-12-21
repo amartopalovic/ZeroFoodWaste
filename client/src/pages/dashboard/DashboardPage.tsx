@@ -1,3 +1,4 @@
+import VolunteerVerification from './VolunteerVerification.tsx'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import AdminDashboard from './admin/AdminDashboard.tsx'
@@ -32,8 +33,13 @@ function DashboardPage() {
         </>
       ) : user.role === 'volunteer' ? (
         <>
-          <DeliveredCount />
-          <YourDeliveriesSection />
+          <VolunteerVerification user={user} />
+          {user.verification === 'verified' && (
+            <>
+              <DeliveredCount />
+              <YourDeliveriesSection />
+            </>
+          )}
         </>
       ) : (
         <AdminDashboard />

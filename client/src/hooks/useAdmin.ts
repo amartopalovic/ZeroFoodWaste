@@ -31,6 +31,7 @@ export type AdminUser = Pick<
   | 'id'
   | 'name'
   | 'email'
+  | 'verification'
   | 'role'
   | 'phone'
   | 'businessName'

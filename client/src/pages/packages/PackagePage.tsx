@@ -61,7 +61,8 @@ const deliverySteps: ProgressStatus[] = [
 function PackagePage() {
   const { id = '' } = useParams()
   const { user } = useCurrentUser()
-  const isVolunteer = user?.role === 'volunteer'
+  const isVolunteer =
+    user?.role === 'volunteer' && user.verification === 'verified'
   const packageQuery = usePackage(id)
   const openQuery = useOpenDeliveries(isVolunteer)
   const myQuery = useMyDeliveries(isVolunteer)
@@ -116,8 +117,8 @@ function PackagePage() {
               key={item.id}
               item={item}
               user={user}
-              requests={openQuery.data}
-              deliveries={myQuery.data}
+              requests={isVolunteer ? openQuery.data : undefined}
+              deliveries={isVolunteer ? myQuery.data : undefined}
             />
           )}
         </div>
@@ -140,7 +141,8 @@ function PackageDetails({
   requests = [],
   deliveries = [],
 }: PackageDetailsProps) {
-  const isVolunteer = user.role === 'volunteer'
+  const isVolunteer =
+    user.role === 'volunteer' && user.verification === 'verified'
   const isOfThisPackage = (delivery: Delivery) =>
     delivery.package.id === loadedItem.id
   const request = requests.find(isOfThisPackage)
