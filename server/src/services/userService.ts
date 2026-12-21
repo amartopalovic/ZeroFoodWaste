@@ -1,3 +1,4 @@
+import { MealTemplate } from '../models/MealTemplate.ts'
 import type {
   AccountDeletionData,
   PasswordChangeData,
@@ -76,6 +77,8 @@ export async function removeAccount(user: UserDocument) {
       'You have a package in delivery. Delete your account after it is delivered.',
     )
   }
+  if (user.role === 'donator')
+    await MealTemplate.deleteMany({ owner: user._id })
   await deleteNotificationsOf(user)
   await User.deleteOne({ _id: user._id })
 }

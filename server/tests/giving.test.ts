@@ -143,6 +143,32 @@ test('verified volunteers can only claim once per completed delivery', async () 
     eligible: [],
   })
 })
+test('templates are private, editable by title and independent of announcements', async () => {
+  const owner = await createDonator(),
+    other = await createDonator()
+  const path = '/api/templates'
+  const body = { ...symbolicPackage(), pickupUntil: '21:00', count: 4 }
+  expect((await send(await createRecipient(), 'post', path, body)).status).toBe(
+    403,
+  )
+  expect((await send(owner, 'post', path, { ...body, count: 22 })).status).toBe(
+    400,
+  )
+  expect((await send(owner, 'post', path, body)).status).toBe(204)
+  expect(
+    (await send(owner, 'post', path, { ...body, description: 'New contents' }))
+      .status,
+  ).toBe(204)
+  const list = (await send(owner, 'get', path)).body
+  expect(list).toHaveLength(1)
+  expect(list[0]).toMatchObject({ ...body, description: 'New contents' })
+  expect(await Package.countDocuments()).toBe(0)
+  expect((await send(other, 'get', path)).body).toEqual([])
+  const target = path + '/' + list[0]._id
+  expect((await send(other, 'delete', target)).status).toBe(404)
+  expect((await send(owner, 'delete', target)).status).toBe(204)
+})
+
 test('a recipient can collect for free and the sponsor receives a private receipt', async () => {
   const owner = await createDonator(),
     donor = await createRecipient(),

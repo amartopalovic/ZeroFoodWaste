@@ -123,3 +123,14 @@ export const packageEditSchema = z
   .transform((data) => (data.priceType ? withPrice(data) : data))
 
 export type PackageEditData = z.infer<typeof packageEditSchema>
+
+const templateDetails = postDetailsSchema.extend({
+  pickupUntil: z.iso.time({ precision: -1 }),
+})
+export const mealTemplateSchema = z
+  .discriminatedUnion('priceType', [
+    templateDetails.extend(freeFields),
+    templateDetails.extend(symbolicFields),
+  ])
+  .transform(withPrice)
+export type MealTemplate = z.infer<typeof mealTemplateSchema>
