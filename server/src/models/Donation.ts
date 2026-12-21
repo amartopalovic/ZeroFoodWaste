@@ -1,4 +1,9 @@
-import { Schema, model } from 'mongoose'
+import {
+  type HydratedDocument,
+  type InferSchemaType,
+  model,
+  Schema,
+} from 'mongoose'
 
 const donationSchema = new Schema(
   {
@@ -16,4 +21,9 @@ const donationSchema = new Schema(
 )
 // A delivery may draw from only one contribution.
 donationSchema.index({ claims: 1 }, { unique: true, sparse: true })
+
+export type DonationDocument = HydratedDocument<
+  InferSchemaType<typeof donationSchema>
+>
+
 export const Donation = model('Donation', donationSchema)

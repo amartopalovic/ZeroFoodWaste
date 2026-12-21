@@ -1,21 +1,22 @@
-import { mealTemplateSchema } from '@zfw/shared'
+import type { MealTemplate as MealTemplateData } from '@zfw/shared'
 import { MealTemplate } from '../models/MealTemplate.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 
+// By title
 export function listTemplates(user: UserDocument) {
-  return MealTemplate.find({ owner: user._id })
-    .select('-owner -__v -createdAt -updatedAt')
-    .sort({ title: 1 })
+  return MealTemplate.find({ owner: user._id }).sort({ title: 1 })
 }
-export async function saveTemplate(user: UserDocument, body: unknown) {
-  const data = mealTemplateSchema.parse(body)
+
+// A template with the same title is replaced.
+export async function saveTemplate(user: UserDocument, data: MealTemplateData) {
   await MealTemplate.updateOne(
     { owner: user._id, title: data.title },
     { ...data, description: data.description ?? '' },
     { upsert: true },
   )
 }
+
 export async function deleteTemplate(user: UserDocument, id: string) {
   if (
     !/^[a-f0-9]{24}$/.test(id) ||

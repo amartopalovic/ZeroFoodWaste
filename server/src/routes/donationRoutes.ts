@@ -1,17 +1,27 @@
+import { contributionSchema } from '@zfw/shared'
 import { Router } from 'express'
+import * as donationController from '../controllers/donationController.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireRole } from '../middleware/requireRole.ts'
 import { requireVerified } from '../middleware/requireVerified.ts'
-import * as donations from '../controllers/donationController.ts'
+import { validateBody } from '../validators/validateBody.ts'
 
-const routes = Router()
-routes.use(requireAuth)
-routes.get('/', donations.list)
-routes.post('/', donations.pay)
-routes.post(
+const donationRoutes = Router()
+
+donationRoutes.use(requireAuth)
+
+donationRoutes.get('/', donationController.list)
+// The service refuses a sponsorship by the admin.
+donationRoutes.post(
+  '/',
+  validateBody(contributionSchema),
+  donationController.pay,
+)
+donationRoutes.post(
   '/claims/:id',
   requireRole('volunteer'),
   requireVerified,
-  donations.claim,
+  donationController.claim,
 )
-export default routes
+
+export default donationRoutes

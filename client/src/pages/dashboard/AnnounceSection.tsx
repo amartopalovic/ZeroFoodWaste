@@ -1,17 +1,19 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { MealTemplate } from '@zfw/shared'
-import { api } from '../../utils/api.ts'
-import FormError from '../../components/ui/FormError.tsx'
-import { getTime } from './packageForm.ts'
 import Button from '../../components/ui/Button.tsx'
+import FormError from '../../components/ui/FormError.tsx'
 import FormSection from '../../components/ui/FormSection.tsx'
 import PageSection from '../../components/ui/PageSection.tsx'
 import TextField from '../../components/ui/TextField.tsx'
 import type { User } from '../../hooks/useAuth.ts'
 import { usePostPackages } from '../../hooks/usePackages.ts'
 import { useSubmitForm } from '../../hooks/useSubmitForm.ts'
+import { api } from '../../utils/api.ts'
 import PackageFields from './PackageFields.tsx'
-import { getStartValues, postResolver } from './packageForm.ts'
+import { getStartValues, getTime, postResolver } from './packageForm.ts'
+
+// A saved template, as the server sends it
+type SavedTemplate = MealTemplate & { id: string }
 
 const TITLE = 'Announce a package'
 
@@ -41,7 +43,8 @@ function AnnounceForm({ user }: { user: User }) {
   const key = ['templates', user.id]
   const templates = useQuery({
     queryKey: key,
-    queryFn: () => api<(MealTemplate & { _id: string })[]>('/templates'),
+    queryFn: async () =>
+      (await api<{ templates: SavedTemplate[] }>('/templates')).templates,
   })
   const change = useMutation({
     mutationFn: (value: MealTemplate | string) =>
@@ -80,7 +83,7 @@ function AnnounceForm({ user }: { user: User }) {
         </p>
         {templates.data?.map((t) => (
           <div
-            key={t._id}
+            key={t.id}
             className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ps-800 pt-3"
           >
             <button
@@ -109,7 +112,7 @@ function AnnounceForm({ user }: { user: User }) {
               disabled={change.isPending}
               onClick={() => {
                 if (window.confirm('Delete the template for ' + t.title + '?'))
-                  change.mutate(t._id)
+                  change.mutate(t.id)
               }}
             >
               Delete

@@ -927,6 +927,43 @@ describe('volunteer verification', () => {
     ).toMatchObject([{ id }])
   })
 
+  test.each([
+    [
+      'an unknown action',
+      { action: 'dance' },
+      'action',
+      'Choose approve, reject, suspend or reopen.',
+    ],
+    [
+      'an approval without the checked name',
+      { action: 'approve' },
+      'checkedName',
+      'Enter the name you checked on the photo ID.',
+    ],
+    [
+      'an approval with an empty name',
+      { action: 'approve', checkedName: '' },
+      'checkedName',
+      'Enter the name you checked on the photo ID.',
+    ],
+  ])('a review with %s is refused', async (_what, body, field, message) => {
+    const user = await createUser({ verification: 'pending' })
+
+    const response = await send(
+      admin,
+      'patch',
+      `/admin/users/${user.id}/verification`,
+      body,
+    )
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      message: 'Some fields are not valid.',
+      errors: [{ field, message }],
+    })
+    expect((await load(user)).verification).toBe('pending')
+  })
+
   test('a blocked volunteer cannot be approved', async () => {
     const user = await createUser({ verification: 'pending', blocked: true })
 

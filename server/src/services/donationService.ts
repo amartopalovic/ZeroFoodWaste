@@ -1,14 +1,15 @@
-import { DELIVERY_CREDIT, contributionSchema, type Receipt } from '@zfw/shared'
+import { type Contribution, DELIVERY_CREDIT } from '@zfw/shared'
 import { Donation } from '../models/Donation.ts'
 import { Package } from '../models/Package.ts'
 import { Reservation } from '../models/Reservation.ts'
 import type { UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 import { getDuplicateFields } from '../utils/duplicateKey.ts'
+import { toReceiptAnswer } from '../utils/toReceiptAnswer.ts'
 import { payments } from './paymentProvider.ts'
 
-export async function contribute(user: UserDocument, body: unknown) {
-  const order = contributionSchema.parse(body)
+// Answers with the receipt.
+export async function contribute(user: UserDocument, order: Contribution) {
   // The admin may still give to the volunteer fund.
   if (order.kind === 'meal' && user.role === 'admin') {
     throw new AppError(403, 'The admin cannot sponsor a package.')
@@ -24,11 +25,12 @@ export async function contribute(user: UserDocument, body: unknown) {
     })),
   })
   if (order.kind === 'fund') {
-    return Donation.create({
+    const receipt = await Donation.create({
       ...(await authorize()),
       title: 'Volunteer fund',
       balance: order.amount,
     })
+    return toReceiptAnswer(receipt)
   }
   const filter = {
     _id: order.packageId,
@@ -61,7 +63,7 @@ export async function contribute(user: UserDocument, body: unknown) {
     await Donation.deleteOne({ _id: receipt._id })
     throw unavailable()
   }
-  return receipt
+  return toReceiptAnswer(receipt, item.status)
 }
 
 export async function summary(user: UserDocument) {
@@ -73,26 +75,9 @@ export async function summary(user: UserDocument) {
     sponsorship: { $in: records.map((r) => r._id) },
   }).select('status sponsorship')
   const states = new Map(packages.map((p) => [String(p.sponsorship), p.status]))
-  const receipts: Receipt[] = records.map((r) => {
-    const state = states.get(String(r._id))
-    const status = !r.packageId
-      ? 'Contributed'
-      : r.collected ||
-          state === 'pickedUp' ||
-          state === 'inDelivery' ||
-          state === 'delivered'
-        ? 'Collected'
-        : !state || state === 'cancelled' || state === 'expired'
-          ? 'Refunded'
-          : 'Sponsored'
-    return {
-      id: String(r._id),
-      title: r.title,
-      amount: r.amount,
-      date: r.createdAt.toISOString(),
-      status,
-    }
-  })
+  const receipts = records.map((r) =>
+    toReceiptAnswer(r, states.get(String(r._id))),
+  )
   const [fund] = await Donation.aggregate([
     { $group: { _id: null, total: { $sum: '$balance' } } },
   ])

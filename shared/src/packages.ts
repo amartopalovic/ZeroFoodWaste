@@ -124,13 +124,21 @@ export const packageEditSchema = z
 
 export type PackageEditData = z.infer<typeof packageEditSchema>
 
-const templateDetails = postDetailsSchema.extend({
-  pickupUntil: z.iso.time({ precision: -1 }),
+// A meal that a donator saves to announce again. It keeps only the time of the pickup
+// deadline, such as 21:00, and the form finds the next one when it is used (22).
+const templateDetailsSchema = postDetailsSchema.extend({
+  pickupUntil: z.iso.time({ precision: -1, error: 'Enter a pickup time.' }),
 })
+
 export const mealTemplateSchema = z
-  .discriminatedUnion('priceType', [
-    templateDetails.extend(freeFields),
-    templateDetails.extend(symbolicFields),
-  ])
+  .discriminatedUnion(
+    'priceType',
+    [
+      templateDetailsSchema.extend(freeFields),
+      templateDetailsSchema.extend(symbolicFields),
+    ],
+    priceTypeMessage,
+  )
   .transform(withPrice)
+
 export type MealTemplate = z.infer<typeof mealTemplateSchema>

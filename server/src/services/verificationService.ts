@@ -1,5 +1,5 @@
+import type { VerificationReviewData } from '@zfw/shared'
 import { isObjectIdOrHexString } from 'mongoose'
-import { z } from 'zod'
 import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 import { giveUpWaitingDeliveryOf } from './deliveryService.ts'
@@ -23,10 +23,6 @@ export async function requestVerification(user: UserDocument) {
   return updated
 }
 
-const reviewSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('approve'), checkedName: z.string().min(1) }),
-  z.object({ action: z.enum(['reject', 'suspend', 'reopen']) }),
-])
 const transitions = {
   approve: ['pending', 'verified'],
   reject: ['pending', 'rejected'],
@@ -34,8 +30,10 @@ const transitions = {
   reopen: ['suspended', 'pending'],
 } as const
 
-export async function reviewVerification(id: string, body: unknown) {
-  const review = reviewSchema.parse(body)
+export async function reviewVerification(
+  id: string,
+  review: VerificationReviewData,
+) {
   if (!isObjectIdOrHexString(id)) throw new AppError(404, 'Unknown volunteer.')
   const [before, after] = transitions[review.action]
   const user = await User.findOneAndUpdate(

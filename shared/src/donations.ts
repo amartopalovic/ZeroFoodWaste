@@ -1,17 +1,43 @@
 import { z } from 'zod'
 
-export const contributionSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('meal'),
-    packageId: z.string().regex(/^[a-f0-9]{24}$/),
-    amount: z.number().int().positive().max(1000),
-  }),
-  z.object({
-    kind: z.literal('fund'),
-    amount: z.number().int().min(100).max(100000).multipleOf(100),
-  }),
-])
+// Amounts are whole hundredths of a KM: 250 is 2.50 KM (21).
+
+const packageMessage = 'Choose a package to sponsor.'
+const mealAmountMessage =
+  'The amount must be the price of the package, at most 10 KM.'
+const fundAmountMessage = 'Enter a whole amount from 1 to 1,000 KM.'
+
+// A simulated payment: the price of one package, or a gift to the volunteer fund
+export const contributionSchema = z.discriminatedUnion(
+  'kind',
+  [
+    z.object({
+      kind: z.literal('meal'),
+      packageId: z
+        .string(packageMessage)
+        .regex(/^[a-f0-9]{24}$/, packageMessage),
+      amount: z
+        .number(mealAmountMessage)
+        .int(mealAmountMessage)
+        .positive(mealAmountMessage)
+        .max(1000, mealAmountMessage),
+    }),
+    z.object({
+      kind: z.literal('fund'),
+      amount: z
+        .number(fundAmountMessage)
+        .int(fundAmountMessage)
+        .min(100, fundAmountMessage)
+        .max(100000, fundAmountMessage)
+        .multipleOf(100, fundAmountMessage),
+    }),
+  ],
+  'Choose a package to sponsor or the volunteer fund.',
+)
+
 export type Contribution = z.infer<typeof contributionSchema>
+
+// What a volunteer may claim from the fund for one completed delivery
 export const DELIVERY_CREDIT = 100
 export type Receipt = {
   id: string

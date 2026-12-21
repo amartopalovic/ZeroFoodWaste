@@ -1,5 +1,10 @@
-import { model, Schema } from 'mongoose'
 import { PACKAGE_CATEGORIES, PRICE_TYPES } from '@zfw/shared'
+import {
+  type HydratedDocument,
+  type InferSchemaType,
+  model,
+  Schema,
+} from 'mongoose'
 
 const schema = new Schema(
   {
@@ -15,4 +20,9 @@ const schema = new Schema(
   { timestamps: true },
 )
 schema.index({ owner: 1, title: 1 }, { unique: true })
+
+export type MealTemplateDocument = HydratedDocument<
+  InferSchemaType<typeof schema>
+>
+
 export const MealTemplate = model('MealTemplate', schema)

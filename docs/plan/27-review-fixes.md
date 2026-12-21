@@ -34,7 +34,8 @@ review found.
   that delivery from `GET /api/deliveries/mine` and can call
   `POST /api/reservations/:id/delivered` for it. Open requests, accepting, giving up,
   alerts about new requests and claims from the fund stay for verified volunteers only.
-  The dashboard and the package's page show that one delivery.
+  The dashboard and the package's page show that one delivery. With nothing In
+  delivery, "mine" answers with an empty list.
 - **Decision 3**: the notification is written the same way as every other one, so a
   switch that is off creates no notification, and a blocked sponsor gets none. The
   switch is on for a new account, and Settings shows it as the third switch of the
@@ -48,8 +49,9 @@ review found.
 ## Fixes that follow the existing conventions
 These need no decision. They bring the new code back to rules that were already
 approved.
-- **Answers**: `GET /api/templates` answers `{ templates }` and each template has `id`;
-  `GET /api/donations` is wrapped the same way as the other answers.
+- **Answers**: `GET /api/templates` answers `{ templates }` and each template has `id`.
+  `POST /api/donations` answers `{ receipt }`. `GET /api/donations` stays as it is,
+  with named parts like the notifications list and the statistics (2026-12-21).
 - **Validation**: the new Zod rules move to `shared/`, and the routes check the request
   bodies with `validateBody`.
 - **Confirmations**: the browser's `window.confirm` boxes in the announce form and in
@@ -59,7 +61,9 @@ approved.
 - **Small client fixes**: no `<main>` inside the one of Layout on the Donate page; the
   signup link on Donate and the links in the Google map's box do not reload the page.
 - **The name lock**: an admin who edits the name of a pending or verified volunteer does
-  not see the message written for the volunteer.
+  not see the message written for the volunteer, but "Reject or suspend this
+  volunteer's verification before changing the name." The lock is checked before a
+  block, so a request that blocks and renames at once changes nothing.
 - **Imports** follow the usual order, and `useAuth.ts` imports the type normally.
 - **Tests** for the rules that have none:
   - Sponsorship: a sponsor who is the admin or blocked; the notification when a
@@ -82,8 +86,8 @@ approved.
 | Prompt | Builds |
 |---|---|
 | 18.1 | Server: sponsoring by the admin is refused; the sponsor's notification with its switch, which Settings shows at once; the missing sponsorship tests. Built and reviewed on 2026-12-21 |
-| 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests |
-| 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests |
+| 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests. Built and reviewed on 2026-12-21 |
+| 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests. Built and reviewed on 2026-12-21 |
 | 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor" buttons for the admin; the delivery of a volunteer who is no longer verified |
 | 18.5 | The launchers for Windows and macOS, and what they need |
 | 18.6 | CLAUDE.md, the README and `client/.env.example` |
