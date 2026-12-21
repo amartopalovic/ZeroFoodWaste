@@ -50,6 +50,8 @@ export function useSubmitForm<Values extends FieldValues, Data, Result>({
   )
 
   return {
+    handleSubmit,
+    reset,
     register,
     // For a field that is not an input, such as a pin on the map
     control,
