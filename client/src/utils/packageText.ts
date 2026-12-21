@@ -22,7 +22,12 @@ export const statusLabels: Record<PackageStatus, string> = {
   expired: 'Expired',
 }
 
-export function formatPrice(item: { priceType: PriceType; price: number }) {
+export function formatPrice(item: {
+  priceType: PriceType
+  price: number
+  sponsored?: boolean
+}) {
+  if (item.sponsored) return 'Free · Sponsored'
   return item.priceType === 'free' ? 'Free' : `${item.price.toFixed(2)} KM`
 }
 

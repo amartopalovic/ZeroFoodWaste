@@ -160,18 +160,20 @@ function AdminPackageRow({
             <Button to={`/packages/${id}`} variant="ghost" size="small">
               View{titleForScreenReaders}
             </Button>
-            <Button
-              ref={editButton}
-              variant="ghost"
-              size="small"
-              aria-expanded={isEditing}
-              onClick={() => {
-                onKeep()
-                toggleEditing()
-              }}
-            >
-              Edit{titleForScreenReaders}
-            </Button>
+            {!item.sponsored && (
+              <Button
+                ref={editButton}
+                variant="ghost"
+                size="small"
+                aria-expanded={isEditing}
+                onClick={() => {
+                  onKeep()
+                  toggleEditing()
+                }}
+              >
+                Edit{titleForScreenReaders}
+              </Button>
+            )}
             {canCancel && (
               <Button
                 ref={cancelButton}

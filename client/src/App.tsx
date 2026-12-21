@@ -21,6 +21,7 @@ const NotificationsPage = lazyPage(
   () => import('./pages/notifications/NotificationsPage.tsx'),
 )
 const PackagePage = lazyPage(() => import('./pages/packages/PackagePage.tsx'))
+const DonatePage = lazyPage(() => import('./pages/DonatePage.tsx'))
 const PackagesPage = lazyPage(() => import('./pages/packages/PackagesPage.tsx'))
 const ForBusinessesPage = lazyPage(
   () => import('./pages/role/ForBusinessesPage.tsx'),
@@ -45,6 +46,7 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/donate" element={<DonatePage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/packages" element={<PackagesPage />} />
           <Route path="/packages/:id" element={<PackagePage />} />

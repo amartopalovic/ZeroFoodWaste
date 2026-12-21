@@ -19,6 +19,7 @@ export type Package = {
   description?: string
   category: PackageCategory
   priceType: PriceType
+  sponsored?: boolean
   price: number
   // A full date and time, such as 2026-12-16T20:00:00.000Z
   pickupUntil: string

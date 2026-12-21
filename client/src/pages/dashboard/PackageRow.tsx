@@ -198,7 +198,7 @@ function PackageRow({ item, isActive, onLeave }: PackageRowProps) {
             <Button to={`/packages/${item.id}`} variant="ghost" size="small">
               View{titleForScreenReaders}
             </Button>
-            {item.status === 'announced' && (
+            {!item.sponsored && item.status === 'announced' && (
               <Button
                 ref={editButton}
                 variant="ghost"
