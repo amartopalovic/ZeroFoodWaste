@@ -93,7 +93,7 @@ script (06).
   | recipient1 | Demo Recipient 1 | organization "Demo Udruženje Solidarnost" |
   | recipient2 | Demo Recipient 2 | citizen, delivery location "Čengić Vila, Sarajevo" |
   | recipient3 | Demo Recipient 3 | citizen, delivery location "Alipašino Polje, Sarajevo" |
-  | volunteer1 | Demo Volunteer 1 | |
+  | volunteer1 | Demo Volunteer 1 | verified by `demo-data`, so the demo delivery works (27, step 18.2) |
   Every business has a map pin in its neighbourhood. Phone numbers are invented and
   plainly not real.
 - **Three recipients instead of two**: recipients 1 and 2 each start with an active

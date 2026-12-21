@@ -2,6 +2,8 @@
 
 Status: approved by Amar on 2026-12-16. There is no time pressure: every step is built,
 nothing is dropped. All thirteen steps, 0 to 12, were built and reviewed by 2026-12-18.
+Steps 13 to 17 were built by a colleague outside this Project, reviewed on 2026-12-21
+and committed as built. Step 18 fixes what the review found (27).
 The details of each step are in the other plan documents.
 
 Each step is built through several small Claude Code prompts (one prompt = one small,
@@ -22,6 +24,12 @@ testable step) and reviewed here before the next one starts.
 | 10 | Password reset | Forgot and reset password with Nodemailer and a test inbox |
 | 11 | Admin | Admin's part of the dashboard: users (edit, block), packages (edit, remove), statistics |
 | 12 | Finish | Not-found page, loading, empty and error states, phone layout check, README with run instructions, demo data script (sample businesses and packages so the map is not empty at the demo) |
+| 13 | Volunteer verification | The admin verifies volunteers in person; only verified volunteers see requests and deliver (18) |
+| 14 | Donations | The Donate page, open to visitors: meal sponsorship, the volunteer support fund and simulated payments (19, 20, 21, 25) |
+| 15 | Meal templates | A business saves and reuses meals in the announce form (22) |
+| 16 | Nearby meals | "Use my location", the distance filter, Google Maps directions and the optional Google map (23) |
+| 17 | Local launchers | Start and Stop files that run the site with a local database (24, 26) |
+| 18 | Fixes after the review | The decisions of 2026-12-21 and the fixes that bring steps 13 to 17 back to the conventions (27) |
 
 ## Why this order
 - The homepage comes first because it sets the look every other page copies.

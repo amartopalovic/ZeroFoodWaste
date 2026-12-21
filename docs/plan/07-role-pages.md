@@ -1,6 +1,7 @@
 # 07 — Role pages (For businesses, For organizations, For volunteers)
 
-Status: structure and texts approved by Amar on 2026-12-16.
+Status: structure and texts approved by Amar on 2026-12-16. Step 1 of "For volunteers"
+was changed in step 13 and accepted on 2026-12-21 (18).
 
 Three short public pages, each explaining the platform to one kind of user and ending
 in a signup button for that role. Routes: `/for-businesses`, `/for-organizations`,
@@ -43,7 +44,8 @@ No claims about tax or marketing benefits appear on these pages.
 - **Title**: Bring a package to someone who can't come
 - **Intro**: Some people cannot reach the pickup location. As a volunteer, you pick up
   their package and bring it to their door.
-- **Step 1**: See delivery requests / Open requests appear on the map.
+- **Step 1**: Get verified / Request a review on your dashboard. Show your photo ID in
+  person to an administrator to unlock the delivery map.
 - **Step 2**: Accept one / You take one delivery at a time.
 - **Step 3**: Pick up and deliver / Show the pickup code at the business, then bring
   the package.

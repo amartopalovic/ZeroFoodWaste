@@ -4,6 +4,9 @@ Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
 implementation details that follow from the decisions and may be adjusted during the
 build.
 
+Changed on 2026-12-21: a sponsored package cannot be edited (27), and the Users tab
+shows each volunteer's verification (18).
+
 ## Approved decisions
 1. **What blocking does**: a blocked user cannot log in, and blocking also cancels their
    open packages and reservations and gives up their deliveries, the way deleting an
@@ -32,7 +35,8 @@ build.
    again."
 10. **Editing a package as the admin** (2026-12-17): "Edit" is on every package, in
     any status, and the form sends only the fields the admin changed. A pickup deadline
-    that was not touched stays as it is.
+    that was not touched stays as it is. Since 2026-12-21 a sponsored package is
+    the exception: nobody can edit it, and its row has no "Edit" (27).
 11. **The status filter** is a row of buttons like the role filter: All and the nine
     statuses, wrapping onto more lines on a phone.
 12. **The "Blocked" tag** is red, in the colour of the things that cannot be undone.
@@ -123,6 +127,9 @@ follows the pages that exist.
   Volunteer, Admin), the tag "Blocked" when blocked, then the email and the day they
   signed up, with the year, such as "Signed up 17 December 2026". Buttons: "Edit", and
   "Block" or "Unblock". The admin's own row has no buttons.
+- **A volunteer's row** also shows "Verification · " with the status, and the buttons
+  of the review: "Approve" and "Reject" while pending, "Suspend delivery access" when
+  verified and "Reopen review" when suspended (18).
 - **Editing** opens a form in the row, as for a package: Name, Phone, for a donator
   also Business name, Closing time and Address, for an organization also Organization
   name, with "Save" and "Close" and "Saved." after success. An edited user stays in

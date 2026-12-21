@@ -2,14 +2,20 @@
 
 Status: decisions below approved by Amar on 2026-12-16. The page map and status flow are
 the working draft Amar accepted the same day; items under "Open points" are not decided.
+Decisions 3 and 4 were extended on 2026-12-21, when the Donate page, volunteer
+verification, meal templates and nearby meals were accepted (18 to 23, 25).
 
 ## Approved decisions
 1. **Dashboard**: one dashboard page; its content changes by role.
 2. **Organizations**: a humanitarian organization is a type of Recipient account, not a
    fifth role.
 3. **Payment**: symbolic-price packages are paid in cash at pickup. No online payment.
+   Since 2026-12-21 another user can also sponsor a package through a simulated
+   payment, with no real money (19, 21).
 4. **Verification**: no admin approval. Recipients can reserve and donators can post
    right after signup.
+   Volunteers are the exception since 2026-12-21: they deliver only after the admin
+   has verified them (18).
 5. **Extra features, all approved**: pickup code, automatic expiry, notifications list,
    reset password by email.
 6. **Main page**: everyone sees the same map and package list; the available action
@@ -42,6 +48,7 @@ Admin, Donator, Recipient (citizen or humanitarian organization), Volunteer.
 | Area | Pages | Who sees it |
 |---|---|---|
 | Public | Home, For businesses, For organizations, For volunteers, Log in, Sign up (choose role), Reset password | Everyone |
+| Donate | Sponsor a package, support the volunteer fund, own receipts (19, 20, 25) | Everyone can open it; paying needs login |
 | Main page | Map with pinned pickup locations, list of available packages, package details with the status bar | Logged-in users |
 | Dashboard | One page, content by role | Logged-in users |
 | Settings | One page: Account section (profile, password, delete account) and Notifications section (preferences) | Logged-in users |
@@ -55,6 +62,7 @@ Admin, Donator, Recipient (citizen or humanitarian organization), Volunteer.
 | `/for-businesses`, `/for-organizations`, `/for-volunteers` | Role info pages |
 | `/login`, `/signup` | Auth; signup accepts a preselected role |
 | `/forgot-password`, `/reset-password/:token` | Password reset |
+| `/donate` | Donate |
 | `/packages` | Main page: map and list |
 | `/packages/:id` | Package details with status bar |
 | `/dashboard` | Dashboard, content by role |
@@ -63,17 +71,22 @@ Admin, Donator, Recipient (citizen or humanitarian organization), Volunteer.
 
 ## Dashboard by role
 - **Donator**: announce a package; see own packages and their reservations; mark a
-  package ready or picked up; edit the business profile (address, closing time).
+  package ready or picked up; edit the business profile (address, closing time). Save and
+  reuse meal templates (22).
 - **Recipient**: see own reservations; request delivery by a volunteer; view history.
-- **Volunteer**: see open delivery requests; accept one; mark it picked up and delivered.
-- **Admin**: manage users and packages; see statistics.
+- **Volunteer**: request verification (18); once verified, see open delivery requests,
+  accept one, mark it picked up and delivered.
+- **Admin**: manage users and packages; review volunteers' verification (18); see
+  statistics.
 
 ## Main page by role
 Same map and list for everyone. What changes:
 - **Recipient**: "Reserve" on a package.
-- **Volunteer**: delivery requests shown on the map and in the list.
+- **Volunteer**: delivery requests shown on the map and in the list, once verified (18).
 - **Donator**: own packages highlighted, plus "Announce a package".
 - **Admin**: sees everything, no reserve action.
+- **Everyone**: "Use my location" with a distance filter, and a Google Maps directions
+  link on every package (23).
 
 ## Package status flow
 Announced → Reserved → Preparing → Ready for pickup → Picked up.
@@ -92,6 +105,12 @@ The main page shows this as a progress bar on a package.
   becomes Expired two hours after its pickup deadline (see 14).
 - **Notifications list**: package reserved, package ready, delivery accepted.
 - **Reset password by email.**
+- **Volunteer verification**: the admin checks a volunteer's ID in person before they
+  can deliver (18).
+- **Meal sponsorship and the volunteer support fund**: simulated payments on the Donate
+  page, with no real money (19, 20, 21).
+- **Meal templates** for businesses (22).
+- **Nearby meals**: the distance from the user's location and Google Maps directions (23).
 - **Authentication and authorization**: signup, login, JWT, bcrypt, role-based access.
 
 ## Open points

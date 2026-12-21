@@ -4,15 +4,20 @@ Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
 implementation details that follow from the decisions and may be adjusted during the
 build.
 
+Changed on 2026-12-21: only verified volunteers are told about new requests (18), and
+the sponsor's notification with its own switch was added (19, 27).
+
 ## Approved decisions
 1. **Which events notify whom**:
    | Who | Is told when |
    |---|---|
    | Donator | their package is reserved; the recipient cancels; a volunteer accepts the delivery; the package is delivered |
    | Recipient | the package is being prepared; it is ready for pickup; the business or the admin cancels it; a volunteer accepts; the volunteer gives up; the package is on its way |
-   | Volunteer | a new delivery request appears; the package of their delivery is ready for pickup; their delivery is cancelled |
+   | Volunteer | a new delivery request appears (verified volunteers only); the package of their delivery is ready for pickup; their delivery is cancelled |
+   | Sponsor (any role except the admin) | the package they sponsored is collected |
    | Admin | nothing |
-2. **Preferences in Settings**: two switches per role.
+2. **Preferences in Settings**: two switches per role. Since 2026-12-21 also a third
+   one, the same for every role except the admin, for the sponsor's notification.
 3. **Marking as read**: clicking a notification marks it read and opens its package. A
    "Mark all as read" button clears the rest.
 4. **How many are kept**: all stay in the database, and the list shows the newest 50.
@@ -35,6 +40,7 @@ to the package it refers to, and whether it was read (04); the routes are
 | Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way; no volunteer after 10 minutes |
 | Volunteer | "New delivery requests" | a new request appears |
 | Volunteer | "Updates on my deliveries" | ready for pickup; cancelled |
+| Donator, Recipient, Volunteer | "Sponsored packages" (wording not approved yet) | a package they sponsored is collected |
 
 ## Texts (approved 2026-12-17)
 The examples use "Bread bag" as the package, "Pekara Centar" as the business, "Amar T."
@@ -61,11 +67,13 @@ as the recipient and "Emir K." as the volunteer.
 | Recipient | no volunteer after 10 minutes (step 9) | "No volunteer has accepted the delivery of Bread bag yet. You can collect it yourself with your pickup code." |
 | Volunteer | their delivery expired (step 9) | "The delivery of Bread bag was cancelled." |
 | Donator | the admin blocked the recipient (step 11) | "The reservation of Bread bag was cancelled by the admin. It is available again." |
+| Sponsor | the sponsored package is collected (step 14) | "Your sponsored package was collected: Bread bag." |
 
 ## Details
 - **Switches**: all are on for a new account, and a missing value means on. A group that
   is switched off creates no notification at all, including the cancellations in it.
-- **A new delivery request** tells every volunteer whose switch is on, once, when the
+- **A new delivery request** tells every verified volunteer whose switch is on, once,
+  when the
   recipient reserves. A request that is open again because a volunteer gave up does not
   tell everyone again.
 - **Cancellations caused by deleting an account** notify the same people as an ordinary
@@ -77,7 +85,8 @@ as the recipient and "Emir K." as the volunteer.
   cancelled.
 - **The text is written when the event happens** and stored. Old notifications keep the
   names they were written with.
-- **The admin** gets no notifications and sees no switches.
+- **The admin** gets no notifications and sees no switches. The admin cannot sponsor a
+  package, so the sponsor's notification never goes to the admin (27).
 - **The list** answers with the newest 50 notifications and the number of all unread
   ones, which the bell shows.
 - A notification that cannot be written never undoes the action that caused it.
@@ -90,8 +99,9 @@ as the recipient and "Emir K." as the volunteer.
   on 2026-12-17, built with the server part of step 9).
 - **Names in the code**: the switches are `packageReservations` and `packageDeliveries`
   (donator), `reservationUpdates` and `deliveryUpdates` (recipient), `deliveryRequests`
-  and `acceptedDeliveries` (volunteer). They travel as `notificationPreferences`, and
-  the user's answer always carries both switches of their role as true or false. A
+  and `acceptedDeliveries` (volunteer), and `sponsoredPackages` for all three (step
+  18.1). They travel as `notificationPreferences`, and
+  the user's answer always carries the switches of their role as true or false. A
   switch of another role is refused.
 - **Answers**: `GET /api/notifications` gives `{ notifications, unreadCount }`, each
   notification with `id`, `type`, `message`, `packageId`, `read` and `createdAt`.
@@ -132,6 +142,7 @@ rest follows the Settings page as it is (09).
   | "Updates on my delivery" | "When a volunteer accepts, gives up or is on the way." |
   | "New delivery requests" | "When someone asks for a delivery." |
   | "Updates on my deliveries" | "When the package of your delivery is ready or the delivery is cancelled." |
+  | "Sponsored packages" (wording not approved yet) | "When a package you sponsored is collected." |
 
 ## Build order inside step 8
 | Prompt | Builds |

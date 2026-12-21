@@ -1,6 +1,7 @@
 # 01 — Project setup (approved decisions)
 
 Status: approved by Amar on 2026-12-16. Change this document when a decision changes.
+Google Maps, the launchers and the distance test were added on 2026-12-21 (23, 24, 27).
 
 ## Folder layout
 Everything lives in one folder and one git repository: `ZeroFoodWaste/`.
@@ -14,6 +15,8 @@ ZeroFoodWaste/
   docs/plan/       copy of the plan documents, for Claude Code to read
   landing-hero.html   original homepage prototype (reference only)
   CLAUDE.md        rules for Claude Code, written in step 0.1
+  windows.mjs      starts the site with a local database; run by the launchers (24)
+  Start / Stop ZeroFoodWaste   launchers for macOS (.command) and Windows (.cmd)
 ```
 
 ## Frontend (client/)
@@ -58,6 +61,9 @@ client/src/
 - **Database access**: Mongoose (schemas and models in `models/`).
 - **Validation**: Zod (schemas in `validators/`).
 - **Map**: Leaflet with OpenStreetMap tiles. Free, no account or API key.
+- **Google Maps** (approved 2026-12-21): links to Google Maps directions, and the Maps
+  JavaScript API for the map of the main page, loaded as a script only when
+  `VITE_GOOGLE_MAPS_API_KEY` is set. Without a key every map is Leaflet. Details in 23.
 - **Login session**: JWT stored in an httpOnly cookie, not in localStorage.
 - **Live updates** (status bar, notifications): the page checks for updates every few
   seconds (polling). No Socket.IO.
@@ -77,10 +83,14 @@ client/src/
   `cookie-parser` (reading the cookie), `express-rate-limit` (limit on login attempts).
   Details in 08 — Authentication.
 - **Tests**: Vitest, Supertest and `mongodb-memory-server` (the in-memory database).
+  One exception (2026-12-21): `server/tests/distance.test.ts` tests the client's
+  distance functions, because the client has no test setup. The launchers also use
+  `mongodb-memory-server`, to run a local database (24).
 
 ## Environment (approved 2026-12-16)
 - **Node**: version 26 (LTS), with npm 11. It is the default in new terminals.
 - **Database**: MongoDB Atlas free cloud database. Nothing installed locally.
+  The launchers start a local database instead, for the team on Windows and macOS (24).
 - **Hosting**: none. The app runs on Amar's computer for the demo.
 - **Automated tests**: a small set of backend tests for login and the reservation
   rules, written with Vitest and Supertest against a temporary in-memory database, so
