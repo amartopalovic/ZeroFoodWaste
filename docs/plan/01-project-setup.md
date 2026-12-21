@@ -72,7 +72,9 @@ client/src/
 - **Data loading in React**: TanStack Query, including the repeated checks for updates.
 - **Forms**: React Hook Form with `@hookform/resolvers`, validated with the same Zod
   rules the backend uses.
-- **Error colour**: one red named `danger` in the Tailwind theme, used only for errors.
+- **Error colour**: one red named `danger` in the Tailwind theme, used for errors and,
+  since step 11, for the buttons of actions that cannot be undone and the "Blocked"
+  tag (16).
 - **Position colour** (2026-12-21): one blue named `position` (#2563eb) in the Tailwind
   theme, used only for "you are here" on the maps.
 - **File uploads**: none in the first version (no package photos).

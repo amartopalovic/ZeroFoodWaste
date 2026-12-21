@@ -3,7 +3,8 @@
 ZeroFoodWaste connects businesses with people in need through discounted or donated
 surplus food. 30–60 minutes before closing, a business posts a "surprise package" at a
 symbolic price or as a free donation. A recipient reserves it with one click and
-collects it, or a volunteer delivers it.
+collects it, or a volunteer delivers it. Volunteers are verified by the admin in person
+before they can deliver.
 
 It was built as a course project for web application development.
 
@@ -11,15 +12,34 @@ It was built as a course project for web application development.
 
 - **Donator**: a bakery, restaurant or shop that posts surprise packages and hands them over.
 - **Recipient**: a citizen or an organization that reserves a package and collects it, or asks for delivery.
-- **Volunteer**: collects a package at the business and delivers it to the recipient.
-- **Admin**: sees the statistics, and manages users and packages.
+- **Volunteer**: once verified by the admin in person, collects a package at the business and delivers it to the recipient.
+- **Admin**: verifies volunteers, sees the statistics, and manages users and packages.
+
+## Added after the first version
+
+- **Volunteer verification**: a volunteer asks for verification on the Dashboard. The
+  admin checks their photo ID in person and approves them. Only a verified volunteer
+  sees delivery requests and delivers.
+- **Meal sponsorship**: on the Donate page, every logged-in user except the admin can
+  pay the symbolic price of an available package, so that a recipient gets it for
+  free. The sponsor is told when it is collected.
+- **Volunteer support fund**: users give 1 to 1,000 KM to one shared fund. A verified
+  volunteer claims 1 KM for each completed delivery.
+- **Simulated payments**: sponsoring and giving are simulations with a receipt. No card
+  details are asked for and no money changes hands. A sponsored package that expires or
+  is cancelled before pickup is refunded.
+- **Meal templates**: a business saves a meal in the announce form and uses it again
+  later.
+- **Nearby meals**: "Use my location" sorts the packages by distance and filters them by
+  a radius. Every package links to Google Maps directions.
 
 ## Stack
 
 TypeScript everywhere, in one npm workspace.
 
 - **client/**: the website. React, Vite, React Router, Tailwind CSS, TanStack Query,
-  React Hook Form, and Leaflet with OpenStreetMap for the maps.
+  React Hook Form, and Leaflet with OpenStreetMap for the maps. Optionally Google Maps
+  for the map of the main page (see step 5 of [Setup](#setup)).
 - **server/**: the API. Express, Mongoose (MongoDB), Zod, a login token (JWT) in an
   httpOnly cookie, bcryptjs, node-cron for the timed actions and Nodemailer for the
   emails. Tests with Vitest and Supertest.
@@ -82,6 +102,21 @@ TypeScript everywhere, in one npm workspace.
 
    It uses `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. If that email already has an
    account, nothing is changed. Everyone else signs up on the website.
+
+5. **Optional: the Google map.** Without it, every map is Leaflet with OpenStreetMap,
+   and the links to Google Maps directions still work. To show a Google map on the main
+   page, copy the client's settings file from the example, at the root:
+
+   ```sh
+   cp client/.env.example client/.env.local
+   ```
+
+   Then set `VITE_GOOGLE_MAPS_API_KEY` in `client/.env.local` to a browser key for the
+   Maps JavaScript API, from a Google Cloud project with billing turned on. Restrict the
+   key to the website's addresses and to that API, because it ends up in the website's
+   code. `VITE_GOOGLE_MAP_ID` is optional. Restart the client's development server after
+   a change. Verified volunteers keep the Leaflet map, so that the delivery pins never
+   reach Google. Never commit `client/.env.local`.
 
 ## Running it
 
@@ -171,6 +206,9 @@ without starting a real server. They run on a temporary MongoDB database in memo
 start themselves and empty after every test. The first run downloads the MongoDB
 program for it.
 
+The client has no tests of its own. The one exception is `server/tests/distance.test.ts`,
+which checks the distance functions of `client/src/utils/distance.ts`.
+
 The tests never touch the database of `server/.env`. If the database setting points
 anywhere else than the in-memory database, they stop before running. They never send
 an email either.
@@ -186,7 +224,7 @@ npm run demo-data
 It uses the database of `server/.env` and creates:
 
 - six businesses around Sarajevo, each with a pin on the map
-- three recipients and one volunteer
+- three recipients and one volunteer, who is verified
 - eight available packages, two of them identical
 - a few packages in progress and finished, so that the dashboards and the statistics
   are not empty: one reserved for pickup, one waiting for a volunteer, one collected
@@ -205,7 +243,11 @@ Every demo account has the password `DemoPass2026`:
 | `recipient1@demo.zerofoodwaste.test` | Recipient, an organization, with a reservation for pickup |
 | `recipient2@demo.zerofoodwaste.test` | Recipient, a citizen, with a reservation waiting for delivery |
 | `recipient3@demo.zerofoodwaste.test` | Recipient, a citizen, with nothing reserved yet |
-| `volunteer1@demo.zerofoodwaste.test` | Volunteer |
+| `volunteer1@demo.zerofoodwaste.test` | Volunteer, verified |
+
+`demo-data` marks the demo volunteer as verified each time it runs, so that the demo
+deliveries work. A volunteer who signs up starts unverified: the admin verifies them in
+Dashboard, Users, after checking their photo ID in person.
 
 The packages' pickup deadlines are two to six hours after the command runs. After
 its deadline a package leaves the main page, and two hours later it expires. So run
@@ -241,11 +283,16 @@ about the two demo delivery requests, and those notices stay.
 - A reset link is checked when the new password is sent, not when it is opened.
 - Other devices stay logged in for up to 7 days after a password change or reset.
 - Changing the password in Settings does not cancel an open reset link.
+- Payments are simulated: no money changes hands, and businesses and volunteers receive
+  nothing real.
 
 Not checked:
 
 - Only Chrome was used: no Safari, Firefox, real phone or screen reader.
 - The timed actions and the hours around midnight were not waited for.
+- The Google map was not tried with a real key.
+- The Windows launchers were not run on Windows yet.
+- The pages added in steps 13 to 16 were not checked on a phone.
 
 ## Plan
 
