@@ -98,6 +98,58 @@ npm run dev:client
 Then open <http://localhost:5173>. The server runs on port 3000 and restarts when its
 code changes.
 
+## Local launchers
+
+The launchers start the whole website with a double-click, for trying it out or showing
+it: a local database, the server with its background timer, and the website. They use
+their own database in `LocalData/`, so the database of `server/.env` is not touched.
+
+**Start**
+
+- **macOS**: double-click `Start ZeroFoodWaste.command`.
+- **Windows**: double-click `Start ZeroFoodWaste.cmd`.
+
+Leave the window of Start open. The browser opens <http://127.0.0.1:5188> by itself;
+open it by hand if it does not. When the start fails, the window stays open with the
+error.
+
+**Stop**
+
+- **macOS**: double-click `Stop ZeroFoodWaste.command`.
+- **Windows**: double-click `Stop ZeroFoodWaste.cmd`.
+
+Or press Enter in the window of Start. Stop ends only the website started from the same
+folder.
+
+**What they need**
+
+- `npm install` at the root, as in [Setup](#setup).
+- `server/.env`, for the admin's name, email and password and the other settings. The
+  launchers replace only the database address, the port and the website address.
+- The ports 27179 (database), 3018 (server) and 5188 (website) free on 127.0.0.1.
+- The MongoDB program. A `runtime` folder next to the project folder is used when it
+  has one (`../runtime/mongod`, or `..\runtime\mongod.exe` on Windows). Otherwise the
+  launchers use the MongoDB that the tests use: `mongodb-memory-server` downloads it once,
+  so the first start without it needs an internet connection. The first line in the
+  window says which one is used.
+
+**The data**
+
+The first start creates the admin and the [demo data](#demo-data) in `LocalData/`. Later
+starts keep everything that was changed. Git ignores `LocalData/`, so it is never
+committed and every teammate has their own.
+
+**When `LocalData/` was made by another MongoDB version**
+
+MongoDB refuses to open data files of a version it cannot read, and the start fails with
+an error about the version or the data files. Then either:
+
+- start with the MongoDB version that made the folder, by putting it in the `runtime`
+  folder next to the project folder, or
+- move `LocalData/` out of the project folder, so that Git does not see it. The next
+  start creates a new one with the admin and the demo data. The old data stays in the
+  moved folder.
+
 ## Commands
 
 | Command | Run in | What it does |

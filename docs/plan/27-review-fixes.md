@@ -46,6 +46,10 @@ review found.
   every receipt.
 - **Decision 6**: only `demo-data` sets the status. A volunteer who signs up still
   starts unverified.
+- **Decision 7** (details approved 2026-12-21): the Windows `.cmd` files are written
+  new, doing the same as the macOS ones. The launcher uses the `runtime` folder when it
+  exists and otherwise the MongoDB that the tests download, so nothing outside the
+  repository is needed (24).
 
 ## Fixes that follow the existing conventions
 These need no decision. They bring the new code back to rules that were already
@@ -89,8 +93,8 @@ approved.
 ## Open points
 1. **The admin and the fund**: as built, the admin can contribute to the volunteer
    fund. Decision 5 covers sponsoring only.
-2. **The launchers** (24): whether the Windows `.cmd` files come from the colleague or
-   are written new, and where a teammate gets the `runtime` folder.
+2. **The Windows launchers** were written on a Mac in step 18.5 and have not been run
+   on Windows yet (24).
 
 ## Build order inside step 18
 | Prompt | Builds |
@@ -99,5 +103,5 @@ approved.
 | 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests. Built and reviewed on 2026-12-21 |
 | 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests. Built and reviewed on 2026-12-21 |
 | 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor a meal" for the admin; the delivery of a volunteer who is no longer verified. Built and reviewed on 2026-12-21, not yet checked in a browser |
-| 18.5 | The launchers for Windows and macOS, and what they need |
+| 18.5 | The launchers for Windows and macOS, and what they need. Built and reviewed on 2026-12-21; the Windows files are not yet run on Windows |
 | 18.6 | CLAUDE.md, the README and `client/.env.example` |

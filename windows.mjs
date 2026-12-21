@@ -4,11 +4,24 @@ import { unlinkSync, mkdirSync, existsSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 const req = createRequire(resolve('package.json'))
-const { MongoMemoryServer } = req('mongodb-memory-server')
+const { MongoBinary, MongoMemoryServer } = req('mongodb-memory-server')
 const dbPath = resolve('LocalData')
 mkdirSync(dbPath, { recursive: true })
+// The MongoDB program: ../runtime/mongod when it is there, otherwise the one that
+// mongodb-memory-server downloads, the same one the tests use.
+const runtime = resolve(
+  '../runtime/mongod' + (process.platform === 'win32' ? '.exe' : ''),
+)
+const mongod = existsSync(runtime) ? runtime : await MongoBinary.getPath()
+console.log(
+  'Using MongoDB ' +
+    (mongod === runtime
+      ? 'from the runtime folder: '
+      : 'from mongodb-memory-server, as the tests do: ') +
+    mongod,
+)
 const db = new MongoMemoryServer({
-  binary: { systemBinary: resolve('../runtime/mongod' + (process.platform === 'win32' ? '.exe' : '')) },
+  binary: { systemBinary: mongod },
   instance: {
     dbPath,
     port: 27179,
@@ -87,7 +100,10 @@ try {
   }, 500).unref()
   process.once('SIGINT', () => stop())
   if (process.stdin.isTTY) process.stdin.once('data', () => stop())
-  if (!process.env.NO_BROWSER) (process.platform === 'win32' ? execFileSync('cmd.exe', ['/c', 'start', url]) : execFileSync('open', [url]))
+  if (!process.env.NO_BROWSER)
+    process.platform === 'win32'
+      ? execFileSync('cmd.exe', ['/c', 'start', url])
+      : execFileSync('open', [url])
 } catch (err) {
   console.error(err)
   await stop(1)

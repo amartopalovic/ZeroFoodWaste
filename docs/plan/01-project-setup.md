@@ -73,6 +73,8 @@ client/src/
 - **Forms**: React Hook Form with `@hookform/resolvers`, validated with the same Zod
   rules the backend uses.
 - **Error colour**: one red named `danger` in the Tailwind theme, used only for errors.
+- **Position colour** (2026-12-21): one blue named `position` (#2563eb) in the Tailwind
+  theme, used only for "you are here" on the maps.
 - **File uploads**: none in the first version (no package photos).
 - **Timed actions** (expiring unreserved packages, the 10-minute "no volunteer"
   notice): node-cron, a scheduler on the server that runs every minute.
