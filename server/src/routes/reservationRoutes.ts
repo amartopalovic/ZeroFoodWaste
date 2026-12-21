@@ -1,10 +1,10 @@
-import { requireVerified } from '../middleware/requireVerified.ts'
 import { pickupCodeSchema } from '@zfw/shared'
 import { Router } from 'express'
 import * as deliveryController from '../controllers/deliveryController.ts'
 import * as reservationController from '../controllers/reservationController.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireRole } from '../middleware/requireRole.ts'
+import { requireVerified } from '../middleware/requireVerified.ts'
 import { validateBody } from '../validators/validateBody.ts'
 
 const reservationRoutes = Router()
@@ -42,10 +42,10 @@ reservationRoutes.post(
   requireVerified,
   deliveryController.giveUp,
 )
+// Also without the verification: a package already in delivery is finished (05).
 reservationRoutes.post(
   '/:id/delivered',
   requireRole('volunteer'),
-  requireVerified,
   deliveryController.setDelivered,
 )
 

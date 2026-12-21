@@ -10,7 +10,7 @@ import {
 } from './deliveryService.ts'
 import { cancelOpenPackagesOf } from './packageService.ts'
 import { cancelWaitingReservationsOf } from './reservationService.ts'
-import { updateProfile } from './userService.ts'
+import { isNameLocked, updateProfile } from './userService.ts'
 
 // One page of the users who match, newest first
 export function listUsers({ search, role, page }: UserListQuery) {
@@ -30,7 +30,13 @@ export async function editUser(id: string, data: unknown) {
   const { blocked, ...details } = getUserEditSchema(await getUser(id)).parse(
     data ?? {},
   )
-  // First, because it may be refused, and then nothing is changed.
+  // First, because these may be refused, and then nothing is changed.
+  if (isNameLocked(await getUser(id), details.name)) {
+    throw new AppError(
+      409,
+      "Reject or suspend this volunteer's verification before changing the name.",
+    )
+  }
   if (blocked === true) await blockUser(await getUser(id))
   if (blocked === false) await User.updateOne({ _id: id }, { blocked })
   return updateProfile(await getUser(id), details)

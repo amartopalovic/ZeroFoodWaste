@@ -1,9 +1,9 @@
-import { MealTemplate } from '../models/MealTemplate.ts'
 import type {
   AccountDeletionData,
   PasswordChangeData,
   ProfileData,
 } from '@zfw/shared'
+import { MealTemplate } from '../models/MealTemplate.ts'
 import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 import { fieldError } from '../utils/fieldError.ts'
@@ -17,13 +17,27 @@ import { deleteNotificationsOf } from './notificationService.ts'
 import { cancelOpenPackagesOf } from './packageService.ts'
 import { cancelWaitingReservationsOf } from './reservationService.ts'
 
+// The admin checks a volunteer's name against their photo ID, so the name cannot change
+// while the review is pending or after the approval (18).
+const NAME_LOCKED = ['pending', 'verified']
+
+export function isNameLocked(user: UserDocument, name: string | undefined) {
+  return (
+    user.role === 'volunteer' &&
+    !!name &&
+    name !== user.name &&
+    NAME_LOCKED.includes(user.verification ?? '')
+  )
+}
+
 export async function updateProfile(
   user: UserDocument,
   { pickupPin, deliveryPin, notificationPreferences, ...fields }: ProfileData,
 ) {
   if (user.role === 'volunteer' && fields.name && fields.name !== user.name) {
-    user.$where = { verification: { $nin: ['verified', 'pending'] } }
-    if (user.verification === 'verified' || user.verification === 'pending')
+    // Also when the review starts at this very moment
+    user.$where = { verification: { $nin: NAME_LOCKED } }
+    if (isNameLocked(user, fields.name))
       throw new AppError(
         409,
         'Contact an administrator to reopen your identity review before changing your name.',

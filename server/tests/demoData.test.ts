@@ -47,12 +47,6 @@ const as = (user: UserDocument) => ({
       .set('Cookie', `${LOGIN_COOKIE}=${createToken(user.id)}`)
       .send(body),
 })
-async function verifiedVolunteer() {
-  const volunteer = await demoUser('volunteer1')
-  volunteer.set('verification', 'verified')
-  return as(await volunteer.save())
-}
-
 const demoUser = (name: string) =>
   User.findOne({ email: name + DEMO_EMAIL_ENDING }).orFail()
 const demoPackage = (title: string) => Package.findOne({ title }).orFail()
@@ -131,6 +125,16 @@ describe('creating the demo data', () => {
         .send({ email, password: 'DemoPass2026' })
       expect(withoutHash(response).status).toBe(200)
     }
+  })
+
+  test('verifies the demo volunteer and nobody else', async () => {
+    const real = await createUser({ role: 'volunteer' })
+    await createDemoData()
+
+    expect((await demoUser('volunteer1')).verification).toBe('verified')
+    expect((await User.findById(real._id).orFail()).verification).toBe(
+      undefined,
+    )
   })
 
   test.each(names)('gives %s details that the site accepts', async (name) => {
@@ -228,7 +232,7 @@ describe('creating the demo data', () => {
     ])
     expect(await listOf('recipient3', mine, 'reservations')).toEqual([])
 
-    const volunteer = await verifiedVolunteer()
+    const volunteer = as(await demoUser('volunteer1'))
     const own = await volunteer.get('/deliveries/mine')
     expect(own.deliveries).toMatchObject([
       { status: 'delivered', package: { title: 'Grocery bag' } },
@@ -267,7 +271,10 @@ describe('creating the demo data', () => {
       'Demo Volunteer 1 is on the way with Grocery bag.',
       'Demo Volunteer 1 will deliver Grocery bag.',
     ])
-    expect(await messagesOf('volunteer1')).toEqual([])
+    expect(await messagesOf('volunteer1')).toEqual([
+      'New delivery request: Grocery bag from Demo Market Grbavica.',
+      'New delivery request: Sweet surprise from Demo Slastičarna Koševo.',
+    ])
   })
 })
 
@@ -327,6 +334,18 @@ describe('creating the demo data again', () => {
       .expect(200)
   })
 
+  test('verifies the demo volunteer again', async () => {
+    await createDemoData()
+    for (const verification of ['suspended', 'pending', undefined]) {
+      const volunteer = await demoUser('volunteer1')
+      volunteer.set({ verification })
+      await volunteer.save()
+      await createDemoData()
+
+      expect((await demoUser('volunteer1')).verification).toBe('verified')
+    }
+  })
+
   test('ends what demo accounts have open elsewhere, and works in any state', async () => {
     await createDemoData()
     const donator = await createDonator()
@@ -337,9 +356,7 @@ describe('creating the demo data again', () => {
     const cakeBox = await demoPackage('Cake box')
     const { body } = await reserve(real, cakeBox.id, 'delivery')
     const { id, pickupCode } = body.reservation
-    await (
-      await verifiedVolunteer()
-    )
+    await as(await demoUser('volunteer1'))
       .post(`/reservations/${id}/accept-delivery`)
       .expect(200)
     await as(await demoUser('business4'))
@@ -405,9 +422,7 @@ describe('removing the demo data', () => {
     const real = await createRecipient()
     const { body } = await reserve(real, second.id, 'delivery')
     const { id, pickupCode } = body.reservation
-    await (
-      await verifiedVolunteer()
-    )
+    await as(await demoUser('volunteer1'))
       .post(`/reservations/${id}/accept-delivery`)
       .expect(200)
 
@@ -442,7 +457,7 @@ describe('removing the demo data', () => {
         'delivery',
       )
       const { id, pickupCode } = body.reservation
-      const volunteer = await verifiedVolunteer()
+      const volunteer = as(await demoUser('volunteer1'))
       await volunteer.post(`/reservations/${id}/accept-delivery`).expect(200)
       await as(donator)
         .post(`/reservations/${id}/confirm-pickup`, { pickupCode })

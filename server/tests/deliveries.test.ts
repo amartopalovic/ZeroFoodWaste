@@ -2,6 +2,7 @@ import type { ReservationStatus } from '@zfw/shared'
 import request from 'supertest'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import app from '../src/app.ts'
+import { Notification } from '../src/models/Notification.ts'
 import { Package, type PackageDocument } from '../src/models/Package.ts'
 import { Reservation } from '../src/models/Reservation.ts'
 import { User, type UserDocument } from '../src/models/User.ts'
@@ -1096,3 +1097,119 @@ test.each(['accept-delivery', 'give-up-delivery', 'delivered'])(
     }
   },
 )
+
+describe('a volunteer who is no longer verified', () => {
+  // As the admin does it: suspended, or suspended and then sent back to pending
+  async function takeVerification(
+    volunteer: UserDocument,
+    verification: 'suspended' | 'pending',
+  ) {
+    const admin = await createAdmin()
+    const review = (action: string) =>
+      send(admin, 'patch', `/api/admin/users/${volunteer.id}/verification`, {
+        action,
+      })
+    expect((await review('suspend')).status).toBe(200)
+    if (verification === 'pending') {
+      expect((await review('reopen')).status).toBe(200)
+    }
+  }
+
+  // What was written after the given notifications, for whom
+  const toldSince = async (old: { _id: object }[]) =>
+    (
+      await Notification.find({ _id: { $nin: old.map(({ _id }) => _id) } })
+        .sort({ _id: 1 })
+        .lean()
+    ).map(({ user, type, message }) => ({ user: String(user), type, message }))
+
+  test.each(['verified', 'suspended', 'pending'] as const)(
+    'a %s volunteer sees and finishes their package in delivery',
+    async (verification) => {
+      const delivery = await setUpInDelivery()
+      const { volunteer, donator, id } = delivery
+      if (verification !== 'verified') {
+        await takeVerification(volunteer, verification)
+      }
+      expect(await listMine(volunteer)).toMatchObject([
+        { id, status: 'inDelivery', package: { title: 'Bread and pastries' } },
+      ])
+      const old = await Notification.find().lean()
+
+      const response = await setDelivered(volunteer, id)
+
+      expect(response.status).toBe(200)
+      expect(response.body.delivery).toMatchObject({ id, status: 'delivered' })
+      await expectStatus(delivery, 'delivered')
+      expect(await toldSince(old)).toEqual([
+        {
+          user: donator.id,
+          type: 'packageDelivered',
+          message: `Bread and pastries was delivered to ${RECIPIENT_NAME}.`,
+        },
+      ])
+    },
+  )
+
+  test('sees only the package in delivery, not their history', async () => {
+    const { volunteer } = await setUpDelivered()
+    const delivery = await setUpRequest('ready')
+    expect((await accept(volunteer, delivery.id)).status).toBe(200)
+    expect(
+      (await confirm(delivery.donator, delivery.id, delivery.pickupCode))
+        .status,
+    ).toBe(200)
+    expect(await listMine(volunteer)).toHaveLength(2)
+    await takeVerification(volunteer, 'suspended')
+
+    expect(await listMine(volunteer)).toMatchObject([
+      { id: delivery.id, status: 'inDelivery' },
+    ])
+  })
+
+  test.each([undefined, 'pending', 'rejected', 'suspended'])(
+    'with nothing in delivery, a volunteer who is %s gets an empty list',
+    async (verification) => {
+      // A finished delivery, and one that waits for its pickup
+      const { volunteer } = await setUpDelivered()
+      const waiting = await setUpRequest()
+      expect((await accept(volunteer, waiting.id)).status).toBe(200)
+      await User.updateOne(
+        { _id: volunteer._id },
+        verification ? { verification } : { $unset: { verification: 1 } },
+      )
+
+      const response = await send(volunteer, 'get', '/api/deliveries/mine')
+
+      expect(response.status).toBe(200)
+      expect(response.body).toEqual({ deliveries: [] })
+    },
+  )
+
+  test('can do nothing else', async () => {
+    const delivered = await setUpDelivered()
+    const { volunteer, id } = await setUpInDelivery()
+    await Reservation.updateOne(
+      { _id: delivered.id },
+      { volunteer: volunteer._id },
+    )
+    const request = await setUpRequest()
+    await takeVerification(volunteer, 'suspended')
+    const VERIFICATION = 'Volunteer verification is required.'
+
+    expectRefusal(
+      await send(volunteer, 'get', '/api/deliveries/open'),
+      403,
+      VERIFICATION,
+    )
+    expectRefusal(await accept(volunteer, request.id), 403, VERIFICATION)
+    expectRefusal(await giveUp(volunteer, id), 403, VERIFICATION)
+    expectRefusal(
+      await send(volunteer, 'post', `/api/donations/claims/${delivered.id}`),
+      403,
+      VERIFICATION,
+    )
+    expect((await stored(request.id)).volunteer).toBeUndefined()
+    expect((await stored(id)).volunteer?.equals(volunteer._id)).toBe(true)
+  })
+})

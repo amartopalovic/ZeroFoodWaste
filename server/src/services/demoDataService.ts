@@ -146,6 +146,8 @@ async function saveAccount(name: DemoAccountName, passwordHash: string) {
     blocked: false,
   })
   user ??= await signUp({ ...signup, password: DEMO_PASSWORD })
+  // Verified on every run, so that the demo delivery works (27). Nothing else sets this.
+  if (signup.role === 'volunteer') user.set('verification', 'verified')
 
   const switches = NOTIFICATION_SWITCHES[signup.role]
   return updateProfile(user, {

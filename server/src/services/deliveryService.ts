@@ -57,9 +57,14 @@ async function answerOpenDeliveries(filter: QueryFilter<ReservationDocument>) {
   return requests.map(toOpenDeliveryAnswer)
 }
 
-// The volunteer's own deliveries, newest first. One they gave up is no longer theirs.
+// The volunteer's own deliveries, newest first. One they gave up is no longer theirs. A
+// volunteer who is not verified sees only a package already in delivery, so that they can
+// finish it (05).
 export function listDeliveriesOf(volunteer: UserDocument) {
-  return answerOwnDeliveries({ volunteer: volunteer._id })
+  return answerOwnDeliveries({
+    volunteer: volunteer._id,
+    ...(volunteer.verification !== 'verified' && { status: 'inDelivery' }),
+  })
 }
 
 async function answerOwnDeliveries(filter: QueryFilter<ReservationDocument>) {

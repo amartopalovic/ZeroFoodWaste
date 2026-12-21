@@ -632,17 +632,17 @@ describe('who cannot be blocked', () => {
     async (who) => {
       const world = await setUpReserved()
       await collect(world)
+      // Not the name: a verified volunteer's name is locked (18).
       const response = await edit(world[who], {
         blocked: true,
-        name: 'New Name',
+        phone: '+387 61 999 888',
       })
 
       expect(response.status).toBe(409)
       expect(response.body).toEqual({ message: IN_DELIVERY })
-      expect((await load(world[who])).toObject()).toMatchObject({
-        blocked: false,
-        name: world[who].name,
-      })
+      const stored = await load(world[who])
+      expect(stored.blocked).toBe(false)
+      expect(stored.phone).toBeUndefined()
 
       await onReservation(world.volunteer, world.id, 'delivered')
       expect((await block(world[who])).status).toBe(200)
@@ -868,13 +868,16 @@ describe('volunteer verification', () => {
     expect((await edit(user, { name: 'Someone Else' })).status).toBe(409)
     expect((await send(user, 'get', '/deliveries/open')).status).toBe(200)
   })
+  // A package already in delivery can still be finished (deliveries.test.ts).
   test.each([undefined, 'pending', 'rejected', 'suspended'])(
     'denies delivery data and actions for %s',
     async (verification) => {
       const user = await createUser({ verification })
-      for (const path of ['/deliveries/open', '/deliveries/mine'])
-        expect((await send(user, 'get', path)).status).toBe(403)
-      for (const action of ['accept-delivery', 'give-up-delivery', 'delivered'])
+      expect((await send(user, 'get', '/deliveries/open')).status).toBe(403)
+      expect((await send(user, 'get', '/deliveries/mine')).body).toEqual({
+        deliveries: [],
+      })
+      for (const action of ['accept-delivery', 'give-up-delivery'])
         expect(
           (await send(user, 'post', '/reservations/any/' + action)).status,
         ).toBe(403)
@@ -886,12 +889,100 @@ describe('volunteer verification', () => {
       'suspended',
     )
     expect((await apply(volunteer)).status).toBe(409)
-    expect((await send(volunteer, 'get', '/deliveries/mine')).status).toBe(403)
+    expect((await send(volunteer, 'get', '/deliveries/mine')).body).toEqual({
+      deliveries: [],
+    })
     const reservation = await stored(id)
     expect(reservation.volunteer).toBeUndefined()
     expect(reservation.pickupCode).not.toBe(pickupCode)
     expect((await review(volunteer, 'reopen')).body.user.verification).toBe(
       'pending',
     )
+  })
+
+  test('a volunteer suspended at the moment they accept does not keep the delivery', async () => {
+    const { volunteer, id } = await setUpReserved({ isAccepted: false })
+    // The suspension lands after the route checked the volunteer, before the claim.
+    const claim = Reservation.updateOne.bind(Reservation)
+    vi.spyOn(Reservation, 'updateOne').mockImplementationOnce((async (
+      ...args: Parameters<typeof claim>
+    ) => {
+      await User.updateOne(
+        { _id: volunteer._id },
+        { verification: 'suspended' },
+      )
+      return claim(...args)
+    }) as never)
+
+    const response = await onReservation(volunteer, id, 'accept-delivery')
+
+    expect(response.status).toBe(403)
+    expect(response.body).toEqual({
+      message: 'Volunteer verification is required.',
+    })
+    expect((await stored(id)).volunteer).toBeUndefined()
+    const other = await createVolunteer()
+    expect(
+      (await send(other, 'get', '/deliveries/open')).body.deliveries,
+    ).toMatchObject([{ id }])
+  })
+
+  test('a blocked volunteer cannot be approved', async () => {
+    const user = await createUser({ verification: 'pending', blocked: true })
+
+    expect((await review(user, 'approve')).status).toBe(409)
+    expect((await load(user)).verification).toBe('pending')
+  })
+
+  describe('the name lock', () => {
+    const NEW_NAME = 'Someone Else'
+    const PHONE = '+387 61 999 888'
+
+    test.each(['pending', 'verified'])(
+      'the admin cannot change the name of a %s volunteer, only the rest',
+      async (verification) => {
+        const user = await createUser({ verification })
+
+        const response = await edit(user, { name: NEW_NAME, blocked: true })
+        expect(response.status).toBe(409)
+        expect(response.body).toEqual({
+          message:
+            "Reject or suspend this volunteer's verification before changing the name.",
+        })
+        expect(await load(user)).toMatchObject({
+          name: user.name,
+          blocked: false,
+        })
+
+        const other = await edit(user, { name: user.name, phone: PHONE })
+        expect(other.status).toBe(200)
+        expect(other.body.user).toMatchObject({ name: user.name, phone: PHONE })
+      },
+    )
+
+    test.each([undefined, 'rejected', 'suspended'])(
+      'the admin can change the name of a %s volunteer',
+      async (verification) => {
+        const user = await createUser({ verification })
+        const response = await edit(user, { name: NEW_NAME })
+
+        expect(response.status).toBe(200)
+        expect((await load(user)).name).toBe(NEW_NAME)
+      },
+    )
+
+    test('a pending volunteer cannot change their own name', async () => {
+      const user = await createUser({ verification: 'pending' })
+      const response = await send(user, 'patch', '/users/me', {
+        name: NEW_NAME,
+      })
+
+      expect(response.status).toBe(409)
+      expect(response.body).toEqual({
+        message:
+          'Contact an administrator to reopen your identity review before changing your name.',
+      })
+      expect((await load(user)).name).toBe(user.name)
+    })
   })
 })
