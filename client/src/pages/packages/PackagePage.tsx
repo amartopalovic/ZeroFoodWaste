@@ -1,3 +1,4 @@
+import { directions } from '../../utils/distance.ts'
 import { type FocusEvent, lazy, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { linkStyle } from '../../components/ui/linkStyle.ts'
@@ -214,6 +215,14 @@ function PackageDetails({
           {item.businessName}
         </p>
         {item.address && <p className="text-ps-200">{item.address}</p>}
+        <a
+          className={linkStyle}
+          href={directions(item.pickupPin)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Maps directions ↗
+        </a>
         {item.description && (
           <p className="mt-5 max-w-[56ch] whitespace-pre-line text-ps-100">
             {item.description}

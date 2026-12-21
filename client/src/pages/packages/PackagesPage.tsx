@@ -1,3 +1,6 @@
+import type { Pin } from '@zfw/shared'
+import LocationFilter from './LocationFilter.tsx'
+import { nearby, distanceKm } from '../../utils/distance.ts'
 import { Link as DashboardLink } from 'react-router'
 import { lazy, useRef, useState } from 'react'
 import Button from '../../components/ui/Button.tsx'
@@ -22,6 +25,7 @@ import PackageCard from './PackageCard.tsx'
 import PackageFilters, { type Filters } from './PackageFilters.tsx'
 import ReservationStrip from './ReservationStrip.tsx'
 
+const GooglePickupMap = lazy(() => import('./GooglePickupMap.tsx'))
 const PackagesMap = lazy(() =>
   import('./PackagesMap.tsx').catch(() => ({ default: MapUnavailable })),
 )
@@ -61,10 +65,18 @@ function PackagesPage() {
     freeOnly: false,
   })
 
-  const packages = (data ?? []).filter(
-    (item) =>
-      (filters.category === 'all' || item.category === filters.category) &&
-      (!filters.freeOnly || item.priceType === 'free'),
+  const [location, setLocation] = useState<{ origin?: Pin; radius: number }>({
+    radius: 0,
+  })
+  const { origin, radius } = location
+  const packages = nearby(
+    (data ?? []).filter(
+      (item) =>
+        (filters.category === 'all' || item.category === filters.category) &&
+        (!filters.freeOnly || item.priceType === 'free'),
+    ),
+    origin,
+    radius,
   )
 
   let message = ''
@@ -74,9 +86,21 @@ function PackagesPage() {
     message =
       'No packages are available right now. New ones usually appear before closing time.'
   } else if (packages.length === 0) {
-    message = 'No packages match these filters.'
+    message = radius
+      ? 'No meals within this distance. Try a larger radius or change your filters.'
+      : 'No packages match these filters.'
   }
 
+  const businesses = groupByBusiness(packages)
+  const fallback = (
+    <PackagesMap
+      origin={origin}
+      businesses={businesses}
+      requests={isVolunteer ? requests : []}
+      ownId={user?.id}
+      filterKey={JSON.stringify({ location, filters })}
+    />
+  )
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-[clamp(40px,5vw,88px)] pb-24">
       {user?.role === 'volunteer' && !isVolunteer && (
@@ -92,14 +116,25 @@ function PackagesPage() {
       <h1 className="mb-8 text-[clamp(36px,4vw,56px)] leading-none font-black font-stretch-85%">
         Packages
       </h1>
+      <PackageFilters filters={filters} onChange={setFilters} />
+      <LocationFilter value={location} onChange={setLocation} />
+      {data && (
+        <p className="mb-3 text-ps-100" role="status">
+          {packages.length} of {data.length} packages ·{' '}
+          {origin ? 'Nearest first' : 'Soonest pickup first'}
+        </p>
+      )}
       <section aria-label="Map">
         <MapFrame className="h-[440px] max-desktop:h-80">
-          <PackagesMap
-            businesses={groupByBusiness(packages)}
-            requests={requests}
-            ownId={user?.id}
-            filterKey={`${filters.category} ${filters.freeOnly}`}
-          />
+          {import.meta.env.VITE_GOOGLE_MAPS_API_KEY && !isVolunteer ? (
+            <GooglePickupMap
+              origin={origin}
+              businesses={businesses}
+              fallback={fallback}
+            />
+          ) : (
+            fallback
+          )}
         </MapFrame>
       </section>
 
@@ -117,7 +152,6 @@ function PackagesPage() {
             <Button to="/dashboard">Announce a package</Button>
           )}
         </div>
-        <PackageFilters filters={filters} onChange={setFilters} />
 
         {error && (
           <div className="mt-6">
@@ -142,6 +176,9 @@ function PackagesPage() {
             <PackageCard
               key={group.item.id}
               group={group}
+              distance={
+                origin ? distanceKm(origin, group.item.pickupPin) : undefined
+              }
               isYours={group.item.donatorId === user?.id}
             />
           ))}

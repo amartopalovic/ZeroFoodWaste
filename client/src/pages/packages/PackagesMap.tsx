@@ -1,7 +1,7 @@
 import type { LatLngTuple } from 'leaflet'
 import type { Pin } from '@zfw/shared'
 import { useEffect, useMemo, useRef } from 'react'
-import { useMap, useMapEvents } from 'react-leaflet'
+import { CircleMarker, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { Link } from 'react-router'
 import MapBase from '../../components/ui/MapBase.tsx'
 import type { Delivery } from '../../hooks/useDeliveries.ts'
@@ -13,6 +13,7 @@ import MapPin from './MapPin.tsx'
 import YoursTag from './YoursTag.tsx'
 
 type PackagesMapProps = {
+  origin?: Pin
   businesses: Business[]
   requests: Delivery[]
   // The id of the donator who is looking at the page
@@ -26,6 +27,7 @@ const boxLinkStyle =
 const deliveryPinIcon = createDeliveryPinIcon()
 
 function PackagesMap({
+  origin,
   businesses,
   requests,
   ownId,
@@ -41,8 +43,23 @@ function PackagesMap({
 
   return (
     <MapBase>
+      {origin && (
+        <CircleMarker
+          center={[origin.latitude, origin.longitude]}
+          radius={9}
+          pathOptions={{
+            fillOpacity: 1,
+            weight: 4,
+            className: 'stroke-white fill-blue-600',
+          }}
+        >
+          <Tooltip permanent direction="top">
+            You are here
+          </Tooltip>
+        </CircleMarker>
+      )}
       <ShowAllPins
-        pins={places.map(({ pin }) => pin)}
+        pins={[...places.map(({ pin }) => pin), ...(origin ? [origin] : [])]}
         maxOffset={Math.max(0, ...offsets.values())}
         filterKey={filterKey}
       />
@@ -51,7 +68,7 @@ function PackagesMap({
           key={business.id}
           business={business}
           offset={offsets.get(business.id)}
-          isYours={business.id === ownId}
+          isYours={business.groups[0].item.donatorId === ownId}
         />
       ))}
       {requests.map((request) => (

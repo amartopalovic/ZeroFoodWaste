@@ -18,13 +18,15 @@ export type Business = {
   count: number
 }
 
-// Both functions keep the order of the packages, which is soonest deadline first.
+// Both functions keep the order of the packages, which is by deadline or distance.
 
 export function groupIdentical(packages: Package[]): PackageGroup[] {
   const groups = new Map<string, PackageGroup>()
   for (const item of packages) {
     const key = JSON.stringify([
       item.donatorId,
+      item.pickupPin,
+      item.sponsored,
       item.title,
       item.description,
       item.category,
@@ -42,9 +44,10 @@ export function groupIdentical(packages: Package[]): PackageGroup[] {
 export function groupByBusiness(packages: Package[]): Business[] {
   const byDonator = new Map<string, Package[]>()
   for (const item of packages) {
-    const items = byDonator.get(item.donatorId)
+    const key = JSON.stringify([item.donatorId, item.pickupPin])
+    const items = byDonator.get(key)
     if (items) items.push(item)
-    else byDonator.set(item.donatorId, [item])
+    else byDonator.set(key, [item])
   }
   return [...byDonator].map(([id, items]) => {
     // Every package holds the details from when it was posted. The newest ones count.
