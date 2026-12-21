@@ -74,8 +74,15 @@ async function createWorld() {
     }),
     recipient: await createUser({ ...recipientFields, name: 'Amar T.' }),
     otherRecipient: await createUser(recipientFields),
-    volunteer: await createUser({ role: 'volunteer', name: 'Emir K.' }),
-    otherVolunteer: await createUser({ role: 'volunteer' }),
+    volunteer: await createUser({
+      role: 'volunteer',
+      verification: 'verified',
+      name: 'Emir K.',
+    }),
+    otherVolunteer: await createUser({
+      role: 'volunteer',
+      verification: 'verified',
+    }),
   }
   const item = await Package.create({
     donator: people.donator._id,
@@ -496,6 +503,7 @@ describe('a new delivery request', () => {
     const world = await createWorld()
     const off = await createUser({
       role: 'volunteer',
+      verification: 'verified',
       notificationPreferences: { deliveryRequests: false },
     })
     await allowed(askForDelivery, world)
@@ -656,7 +664,8 @@ async function createNotifications(user: UserDocument, count: number) {
   )
 }
 
-const createVolunteer = () => createUser({ role: 'volunteer' })
+const createVolunteer = () =>
+  createUser({ role: 'volunteer', verification: 'verified' })
 const unreadCountOf = (user: UserDocument) =>
   Notification.countDocuments({ user: user._id, read: false })
 

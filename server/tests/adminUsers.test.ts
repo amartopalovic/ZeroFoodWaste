@@ -73,7 +73,8 @@ const createRecipient = (fields: object = {}) =>
     deliveryAddress: 'Titova 20',
     ...fields,
   })
-const createVolunteer = () => createUser({ name: 'Emir K.' })
+const createVolunteer = () =>
+  createUser({ name: 'Emir K.', verification: 'verified' })
 
 const createPackage = (donator: UserDocument, fields: object = {}) =>
   Package.create({
@@ -412,7 +413,7 @@ describe('editing a user', () => {
         }),
       [...everyone, 'organizationName'],
     ],
-    ['volunteer', createVolunteer, everyone],
+    ['volunteer', () => createUser({}), everyone],
     ['admin', () => createUser({ role: 'admin' }), everyone],
   ] as const)(
     'changes only the texts of a %s',
@@ -757,7 +758,7 @@ describe('a user who is blocked', () => {
   })
 
   test('can still be edited', async () => {
-    const user = await createVolunteer()
+    const user = await createUser({})
     await block(user)
     const response = await edit(user, { name: 'New Name' })
 
@@ -820,5 +821,77 @@ describe('unblocking', () => {
     await reserve(await createRecipient(), item, 'delivery')
 
     expect(await messagesOf(volunteer)).toHaveLength(1)
+  })
+})
+
+describe('volunteer verification', () => {
+  const apply = (user: UserDocument) =>
+    send(user, 'post', '/users/me/verification')
+  const review = (
+    user: UserDocument,
+    action: string,
+    actor = admin,
+    checkedName = user.name,
+  ) =>
+    send(actor, 'patch', '/admin/users/' + user.id + '/verification', {
+      action,
+      checkedName,
+    })
+  test('a volunteer cannot grant access through profile edits or receive request alerts', async () => {
+    const user = await createUser({})
+    const profile = await send(user, 'patch', '/users/me', {
+      verification: 'verified',
+    })
+    expect(profile.body.user.verification).toBe('unverified')
+    const item = await createPackage(await createDonator())
+    await reserve(await createRecipient(), item, 'delivery')
+    expect(await messagesOf(user)).toEqual([])
+  })
+
+  test('only an admin can approve a pending volunteer after checking the current name', async () => {
+    const user = await createUser({})
+    expect((await apply(await createRecipient())).status).toBe(403)
+    expect((await review(user, 'approve')).status).toBe(409)
+    expect((await apply(user)).body.user.verification).toBe('pending')
+    expect((await apply(user)).status).toBe(409)
+    expect((await review(user, 'approve', user)).status).toBe(403)
+    expect(
+      (await review(user, 'approve', admin, 'Different Name')).status,
+    ).toBe(409)
+    expect((await review(user, 'reject')).body.user.verification).toBe(
+      'rejected',
+    )
+    expect((await apply(user)).status).toBe(200)
+    expect((await review(user, 'approve')).body.user.verification).toBe(
+      'verified',
+    )
+    expect((await edit(user, { name: 'Someone Else' })).status).toBe(409)
+    expect((await send(user, 'get', '/deliveries/open')).status).toBe(200)
+  })
+  test.each([undefined, 'pending', 'rejected', 'suspended'])(
+    'denies delivery data and actions for %s',
+    async (verification) => {
+      const user = await createUser({ verification })
+      for (const path of ['/deliveries/open', '/deliveries/mine'])
+        expect((await send(user, 'get', path)).status).toBe(403)
+      for (const action of ['accept-delivery', 'give-up-delivery', 'delivered'])
+        expect(
+          (await send(user, 'post', '/reservations/any/' + action)).status,
+        ).toBe(403)
+    },
+  )
+  test('suspension rotates the code and requires an admin to reopen review', async () => {
+    const { volunteer, id, pickupCode } = await setUpReserved()
+    expect((await review(volunteer, 'suspend')).body.user.verification).toBe(
+      'suspended',
+    )
+    expect((await apply(volunteer)).status).toBe(409)
+    expect((await send(volunteer, 'get', '/deliveries/mine')).status).toBe(403)
+    const reservation = await stored(id)
+    expect(reservation.volunteer).toBeUndefined()
+    expect(reservation.pickupCode).not.toBe(pickupCode)
+    expect((await review(volunteer, 'reopen')).body.user.verification).toBe(
+      'pending',
+    )
   })
 })

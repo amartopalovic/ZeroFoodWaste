@@ -6,7 +6,7 @@ import {
   type ReservationDocument,
   WAITING_RESERVATION_STATUSES,
 } from '../models/Reservation.ts'
-import type { UserDocument } from '../models/User.ts'
+import { User, type UserDocument } from '../models/User.ts'
 import { AppError } from '../utils/AppError.ts'
 import { getDuplicateFields } from '../utils/duplicateKey.ts'
 import { createPickupCode } from '../utils/pickupCode.ts'
@@ -102,9 +102,21 @@ export async function acceptDelivery(volunteer: UserDocument, id: string) {
     throw error
   }
   if (!isAccepted) throw unavailableError()
+  // Suspension can race the claim after the route checked the session.
+  if (
+    volunteer.verification === 'verified' &&
+    !(await User.exists({
+      _id: volunteer._id,
+      verification: 'verified',
+      blocked: false,
+    }))
+  ) {
+    await giveUpWaitingDeliveryOf(volunteer)
+    throw new AppError(403, 'Volunteer verification is required.')
+  }
   await notifyAccepted(reservation, volunteer)
 
-  const [answer] = await answerOwnDeliveries({ _id })
+  const [answer] = await answerOwnDeliveries({ _id, volunteer: volunteer._id })
   return answer
 }
 

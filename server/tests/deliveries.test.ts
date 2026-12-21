@@ -73,6 +73,7 @@ const createRecipient = (fields: object = {}) =>
 const createVolunteer = (fields: object = {}) =>
   createUser({
     role: 'volunteer',
+    verification: 'verified',
     name: VOLUNTEER_NAME,
     phone: VOLUNTEER_PHONE,
     ...fields,

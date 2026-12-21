@@ -9,6 +9,10 @@ export function toUserAnswer(user: UserDocument) {
     name: user.name,
     email: user.email,
     role: user.role,
+    verification:
+      user.role === 'volunteer'
+        ? (user.verification ?? 'unverified')
+        : undefined,
     phone: user.phone,
     businessName: user.businessName,
     closingTime: user.closingTime,

@@ -1,3 +1,4 @@
+import { requireVerified } from '../middleware/requireVerified.ts'
 import { pickupCodeSchema } from '@zfw/shared'
 import { Router } from 'express'
 import * as deliveryController from '../controllers/deliveryController.ts'
@@ -31,17 +32,20 @@ reservationRoutes.post(
 reservationRoutes.post(
   '/:id/accept-delivery',
   requireRole('volunteer'),
+  requireVerified,
   deliveryController.accept,
 )
 // For these two the service checks that the delivery belongs to the user.
 reservationRoutes.post(
   '/:id/give-up-delivery',
   requireRole('volunteer'),
+  requireVerified,
   deliveryController.giveUp,
 )
 reservationRoutes.post(
   '/:id/delivered',
   requireRole('volunteer'),
+  requireVerified,
   deliveryController.setDelivered,
 )
 

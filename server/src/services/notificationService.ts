@@ -294,6 +294,7 @@ async function write(
   // missing is on.
   const users = await User.find({
     ...to,
+    ...('role' in to && { verification: 'verified' }),
     blocked: { $ne: true },
     [`notificationPreferences.${group}`]: { $ne: false },
   }).select('_id')

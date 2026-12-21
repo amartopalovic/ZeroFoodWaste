@@ -1,4 +1,4 @@
-import { RECIPIENT_TYPES, ROLES } from '@zfw/shared'
+import { RECIPIENT_TYPES, ROLES, VERIFICATION_STATES } from '@zfw/shared'
 import {
   type HydratedDocument,
   type InferSchemaType,
@@ -26,6 +26,7 @@ const userSchema = new Schema(
     resetTokenHash: { type: String, select: false },
     resetTokenExpiresAt: { type: Date, select: false },
     role: { type: String, enum: ROLES, required: true },
+    verification: { type: String, enum: VERIFICATION_STATES },
     blocked: { type: Boolean, default: false, required: true },
     phone: { type: String, trim: true },
     // Donators only

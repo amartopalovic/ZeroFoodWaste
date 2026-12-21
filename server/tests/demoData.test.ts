@@ -47,6 +47,12 @@ const as = (user: UserDocument) => ({
       .set('Cookie', `${LOGIN_COOKIE}=${createToken(user.id)}`)
       .send(body),
 })
+async function verifiedVolunteer() {
+  const volunteer = await demoUser('volunteer1')
+  volunteer.set('verification', 'verified')
+  return as(await volunteer.save())
+}
+
 const demoUser = (name: string) =>
   User.findOne({ email: name + DEMO_EMAIL_ENDING }).orFail()
 const demoPackage = (title: string) => Package.findOne({ title }).orFail()
@@ -222,7 +228,7 @@ describe('creating the demo data', () => {
     ])
     expect(await listOf('recipient3', mine, 'reservations')).toEqual([])
 
-    const volunteer = as(await demoUser('volunteer1'))
+    const volunteer = await verifiedVolunteer()
     const own = await volunteer.get('/deliveries/mine')
     expect(own.deliveries).toMatchObject([
       { status: 'delivered', package: { title: 'Grocery bag' } },
@@ -261,10 +267,7 @@ describe('creating the demo data', () => {
       'Demo Volunteer 1 is on the way with Grocery bag.',
       'Demo Volunteer 1 will deliver Grocery bag.',
     ])
-    expect(await messagesOf('volunteer1')).toEqual([
-      'New delivery request: Grocery bag from Demo Market Grbavica.',
-      'New delivery request: Sweet surprise from Demo Slastičarna Koševo.',
-    ])
+    expect(await messagesOf('volunteer1')).toEqual([])
   })
 })
 
@@ -334,7 +337,9 @@ describe('creating the demo data again', () => {
     const cakeBox = await demoPackage('Cake box')
     const { body } = await reserve(real, cakeBox.id, 'delivery')
     const { id, pickupCode } = body.reservation
-    await as(await demoUser('volunteer1'))
+    await (
+      await verifiedVolunteer()
+    )
       .post(`/reservations/${id}/accept-delivery`)
       .expect(200)
     await as(await demoUser('business4'))
@@ -400,7 +405,9 @@ describe('removing the demo data', () => {
     const real = await createRecipient()
     const { body } = await reserve(real, second.id, 'delivery')
     const { id, pickupCode } = body.reservation
-    await as(await demoUser('volunteer1'))
+    await (
+      await verifiedVolunteer()
+    )
       .post(`/reservations/${id}/accept-delivery`)
       .expect(200)
 
@@ -435,7 +442,7 @@ describe('removing the demo data', () => {
         'delivery',
       )
       const { id, pickupCode } = body.reservation
-      const volunteer = as(await demoUser('volunteer1'))
+      const volunteer = await verifiedVolunteer()
       await volunteer.post(`/reservations/${id}/accept-delivery`).expect(200)
       await as(donator)
         .post(`/reservations/${id}/confirm-pickup`, { pickupCode })

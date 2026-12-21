@@ -134,7 +134,13 @@ describe('PATCH /api/users/me', () => {
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({
-      user: { id: expect.any(String), email: EMAIL, ...user, ...changes },
+      user: {
+        id: expect.any(String),
+        email: EMAIL,
+        ...user,
+        ...changes,
+        ...(user.role === 'volunteer' && { verification: 'unverified' }),
+      },
     })
     expect((await getMe(cookie)).body).toEqual(response.body)
   })

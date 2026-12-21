@@ -1,3 +1,4 @@
+import { apply } from '../controllers/verificationController.ts'
 import { accountDeletionSchema, passwordChangeSchema } from '@zfw/shared'
 import { Router } from 'express'
 import {
@@ -26,6 +27,13 @@ userRoutes.delete(
   requireRole('donator', 'recipient', 'volunteer'),
   validateBody(accountDeletionSchema),
   deleteMe,
+)
+
+userRoutes.post(
+  '/me/verification',
+  requireAuth,
+  requireRole('volunteer'),
+  apply,
 )
 
 export default userRoutes

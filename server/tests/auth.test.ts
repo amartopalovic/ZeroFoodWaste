@@ -40,6 +40,13 @@ beforeAll(async () => {
 })
 
 describe('POST /api/auth/signup', () => {
+  test('ignores a verification status supplied during volunteer signup', async () => {
+    const response = await post('signup', {
+      ...volunteer,
+      verification: 'verified',
+    })
+    expect(response.body.user.verification).toBe('unverified')
+  })
   test.each([
     ['a donator', { role: 'donator', businessName: 'Test Bakery' }],
     ['a volunteer', { role: 'volunteer' }],
@@ -62,6 +69,7 @@ describe('POST /api/auth/signup', () => {
         name: account.name,
         email: account.email,
         ...roleFields,
+        ...(roleFields.role === 'volunteer' && { verification: 'unverified' }),
         // A donator starts with a closing time.
         ...(roleFields.role === 'donator' && { closingTime: '21:00' }),
         // Every notification is on.

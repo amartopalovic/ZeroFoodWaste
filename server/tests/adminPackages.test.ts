@@ -49,6 +49,7 @@ const createUser = (fields: object = {}) =>
     email: `user${++userNumber}@example.com`,
     passwordHash: 'not-a-real-hash',
     role: 'volunteer',
+    verification: 'verified',
     phone: PHONE,
     ...fields,
   })

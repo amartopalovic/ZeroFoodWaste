@@ -20,6 +20,14 @@ export async function updateProfile(
   user: UserDocument,
   { pickupPin, deliveryPin, notificationPreferences, ...fields }: ProfileData,
 ) {
+  if (user.role === 'volunteer' && fields.name && fields.name !== user.name) {
+    user.$where = { verification: { $nin: ['verified', 'pending'] } }
+    if (user.verification === 'verified' || user.verification === 'pending')
+      throw new AppError(
+        409,
+        'Contact an administrator to reopen your identity review before changing your name.',
+      )
+  }
   for (const [field, value] of Object.entries(fields)) {
     // An empty text removes the field.
     user.set(field, value === '' ? undefined : value)

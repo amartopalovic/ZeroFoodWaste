@@ -75,7 +75,12 @@ const createRecipient = () =>
     deliveryAddress: DELIVERY_ADDRESS,
   })
 const createVolunteer = () =>
-  createUser({ role: 'volunteer', name: 'Emir K.', phone: VOLUNTEER_PHONE })
+  createUser({
+    role: 'volunteer',
+    verification: 'verified',
+    name: 'Emir K.',
+    phone: VOLUNTEER_PHONE,
+  })
 
 const createPackage = (donator: UserDocument, fields: object = {}) =>
   Package.create({
