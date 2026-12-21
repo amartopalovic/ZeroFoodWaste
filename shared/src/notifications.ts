@@ -21,12 +21,13 @@ export const NOTIFICATION_TYPES = [
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
-// The switches of each role. Every notification belongs to one of them.
+// The switches of each role. Every notification belongs to one of them. The last one, for
+// the sponsor of a package, is the same for every role except the admin.
 export const NOTIFICATION_SWITCHES = {
   admin: [],
-  donator: ['packageReservations', 'packageDeliveries'],
-  recipient: ['reservationUpdates', 'deliveryUpdates'],
-  volunteer: ['deliveryRequests', 'acceptedDeliveries'],
+  donator: ['packageReservations', 'packageDeliveries', 'sponsoredPackages'],
+  recipient: ['reservationUpdates', 'deliveryUpdates', 'sponsoredPackages'],
+  volunteer: ['deliveryRequests', 'acceptedDeliveries', 'sponsoredPackages'],
 } as const satisfies Record<Role, readonly string[]>
 
 export type NotificationSwitch = (typeof NOTIFICATION_SWITCHES)[Role][number]

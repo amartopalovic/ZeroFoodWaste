@@ -33,13 +33,17 @@ const texts: Record<NotificationSwitch, { label: string; hint: string }> = {
     label: 'Updates on my deliveries',
     hint: 'When the package of your delivery is ready or the delivery is cancelled.',
   },
+  sponsoredPackages: {
+    label: 'Sponsored packages',
+    hint: 'When a package you sponsored is collected.',
+  },
 }
 
 const getValues = (user: User) => ({
   notificationPreferences: user.notificationPreferences ?? {},
 })
 
-// The two switches of the user's role. The admin has none.
+// The switches of the user's role. The admin has none.
 function NotificationsSection({ user }: { user: User }) {
   const { control, errors, sectionProps } = useSubmitForm({
     resolver: getProfileResolver<ReturnType<typeof getValues>>(user),

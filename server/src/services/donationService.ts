@@ -9,6 +9,10 @@ import { payments } from './paymentProvider.ts'
 
 export async function contribute(user: UserDocument, body: unknown) {
   const order = contributionSchema.parse(body)
+  // The admin may still give to the volunteer fund.
+  if (order.kind === 'meal' && user.role === 'admin') {
+    throw new AppError(403, 'The admin cannot sponsor a package.')
+  }
   const donor = user._id
   const authorize = async () => ({
     donor,

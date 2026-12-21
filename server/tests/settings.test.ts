@@ -83,6 +83,7 @@ describe('PATCH /api/users/me', () => {
         notificationPreferences: {
           deliveryRequests: false,
           acceptedDeliveries: true,
+          sponsoredPackages: false,
         },
       },
     ],
@@ -98,6 +99,7 @@ describe('PATCH /api/users/me', () => {
         notificationPreferences: {
           packageReservations: false,
           packageDeliveries: true,
+          sponsoredPackages: true,
         },
       },
     ],
@@ -111,6 +113,7 @@ describe('PATCH /api/users/me', () => {
         notificationPreferences: {
           reservationUpdates: true,
           deliveryUpdates: false,
+          sponsoredPackages: false,
         },
       },
     ],
@@ -125,6 +128,7 @@ describe('PATCH /api/users/me', () => {
         notificationPreferences: {
           reservationUpdates: false,
           deliveryUpdates: false,
+          sponsoredPackages: true,
         },
       },
     ],

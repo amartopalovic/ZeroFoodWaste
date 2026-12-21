@@ -40,7 +40,7 @@ to the package it refers to, and whether it was read (04); the routes are
 | Recipient | "Updates on my delivery" | a volunteer accepts; the volunteer gives up; on its way; no volunteer after 10 minutes |
 | Volunteer | "New delivery requests" | a new request appears |
 | Volunteer | "Updates on my deliveries" | ready for pickup; cancelled |
-| Donator, Recipient, Volunteer | "Sponsored packages" (wording not approved yet) | a package they sponsored is collected |
+| Donator, Recipient, Volunteer | "Sponsored packages" (approved 2026-12-21) | a package they sponsored is collected |
 
 ## Texts (approved 2026-12-17)
 The examples use "Bread bag" as the package, "Pekara Centar" as the business, "Amar T."
@@ -142,7 +142,7 @@ rest follows the Settings page as it is (09).
   | "Updates on my delivery" | "When a volunteer accepts, gives up or is on the way." |
   | "New delivery requests" | "When someone asks for a delivery." |
   | "Updates on my deliveries" | "When the package of your delivery is ready or the delivery is cancelled." |
-  | "Sponsored packages" (wording not approved yet) | "When a package you sponsored is collected." |
+  | "Sponsored packages" | "When a package you sponsored is collected." |
 
 ## Build order inside step 8
 | Prompt | Builds |

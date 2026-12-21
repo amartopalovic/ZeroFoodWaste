@@ -795,26 +795,27 @@ describe('the switches', () => {
   const getMe = async (user: UserDocument) =>
     (await send(user, 'get', '/api/auth/me')).body.user
 
-  test.each(ROLES)('both are on for a %s who never set them', async (role) => {
+  // Every switch of the role, all on
+  const allOn = (role: (typeof ROLES)[number]) =>
+    Object.fromEntries(NOTIFICATION_SWITCHES[role].map((name) => [name, true]))
+
+  test.each(ROLES)('all are on for a %s who never set them', async (role) => {
     const user = await create(role)
     const stored = await User.findById(user._id).lean()
-    const [first, second] = NOTIFICATION_SWITCHES[role]
 
     expect(stored).not.toHaveProperty('notificationPreferences')
-    expect((await getMe(user)).notificationPreferences).toEqual({
-      [first]: true,
-      [second]: true,
-    })
+    expect((await getMe(user)).notificationPreferences).toEqual(allOn(role))
   })
 
   test.each(ROLES)('a %s can set each on its own', async (role) => {
     const user = await create(role)
-    const [first, second] = NOTIFICATION_SWITCHES[role]
+    const [first, second, third] = NOTIFICATION_SWITCHES[role]
 
     const steps = [
-      [{ [first]: false }, { [first]: false, [second]: true }],
-      [{ [second]: false }, { [first]: false, [second]: false }],
-      [{ [first]: true }, { [first]: true, [second]: false }],
+      [{ [first]: false }, { [first]: false, [second]: true, [third]: true }],
+      [{ [second]: false }, { [first]: false, [second]: false, [third]: true }],
+      [{ [third]: false }, { [first]: false, [second]: false, [third]: false }],
+      [{ [first]: true }, { [first]: true, [second]: false, [third]: false }],
     ]
     for (const [change, expected] of steps) {
       const response = await save(user, change)
@@ -828,9 +829,13 @@ describe('the switches', () => {
     'a %s cannot set the switches of another role',
     async (role) => {
       const user = await create(role)
-      const others = Object.entries(NOTIFICATION_SWITCHES)
-        .filter(([other]) => other !== role)
-        .flatMap(([, names]) => names)
+      // The sponsor's switch is shared by every role except the admin.
+      const own: readonly string[] = NOTIFICATION_SWITCHES[role]
+      const others = new Set(
+        Object.values(NOTIFICATION_SWITCHES)
+          .flat()
+          .filter((name) => !own.includes(name)),
+      )
 
       for (const name of others) {
         const response = await save(user, { [name]: false })

@@ -26,7 +26,7 @@ export function toUserAnswer(user: UserDocument) {
   }
 }
 
-// Both switches of the user's role, also when they were never set. The admin has none.
+// All switches of the user's role, also when they were never set. The admin has none.
 function getNotificationPreferences({
   role,
   notificationPreferences,

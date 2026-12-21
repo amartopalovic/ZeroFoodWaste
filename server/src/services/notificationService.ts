@@ -1,6 +1,6 @@
-import { Donation } from '../models/Donation.ts'
 import type { NotificationSwitch, NotificationType } from '@zfw/shared'
 import { isObjectIdOrHexString, type Types } from 'mongoose'
+import { Donation } from '../models/Donation.ts'
 import {
   Notification,
   type NotificationDocument,
@@ -258,6 +258,23 @@ export function notifyDelivered(reservation: ReservationDocument) {
   })
 }
 
+// When a sponsored package has been collected, by its recipient or by a volunteer
+export async function notifySponsor(item: PackageDocument) {
+  if (!item.sponsorship) return
+  try {
+    const receipt = await Donation.findById(item.sponsorship)
+    if (!receipt) return
+    await write(item, {
+      to: { _id: receipt.donor },
+      group: 'sponsoredPackages',
+      type: 'sponsoredPickup',
+      message: sentence(`Your sponsored package was collected: ${item.title}`),
+    })
+  } catch (error) {
+    logFailure(error)
+  }
+}
+
 type Notice = {
   // One user, or every volunteer
   to: { _id: Types.ObjectId } | { role: 'volunteer' }
@@ -292,8 +309,10 @@ async function write(
   { to, group, type, message }: Notice,
 ) {
   // A deleted account is not found, a blocked user is told nothing, and a switch that is
-  // missing is on.
+  // missing is on. The admin has no switches and is told nothing (13); a notice to every
+  // volunteer replaces this condition on the role with its own.
   const users = await User.find({
+    role: { $ne: 'admin' },
     ...to,
     ...('role' in to && { verification: 'verified' }),
     blocked: { $ne: true },
@@ -320,26 +339,4 @@ async function getName(id: Types.ObjectId | null | undefined) {
 // No second full stop after a name such as "Amar T."
 function sentence(text: string) {
   return text.endsWith('.') ? text : `${text}.`
-}
-
-export async function notifySponsor(item: PackageDocument) {
-  if (!item.sponsorship) return
-  try {
-    const receipt = await Donation.findById(item.sponsorship)
-    if (
-      receipt &&
-      (await User.exists({ _id: receipt.donor, blocked: false }))
-    ) {
-      await Notification.create({
-        user: receipt.donor,
-        package: item._id,
-        type: 'sponsoredPickup',
-        message: sentence(
-          'Your sponsored package was collected: ' + item.title,
-        ),
-      })
-    }
-  } catch (error) {
-    logFailure(error)
-  }
 }

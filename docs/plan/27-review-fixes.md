@@ -38,7 +38,8 @@ review found.
 - **Decision 3**: the notification is written the same way as every other one, so a
   switch that is off creates no notification, and a blocked sponsor gets none. The
   switch is on for a new account, and Settings shows it as the third switch of the
-  donator, the recipient and the volunteer.
+  donator, the recipient and the volunteer. Its wording, approved on 2026-12-21:
+  "Sponsored packages" with the hint "When a package you sponsored is collected."
 - **Decision 5**: the server refuses a sponsorship by the admin, and the Donate page
   shows the admin no "Sponsor" buttons. The admin still sees every receipt.
 - **Decision 6**: only `demo-data` sets the status. A volunteer who signs up still
@@ -72,19 +73,17 @@ approved.
     collected package.
 
 ## Open points
-1. **The wording of the new switch**: proposed "Sponsored packages" with the hint "When
-   a package you sponsored is collected." Not approved yet.
-2. **The admin and the fund**: as built, the admin can contribute to the volunteer
+1. **The admin and the fund**: as built, the admin can contribute to the volunteer
    fund. Decision 5 covers sponsoring only.
-3. **The launchers** (24): whether the Windows `.cmd` files come from the colleague or
+2. **The launchers** (24): whether the Windows `.cmd` files come from the colleague or
    are written new, and where a teammate gets the `runtime` folder.
 
 ## Build order inside step 18
 | Prompt | Builds |
 |---|---|
-| 18.1 | Server: sponsoring by the admin is refused; the sponsor's notification with its switch; the missing sponsorship tests |
+| 18.1 | Server: sponsoring by the admin is refused; the sponsor's notification with its switch, which Settings shows at once; the missing sponsorship tests. Built and reviewed on 2026-12-21 |
 | 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests |
 | 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests |
-| 18.4 | Client: the third switch in Settings; the in-page questions; the theme colours; the small client fixes; the delivery of a volunteer who is no longer verified |
+| 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor" buttons for the admin; the delivery of a volunteer who is no longer verified |
 | 18.5 | The launchers for Windows and macOS, and what they need |
 | 18.6 | CLAUDE.md, the README and `client/.env.example` |
