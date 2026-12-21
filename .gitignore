@@ -26,3 +26,6 @@ logs/
 .idea/
 *.swp
 *.swo
+
+# V1 updated local database
+/LocalData/
