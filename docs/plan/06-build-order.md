@@ -4,6 +4,7 @@ Status: approved by Amar on 2026-12-16. There is no time pressure: every step is
 nothing is dropped. All thirteen steps, 0 to 12, were built and reviewed by 2026-12-18.
 Steps 13 to 17 were built by a colleague outside this Project, reviewed on 2026-12-21
 and committed as built. Step 18 fixes what the review found (27).
+Step 19 brought the finished hero of the homepage over from Amar's own folder (02).
 The details of each step are in the other plan documents.
 
 Each step is built through several small Claude Code prompts (one prompt = one small,
@@ -30,6 +31,7 @@ testable step) and reviewed here before the next one starts.
 | 16 | Nearby meals | "Use my location", the distance filter, Google Maps directions and the optional Google map (23) |
 | 17 | Local launchers | Start and Stop files that run the site with a local database (24, 26) |
 | 18 | Fixes after the review | The decisions of 2026-12-21 and the fixes that bring steps 13 to 17 back to the conventions (27) |
+| 19 | Homepage hero | The decorations at both sides of the headline, wider letters on desktop and a headline that fits the first screen (02) |
 
 ## Why this order
 - The homepage comes first because it sets the look every other page copies.

@@ -1,6 +1,7 @@
 # 02 — Homepage (rewrite of the prototype)
 
 Status: plan approved by Amar on 2026-12-16. Navbar text style gets its final check on screen.
+The hero's side decorations and headline sizing were added on 2026-12-21 (step 19).
 Source: `ZeroFoodWaste/landing-hero.html` (plain HTML, one file). The rewritten page must
 look the same as the prototype, plus the approved additions below. It is the visual
 reference for every other page.
@@ -28,6 +29,12 @@ reference for every other page.
 - **"Become a volunteer" button** next to "Reserve a package" and "Announce a package".
 - **Login and signup buttons in the navbar.**
 - **Better-looking navbar button text** (Amar: the current button font does not look good).
+- **Side decorations** (2026-12-21): fruit, leaves and sparks drawn at both sides of the
+  headline, on desktop only, in the style of the bag. They drift slowly up and down,
+  stand still with reduced motion, and are hidden from screen readers.
+- **Headline sizing** (2026-12-21): on desktop the letters of the three lines are wider,
+  and the headline's size also follows the height of the screen, so that the headline
+  and the whole picture fit on the first screen below the navbar.
 
 ## Components
 | Component | Contains | Reused on other pages |
@@ -37,7 +44,7 @@ reference for every other page.
 | `Logo` | mark and wordmark SVGs, colour from the theme | yes |
 | `Button` | primary and ghost variants, two sizes | yes |
 | `Footer` | logo, links, copyright | yes |
-| `Hero` | eyebrow, `HeroHeadline`, `BagIllustration`, `Planet`, tagline | no |
+| `Hero` | eyebrow, `SideDecorations`, `HeroHeadline`, `BagIllustration`, `Planet`, tagline | no |
 | `HowItWorks` | intro, three steps, three buttons | no |
 | `HomePage` | assembles Hero + HowItWorks | no |
 
@@ -51,7 +58,8 @@ used in the navbar; the icon file stays the favicon.
 - Tailwind classes for navbar, buttons, How it works, footer and all layout.
 - Small custom CSS block only for the hero: the `--title` and `--planet` size variables,
   the per-line headline widths, the picture shadow and glow, the planet, and the
-  `rise` / `twinkle` animations.
+  `rise` / `twinkle` / `float` animations. Since 2026-12-21 also the variables for the
+  space above and below the eyebrow.
 - Keep from the prototype: phone layout at 720px and below, visible focus outline,
   reduced-motion rule (animations off), aria labels on logo, menu button and illustration.
 

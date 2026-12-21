@@ -17,7 +17,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 03-pages-and-features.md: pages, routes, features, status flow
 - 04-data-model.md: collections and the rules they enforce
 - 05-permissions-and-api.md: who can do what, all API endpoints
-- 06-build-order.md: build steps 0 to 18
+- 06-build-order.md: build steps 0 to 19
 - 07-role-pages.md: structure and texts of the three role pages
 - 08-authentication.md: signup and login rules, cookie, build order of step 3
 - 09-settings.md: what each role can edit, the Settings page, build order of step 4

@@ -1,11 +1,21 @@
 /* Hero only: the parts of the design that Tailwind classes cannot express cleanly. */
 
 .hero {
+  /* Space above the eyebrow and below it; smaller on short screens */
+  --hero-top: clamp(32px, min(5.9vw, 4.5dvh), 112px);
+  --hero-eyebrow-gap: clamp(16px, min(2.5vw, 2.5dvh), 48px);
+  /* Headline size; the picture scales from it. Limited by the width and by the height, so
+     that the headline and the whole picture fit on the first screen: below the navbar
+     (69px), the spacing and the eyebrow line (24px), headline and picture together are
+     3.6 × --title high. */
   --title: clamp(
     84px,
-    18.4vw,
+    min(
+      18.4vw,
+      (100dvh - 69px - var(--hero-top) - var(--hero-eyebrow-gap) - 24px) / 3.6
+    ),
     350px
-  ); /* headline size; the picture scales from it */
+  );
   --planet: max(104vw, 900px); /* diameter of the planet */
 
   background:
@@ -22,17 +32,30 @@
 }
 
 /* Every line gets its own width so that all three end up equally wide.
-   If you change a word, change its font-stretch (75% to 125%) until the lines match. */
+   If you change a word, change its font-stretch (75% to 125%) until the lines match.
+   On desktop the letters are wider, to fill more of the screen's width. */
 .hero-line-1 {
   font-stretch: 90%;
+
+  @variant desktop {
+    font-stretch: 105%;
+  }
 }
 .hero-line-2 {
   font-stretch: 87%;
   text-shadow: 0 3px 10px
     color-mix(in srgb, var(--color-ps-950) 25%, transparent);
+
+  @variant desktop {
+    font-stretch: 97%;
+  }
 }
 .hero-line-3 {
   font-stretch: 75%;
+
+  @variant desktop {
+    font-stretch: 84%;
+  }
 }
 
 /* Dark shadow that falls on the letters */
@@ -108,11 +131,25 @@
 .hero-sparks {
   animation: twinkle 4s ease-in-out infinite;
 }
+/* The fruit and leaves at the sides drift up and down */
+.hero-float,
+.hero-float-slow {
+  animation: float 6s ease-in-out infinite alternate;
+}
+.hero-float-slow {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
 
 @keyframes rise {
   from {
     transform: translateY(8%);
     opacity: 0;
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-14px);
   }
 }
 @keyframes twinkle {
@@ -123,7 +160,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-figure,
-  .hero-sparks {
+  .hero-sparks,
+  .hero-float,
+  .hero-float-slow {
     animation: none;
   }
 }
