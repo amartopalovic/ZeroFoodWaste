@@ -1,3 +1,4 @@
+import { Donation } from '../models/Donation.ts'
 import type { NotificationSwitch, NotificationType } from '@zfw/shared'
 import { isObjectIdOrHexString, type Types } from 'mongoose'
 import {
@@ -319,4 +320,26 @@ async function getName(id: Types.ObjectId | null | undefined) {
 // No second full stop after a name such as "Amar T."
 function sentence(text: string) {
   return text.endsWith('.') ? text : `${text}.`
+}
+
+export async function notifySponsor(item: PackageDocument) {
+  if (!item.sponsorship) return
+  try {
+    const receipt = await Donation.findById(item.sponsorship)
+    if (
+      receipt &&
+      (await User.exists({ _id: receipt.donor, blocked: false }))
+    ) {
+      await Notification.create({
+        user: receipt.donor,
+        package: item._id,
+        type: 'sponsoredPickup',
+        message: sentence(
+          'Your sponsored package was collected: ' + item.title,
+        ),
+      })
+    }
+  } catch (error) {
+    logFailure(error)
+  }
 }

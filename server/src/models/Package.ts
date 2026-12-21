@@ -9,6 +9,7 @@ import { pointSchema } from './pointSchema.ts'
 
 const packageSchema = new Schema(
   {
+    sponsorship: Schema.Types.ObjectId,
     donator: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     title: { type: String, required: true, trim: true },
     description: { type: String, trim: true },

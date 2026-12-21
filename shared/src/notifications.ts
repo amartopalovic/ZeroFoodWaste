@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   'collectYourself',
   'packageOnItsWay',
   'packageDelivered',
+  'sponsoredPickup',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]

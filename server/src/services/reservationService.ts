@@ -21,6 +21,7 @@ import { getSarajevoDay } from '../utils/sarajevoDay.ts'
 import { toPackageAnswer } from '../utils/toPackageAnswer.ts'
 import { toReservationAnswer } from '../utils/toReservationAnswer.ts'
 import {
+  notifySponsor,
   notifyOnItsWay,
   notifyPreparing,
   notifyReady,
@@ -294,7 +295,9 @@ export async function confirmPickup(
     { status: changed.status },
   )
   if (changed.status === 'inDelivery') await notifyOnItsWay(changed)
-  return getPackage(reservation.package.toString())
+  const item = await getPackage(reservation.package.toString())
+  await notifySponsor(item)
+  return item
 }
 
 function isWaiting({ status }: ReservationDocument) {

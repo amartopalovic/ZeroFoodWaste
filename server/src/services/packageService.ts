@@ -75,11 +75,17 @@ export async function editPackage(
 ) {
   const item = await getPackage(id)
   requireOwnerOrAdmin(user, item)
+  if (item.sponsorship)
+    throw new AppError(409, 'Sponsored packages cannot be edited.')
 
   // The status is checked in the same step as the change, so a package that is reserved at
   // this very moment is not edited.
   const edited = await Package.findOneAndUpdate(
-    user.role === 'admin' ? { _id: id } : { _id: id, status: 'announced' },
+    {
+      _id: id,
+      sponsorship: null,
+      ...(user.role !== 'admin' && { status: 'announced' }),
+    },
     {
       $set: { ...details, ...(description && { description }) },
       ...(description === '' && { $unset: { description: 1 } }),

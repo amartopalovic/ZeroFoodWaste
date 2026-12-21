@@ -1,3 +1,4 @@
+import donationRoutes from './routes/donationRoutes.ts'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
@@ -18,6 +19,7 @@ app.use(helmet())
 app.use(express.json())
 app.use(cookieParser())
 
+app.use('/api/donations', donationRoutes)
 app.use('/api/health', healthRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)

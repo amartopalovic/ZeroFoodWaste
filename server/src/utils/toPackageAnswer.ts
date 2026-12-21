@@ -10,6 +10,7 @@ export function toPackageAnswer(item: PackageDocument) {
     title: item.title,
     description: item.description,
     category: item.category,
+    sponsored: item.sponsorship ? true : undefined,
     priceType: item.priceType,
     price: item.price,
     pickupUntil: item.pickupUntil,
