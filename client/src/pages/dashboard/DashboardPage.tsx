@@ -1,10 +1,10 @@
-import VolunteerVerification from './VolunteerVerification.tsx'
 import { useCurrentUser } from '../../hooks/useAuth.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import AdminDashboard from './admin/AdminDashboard.tsx'
 import AnnounceSection from './AnnounceSection.tsx'
 import CollectedCount from './CollectedCount.tsx'
 import DeliveredCount from './DeliveredCount.tsx'
+import VolunteerVerification from './VolunteerVerification.tsx'
 import YourDeliveriesSection from './YourDeliveriesSection.tsx'
 import YourPackagesSection from './YourPackagesSection.tsx'
 import YourReservationsSection from './YourReservationsSection.tsx'
@@ -34,12 +34,10 @@ function DashboardPage() {
       ) : user.role === 'volunteer' ? (
         <>
           <VolunteerVerification user={user} />
-          {user.verification === 'verified' && (
-            <>
-              <DeliveredCount />
-              <YourDeliveriesSection />
-            </>
-          )}
+          {user.verification === 'verified' && <DeliveredCount />}
+          <YourDeliveriesSection
+            isVerified={user.verification === 'verified'}
+          />
         </>
       ) : (
         <AdminDashboard />

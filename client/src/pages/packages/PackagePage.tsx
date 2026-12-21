@@ -1,4 +1,3 @@
-import { directions } from '../../utils/distance.ts'
 import { type FocusEvent, lazy, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { linkStyle } from '../../components/ui/linkStyle.ts'
@@ -22,6 +21,7 @@ import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
 import { isActiveReservation } from '../../hooks/useReservations.ts'
 import { ApiError } from '../../utils/api.ts'
+import { directions } from '../../utils/distance.ts'
 import {
   categoryLabels,
   formatDeadline,
@@ -62,14 +62,17 @@ const deliverySteps: ProgressStatus[] = [
 function PackagePage() {
   const { id = '' } = useParams()
   const { user } = useCurrentUser()
-  const isVolunteer =
-    user?.role === 'volunteer' && user.verification === 'verified'
+  const isVolunteer = user?.role === 'volunteer'
+  // Without the verification, a volunteer gets no requests, and of their own deliveries
+  // only a package they already collected, so that they can deliver it (18).
+  const isVerified = isVolunteer && user.verification === 'verified'
   const packageQuery = usePackage(id)
-  const openQuery = useOpenDeliveries(isVolunteer)
+  const openQuery = useOpenDeliveries(isVerified)
   const myQuery = useMyDeliveries(isVolunteer)
   const item = packageQuery.data
   // A volunteer's page depends on their deliveries, so it waits for them as well.
-  const isLoaded = item && (!isVolunteer || (openQuery.data && myQuery.data))
+  const isLoaded =
+    item && (!isVolunteer || ((!isVerified || openQuery.data) && myQuery.data))
   const failed = [packageQuery, openQuery, myQuery].filter(({ error }) => error)
   const error = failed[0]?.error
   const isUnknown =
@@ -118,7 +121,7 @@ function PackagePage() {
               key={item.id}
               item={item}
               user={user}
-              requests={isVolunteer ? openQuery.data : undefined}
+              requests={isVerified ? openQuery.data : undefined}
               deliveries={isVolunteer ? myQuery.data : undefined}
             />
           )}
@@ -142,7 +145,8 @@ function PackageDetails({
   requests = [],
   deliveries = [],
 }: PackageDetailsProps) {
-  const isVolunteer =
+  // Only a verified volunteer can accept a request (18).
+  const isVerified =
     user.role === 'volunteer' && user.verification === 'verified'
   const isOfThisPackage = (delivery: Delivery) =>
     delivery.package.id === loadedItem.id
@@ -264,7 +268,7 @@ function PackageDetails({
           />
         )}
 
-        {isVolunteer && !ownDelivery && (
+        {isVerified && !ownDelivery && (
           <AcceptDelivery
             request={request}
             active={activeDelivery}

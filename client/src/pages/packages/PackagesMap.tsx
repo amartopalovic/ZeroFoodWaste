@@ -50,7 +50,7 @@ function PackagesMap({
           pathOptions={{
             fillOpacity: 1,
             weight: 4,
-            className: 'stroke-white fill-blue-600',
+            className: 'stroke-ps-50 fill-position',
           }}
         >
           <Tooltip permanent direction="top">

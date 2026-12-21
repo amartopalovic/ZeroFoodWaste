@@ -1,7 +1,14 @@
-import { useEffect, useState, useRef, type ReactNode } from 'react'
 import type { Pin } from '@zfw/shared'
-import type { Business } from './groupPackages.ts'
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react'
+import { useNavigate } from 'react-router'
 import { formatPrice } from '../../utils/packageText.ts'
+import type { Business } from './groupPackages.ts'
 
 type Position = { lat: number; lng: number }
 type Bounds = { extend: (point: Position) => void }
@@ -57,6 +64,9 @@ export default function GooglePickupMap({
   origin?: Pin
   fallback: ReactNode
 }) {
+  const navigate = useNavigate()
+  // Opens a package without loading the site again, like the app's own links
+  const openPackage = useEffectEvent((path: string) => void navigate(path))
   const mapView = useRef<MapView | null>(null)
   const element = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
@@ -103,8 +113,8 @@ export default function GooglePickupMap({
           })
           const badge = document.createElement('span')
           badge.className =
-            'block rounded-full border-2 border-white px-3 py-2 font-bold shadow-lg ' +
-            (content ? 'bg-ps-500 text-ps-950' : 'bg-blue-700 text-white')
+            'block rounded-full border-2 border-ps-50 px-3 py-2 font-bold shadow-lg ' +
+            (content ? 'bg-ps-500 text-ps-950' : 'bg-position text-ps-50')
           badge.textContent = label
           marker.append(badge)
           if (content)
@@ -132,7 +142,21 @@ export default function GooglePickupMap({
             for (const { item, count } of business.groups) {
               const link = document.createElement('a')
               link.className = 'underline'
-              link.href = '/packages/' + encodeURIComponent(item.id)
+              const path = '/packages/' + encodeURIComponent(item.id)
+              link.href = path
+              // A middle click or a key held down still opens it as the browser does.
+              link.addEventListener('click', (event) => {
+                if (
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return
+                event.preventDefault()
+                openPackage(path)
+              })
               link.textContent =
                 item.title + ' · ' + formatPrice(item) + ' × ' + count
               content.append(link)

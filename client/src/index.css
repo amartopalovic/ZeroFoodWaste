@@ -27,6 +27,9 @@
   /* Only for error text, the border of a field with an error, buttons for actions that
      cannot be undone, and the tag of a blocked user */
   --color-danger: #ff5c5c;
+
+  /* Only for "you are here" on the maps, with a ring and text in ps-50 */
+  --color-position: #2563eb;
 }
 
 @layer base {

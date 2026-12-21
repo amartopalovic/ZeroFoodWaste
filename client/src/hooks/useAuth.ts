@@ -13,6 +13,7 @@ import type {
   ResetPasswordData,
   Role,
   SignupData,
+  VerificationStatus,
 } from '@zfw/shared'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
@@ -22,7 +23,8 @@ export type User = {
   id: string
   name: string
   email: string
-  verification?: import('@zfw/shared').VerificationStatus
+  // Only for a volunteer
+  verification?: VerificationStatus
   role: Role
   businessName?: string
   recipientType?: RecipientType
@@ -33,7 +35,7 @@ export type User = {
   pickupPin?: Pin
   deliveryAddress?: string
   deliveryPin?: Pin
-  // Both switches of the user's role. The admin has none.
+  // The switches of the user's role. The admin has none.
   notificationPreferences?: NotificationPreferences
 }
 

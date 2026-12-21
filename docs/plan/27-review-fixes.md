@@ -42,7 +42,8 @@ review found.
   donator, the recipient and the volunteer. Its wording, approved on 2026-12-21:
   "Sponsored packages" with the hint "When a package you sponsored is collected."
 - **Decision 5**: the server refuses a sponsorship by the admin, and the Donate page
-  shows the admin no "Sponsor" buttons. The admin still sees every receipt.
+  does not show the admin the "Sponsor a meal" part. The admin still sees the fund and
+  every receipt.
 - **Decision 6**: only `demo-data` sets the status. A volunteer who signs up still
   starts unverified.
 
@@ -56,8 +57,17 @@ approved.
   bodies with `validateBody`.
 - **Confirmations**: the browser's `window.confirm` boxes in the announce form and in
   the verification review are replaced by the in-page questions the app already uses.
+  Their texts (approved 2026-12-21):
+  - "Replace the saved template for Bread bag?" with "Yes, replace" and "Keep it"
+  - "Delete the template for Bread bag?" with "Yes, delete" and "Keep it"
+  - "Have you checked the photo ID of Amar T. in person and confirmed their account
+    amar@example.com?" with "Yes, approve" and "Not yet"
+  - "Suspend Amar T.? Deliveries they have not collected yet will be open again. A
+    package they already collected can still be delivered." with "Yes, suspend" and
+    "Keep"
 - **Colours**: the "your position" marker uses theme colours, not hard-coded blue and
-  white.
+  white. One theme colour named `position` (#2563eb, a blue) is only for "you are
+  here" on the maps, with its ring and text in ps-50 (approved 2026-12-21).
 - **Small client fixes**: no `<main>` inside the one of Layout on the Donate page; the
   signup link on Donate and the links in the Google map's box do not reload the page.
 - **The name lock**: an admin who edits the name of a pending or verified volunteer does
@@ -88,6 +98,6 @@ approved.
 | 18.1 | Server: sponsoring by the admin is refused; the sponsor's notification with its switch, which Settings shows at once; the missing sponsorship tests. Built and reviewed on 2026-12-21 |
 | 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests. Built and reviewed on 2026-12-21 |
 | 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests. Built and reviewed on 2026-12-21 |
-| 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor" buttons for the admin; the delivery of a volunteer who is no longer verified |
+| 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor a meal" for the admin; the delivery of a volunteer who is no longer verified. Built and reviewed on 2026-12-21, not yet checked in a browser |
 | 18.5 | The launchers for Windows and macOS, and what they need |
 | 18.6 | CLAUDE.md, the README and `client/.env.example` |

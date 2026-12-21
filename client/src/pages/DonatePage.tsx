@@ -1,17 +1,18 @@
-import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  DELIVERY_CREDIT,
   type Contribution,
+  DELIVERY_CREDIT,
   type DonationSummary,
 } from '@zfw/shared'
-import { useAvailablePackages, autoRefresh } from '../hooks/usePackages.ts'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Button from '../components/ui/Button.tsx'
+import FormError from '../components/ui/FormError.tsx'
 import { useCurrentUser } from '../hooks/useAuth.ts'
+import { autoRefresh, useAvailablePackages } from '../hooks/usePackages.ts'
 import { usePageTitle } from '../hooks/usePageTitle.ts'
 import { api } from '../utils/api.ts'
 import { formatFullDate } from '../utils/packageText.ts'
-import Button from '../components/ui/Button.tsx'
-import FormError from '../components/ui/FormError.tsx'
 
 const km = (amount: number) => (amount / 100).toFixed(2) + ' KM'
 const heading = 'text-2xl font-extrabold mb-3'
@@ -55,14 +56,15 @@ export default function DonatePage() {
         </article>
       </div>
       New here?{' '}
-      <a className="text-ps-300 underline" href="/signup?returnTo=%2Fdonate">
+      <Link className="text-ps-300 underline" to="/signup?returnTo=%2Fdonate">
         Create an account
-      </a>
+      </Link>
     </section>
   )
 }
 function DonationDashboard() {
   const { user } = useCurrentUser()
+  const isAdmin = user?.role === 'admin'
   const cache = useQueryClient()
   const packages = useAvailablePackages()
   const meals = packages.data?.filter((p) => p.priceType === 'symbolic')
@@ -97,7 +99,7 @@ function DonationDashboard() {
       0,
     ) ?? 0
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-12">
+    <div className="mx-auto max-w-[1200px] px-4 py-12">
       <p className="mb-3 font-bold text-ps-300">Donate · Simulation only</p>
       <h1 className="text-5xl font-black font-stretch-85%">Pay it forward</h1>
       <p className="mt-4 mb-10 max-w-2xl text-lg text-ps-100">
@@ -105,50 +107,53 @@ function DonationDashboard() {
         money changes hands. Your name stays private.
       </p>
       <div className="grid items-start gap-10 lg:grid-cols-[1.6fr_1fr]">
-        <section>
-          <h2 className={heading}>Sponsor a meal</h2>
-          <p className="mb-4 text-ps-200">
-            Choose an available package. If it expires or is cancelled before
-            pickup, your simulated payment is refunded.
-          </p>
-          {packages.isPending && 'Loading meals…'}
-          <FormError message={packages.error?.message} />
-          {meals?.length === 0 && (
-            <p className="border-y border-ps-800 py-6">
-              No paid packages available right now.
+        {/* The admin cannot sponsor a package (27). */}
+        {!isAdmin && (
+          <section>
+            <h2 className={heading}>Sponsor a meal</h2>
+            <p className="mb-4 text-ps-200">
+              Choose an available package. If it expires or is cancelled before
+              pickup, your simulated payment is refunded.
             </p>
-          )}
-          {meals?.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-4 border-t border-ps-800 py-5"
-            >
-              <div>
-                <h3 className="text-xl font-bold">{p.title}</h3>
-                <p className="text-ps-200">
-                  {p.businessName} · Pickup by {formatFullDate(p.pickupUntil)}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                disabled={payment.isPending}
-                onClick={() => {
-                  payment.reset()
-                  setCheckout({
-                    title: p.title + ' · ' + p.businessName,
-                    order: {
-                      kind: 'meal',
-                      packageId: p.id,
-                      amount: Math.round(p.price * 100),
-                    },
-                  })
-                }}
+            {packages.isPending && 'Loading meals…'}
+            <FormError message={packages.error?.message} />
+            {meals?.length === 0 && (
+              <p className="border-y border-ps-800 py-6">
+                No paid packages available right now.
+              </p>
+            )}
+            {meals?.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-4 border-t border-ps-800 py-5"
               >
-                Sponsor · {p.price.toFixed(2)} KM
-              </Button>
-            </div>
-          ))}
-        </section>
+                <div>
+                  <h3 className="text-xl font-bold">{p.title}</h3>
+                  <p className="text-ps-200">
+                    {p.businessName} · Pickup by {formatFullDate(p.pickupUntil)}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  disabled={payment.isPending}
+                  onClick={() => {
+                    payment.reset()
+                    setCheckout({
+                      title: p.title + ' · ' + p.businessName,
+                      order: {
+                        kind: 'meal',
+                        packageId: p.id,
+                        amount: Math.round(p.price * 100),
+                      },
+                    })
+                  }}
+                >
+                  Sponsor · {p.price.toFixed(2)} KM
+                </Button>
+              </div>
+            ))}
+          </section>
+        )}
         <section
           id="fund"
           className="rounded-2xl border border-ps-800 bg-ps-900/30 p-6"
@@ -233,7 +238,7 @@ function DonationDashboard() {
             if (payment.isPending) e.preventDefault()
             else setCheckout(undefined)
           }}
-          className="m-auto w-[min(92vw,440px)] rounded-2xl border border-ps-700 bg-ps-950 p-7 text-ps-50 backdrop:bg-black/75"
+          className="m-auto w-[min(92vw,440px)] rounded-2xl border border-ps-700 bg-ps-950 p-7 text-ps-50 backdrop:bg-ps-950/75"
           aria-label="Review donation"
         >
           <h2 className={heading}>{checkout.title}</h2>
@@ -264,8 +269,7 @@ function DonationDashboard() {
       )}
       <section className="mt-10 border-t border-ps-800 pt-8">
         <h2 className={heading}>
-          {user?.role === 'admin' ? 'All contributions' : 'Your impact'} ·{' '}
-          {km(total)}
+          {isAdmin ? 'All contributions' : 'Your impact'} · {km(total)}
         </h2>
         <FormError
           message={
@@ -295,6 +299,6 @@ function DonationDashboard() {
           </div>
         ))}
       </section>
-    </main>
+    </div>
   )
 }
