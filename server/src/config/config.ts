@@ -57,6 +57,9 @@ const variables = z.object({
       error: 'must be an address that starts with http:// or https://',
     }),
   ),
+  // The client's key for the Google map, which its build puts in the website. The server only
+  // needs to know whether it is set.
+  VITE_GOOGLE_MAPS_API_KEY: optional(z.string()),
   // Only the create-admin script needs these, and it checks them itself.
   ADMIN_NAME: z.string().optional(),
   ADMIN_EMAIL: z.string().optional(),
@@ -99,6 +102,8 @@ export const config = {
     /\/+$/,
     '',
   ),
+  // Whether the website may load Google Maps
+  googleMaps: result.data.VITE_GOOGLE_MAPS_API_KEY !== undefined,
   // Undefined when the mail settings are not set
   mail:
     SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASSWORD && MAIL_FROM

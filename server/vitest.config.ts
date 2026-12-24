@@ -13,6 +13,7 @@ export default defineConfig({
       SMTP_USER: '',
       SMTP_PASSWORD: '',
       MAIL_FROM: '',
+      VITE_GOOGLE_MAPS_API_KEY: '',
     },
     globalSetup: './tests/setup/globalSetup.ts',
     setupFiles: ['./tests/setup/database.ts', './tests/setup/loginLimit.ts'],
