@@ -13,7 +13,6 @@ import Logo from '../ui/Logo.tsx'
 import NotificationBell from './NotificationBell.tsx'
 
 const visitorLinks = [
-  { label: 'Donate', to: '/donate' },
   { label: 'How it works', to: '/#how' },
   { label: 'For businesses', to: '/for-businesses' },
   { label: 'For organizations', to: '/for-organizations' },
@@ -21,7 +20,6 @@ const visitorLinks = [
 
 const userLinks = [
   { label: 'Packages', to: '/packages' },
-  { label: 'Donate', to: '/donate' },
   { label: 'Dashboard', to: '/dashboard' },
   { label: 'Settings', to: '/settings' },
 ]
@@ -68,16 +66,9 @@ function Navbar() {
       className="relative z-10 border-b border-ps-900 bg-ps-950 leading-[normal]"
     >
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-7 px-4 max-desktop:gap-3">
-        <Logo to={user ? '/packages' : '/'} onClick={closeMenu} />
-        {/* At 870px and below, the bell stays in the bar, next to the Menu button. */}
+        <Logo onClick={closeMenu} />
+        {/* At 980px and below, the bell stays in the bar, next to the Menu button. */}
         <div className="ml-auto flex shrink-0 items-center gap-3 max-desktop:gap-2 navbar:hidden">
-          <Link
-            to="/donate"
-            className="text-sm font-bold text-ps-300"
-            onClick={closeMenu}
-          >
-            Donate
-          </Link>
           {hasBell && <NotificationBell onClick={closeMenu} />}
           <button
             ref={menuButton}
@@ -101,11 +92,7 @@ function Navbar() {
               key={to}
               to={to}
               onClick={closeMenu}
-              className={
-                to === '/donate'
-                  ? 'font-bold text-ps-300 max-navbar:hidden'
-                  : 'hover:text-ps-200'
-              }
+              className="shrink-0 hover:text-ps-200"
             >
               {label}
             </Link>
@@ -117,7 +104,7 @@ function Navbar() {
                 variant="ghost"
                 size="small"
                 onClick={closeMenu}
-                className={`ml-auto max-navbar:ml-0 ${panelButton}`}
+                className={`ml-auto shrink-0 max-navbar:ml-0 ${panelButton}`}
               >
                 Log in
               </Button>
@@ -125,7 +112,7 @@ function Navbar() {
                 to="/signup"
                 size="small"
                 onClick={closeMenu}
-                className={panelButton}
+                className={`shrink-0 ${panelButton}`}
               >
                 Sign up
               </Button>
@@ -163,6 +150,16 @@ function Navbar() {
                 Log out
               </Button>
             </>
+          )}
+          {(isLoggedOut || user) && (
+            <Button
+              to="/donate"
+              size="small"
+              onClick={closeMenu}
+              className={`shrink-0 ${panelButton}`}
+            >
+              Donate
+            </Button>
           )}
         </nav>
       </div>

@@ -11,7 +11,7 @@ function CardList({
   return (
     <ul
       ref={ref}
-      className="grid grid-cols-3 gap-5 max-navbar:grid-cols-2 max-desktop:grid-cols-1"
+      className="grid grid-cols-3 gap-5 max-cards:grid-cols-2 max-desktop:grid-cols-1"
     >
       {children}
     </ul>

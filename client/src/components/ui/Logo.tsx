@@ -1,14 +1,13 @@
 import { Link } from 'react-router'
 
 type LogoProps = {
-  to?: string
   onClick?: () => void
 }
 
-function Logo({ to = '/', onClick }: LogoProps) {
+function Logo({ onClick }: LogoProps) {
   return (
     <Link
-      to={to}
+      to="/"
       onClick={onClick}
       aria-label="Zero Food Waste, home"
       className="flex min-w-0 items-center gap-2.5"
