@@ -45,7 +45,17 @@ export async function markAllAsRead(user: UserDocument) {
   await Notification.updateMany({ user: user._id, read: false }, { read: true })
 }
 
-// When the user deletes their account
+// Someone else's notification counts as one that does not exist.
+export async function deleteNotification(user: UserDocument, id: string) {
+  const { deletedCount } = isObjectIdOrHexString(id)
+    ? await Notification.deleteOne({ _id: id, user: user._id })
+    : { deletedCount: 0 }
+  if (deletedCount === 0) {
+    throw new AppError(404, 'This notification does not exist.')
+  }
+}
+
+// Every one, when the user asks for it or deletes their account
 export async function deleteNotificationsOf(user: UserDocument) {
   await Notification.deleteMany({ user: user._id })
 }

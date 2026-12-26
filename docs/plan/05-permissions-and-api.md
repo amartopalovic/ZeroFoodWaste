@@ -3,7 +3,7 @@
 Status: permissions and API both approved by Amar on 2026-12-16. Delivery additions
 (giving up a delivery) approved on 2026-12-17, see 12. Verification, donations
 and templates were added in steps 13 to 15 and accepted on 2026-12-21, with the changes
-of 27.
+of 27. Deleting notifications was approved and built on 2026-12-26 (step 21).
 
 ## Approved decisions (permissions)
 1. A recipient may take one package per donator per day (on top of one active
@@ -34,7 +34,7 @@ of 27.
 | Accept a delivery (one active at a time) | – | – | – | verified |
 | Give up an accepted delivery (until the package is collected) | – | – | – | own, verified |
 | Set Delivered | – | – | – | own, also after losing the verification |
-| Read own notifications, change preferences | yes | yes | yes | yes |
+| Read and delete own notifications, change preferences | yes | yes | yes | yes |
 | Edit own profile, change password, delete own account | yes | yes | yes | yes |
 | Block / unblock users, edit any profile | yes | – | – | – |
 | See statistics | yes | – | – | – |
@@ -101,6 +101,8 @@ message with the matching HTTP status code.
 | GET `/api/notifications` | Own notifications | Logged in |
 | PATCH `/api/notifications/:id/read` | Mark one as read | Logged in |
 | PATCH `/api/notifications/read-all` | Mark all as read | Logged in |
+| DELETE `/api/notifications/:id` | Delete one own notification (step 21) | Logged in |
+| DELETE `/api/notifications` | Delete all own notifications (step 21) | Logged in |
 
 ### Admin
 | Method and path | What it does | Who |

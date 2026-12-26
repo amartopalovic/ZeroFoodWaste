@@ -1,4 +1,5 @@
 import FormError from '../../components/ui/FormError.tsx'
+import QuestionButton from '../../components/ui/QuestionButton.tsx'
 import type { Package } from '../../hooks/usePackages.ts'
 import {
   canCollect,
@@ -9,7 +10,6 @@ import { formatPrice, getDeliveryPayment } from '../../utils/packageText.ts'
 import BigPickupCode from './BigPickupCode.tsx'
 import DetailsBox from './DetailsBox.tsx'
 import PhoneLine from './PhoneLine.tsx'
-import QuestionButton from './QuestionButton.tsx'
 
 type YourReservationProps = {
   item: Package

@@ -7,6 +7,8 @@ build.
 Changed on 2026-12-21: only verified volunteers are told about new requests (18), and
 the sponsor's notification with its own switch was added (19, 27).
 
+Changed on 2026-12-26: a user can delete their notifications (built in step 21.2, see 29).
+
 ## Approved decisions
 1. **Which events notify whom**:
    | Who | Is told when |
@@ -20,7 +22,10 @@ the sponsor's notification with its own switch was added (19, 27).
    one, the same for every role except the admin, for the sponsor's notification.
 3. **Marking as read**: clicking a notification marks it read and opens its package. A
    "Mark all as read" button clears the rest.
-4. **How many are kept**: all stay in the database, and the list shows the newest 50.
+4. **How many are kept**: all stay in the database until the user deletes them, and the
+   list shows the newest 50.
+5. **Deleting** (2026-12-26): every user can delete one notification or all of theirs.
+   Only "Delete all" asks first.
 
 Already decided elsewhere: notifications are shown only inside the app, with no emails;
 a bell in the navbar opens the list at `/notifications`; Settings has a Notifications
@@ -123,6 +128,27 @@ as the recipient and "Emir K." as the volunteer.
   read. Loading text: "Loading notifications…". When the list is full, a line below it
   says "Showing your newest 50 notifications."
 - Times are shown in the visitor's own time zone, in the 24-hour form.
+
+## Deleting notifications (step 21.2), approved 2026-12-26
+- **One**: a "Delete" button at the right of every row, read or unread. One click
+  deletes it, without a question and without opening the package.
+- **All**: a "Delete all" button at the top, next to "Mark all as read", shown while the
+  list has notifications. It asks "Delete all your notifications?" with "Yes, delete"
+  and "Keep them", in the place of the button.
+
+### Details
+- "Delete all" deletes every notification of the user, also the unread ones and those
+  older than the newest 50.
+- Deleting is permanent. It removes only the user's own copy: other people told about
+  the same event keep theirs, and the package or reservation does not change.
+- The bell's number follows at once. When more than 50 exist, the next older one enters
+  the list.
+- Routes: `DELETE /api/notifications/:id` and `DELETE /api/notifications`, both answer
+  204. Someone else's notification answers 404, like marking as read.
+- A row leaves the list when the server has confirmed it. If it fails, the row stays and
+  an error shows.
+- The keyboard then goes to the next notification, or to the page's title when none is
+  left.
 
 ## The Notifications section in Settings (step 8.3)
 The switches and their names were approved on 2026-12-17 (see "Switches" above). The

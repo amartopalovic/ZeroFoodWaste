@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import Button from '../../components/ui/Button.tsx'
-import CancelQuestion from '../../components/ui/CancelQuestion.tsx'
+import Button from './Button.tsx'
+import CancelQuestion from './CancelQuestion.tsx'
 
 type QuestionButtonProps = {
   // The text on the button

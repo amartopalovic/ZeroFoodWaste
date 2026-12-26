@@ -778,10 +778,131 @@ describe('marking as read', () => {
   })
 })
 
+describe('deleting', () => {
+  const countOf = (user: UserDocument) =>
+    Notification.countDocuments({ user: user._id })
+
+  test.each(['donator', 'recipient', 'volunteer', 'admin'] as const)(
+    'a %s can delete one and then all of them',
+    async (role) => {
+      const user = await createUser({ role, recipientType: 'citizen' })
+      const [first] = await createNotifications(user, 3)
+
+      const one = await send(user, 'delete', `/api/notifications/${first?.id}`)
+      expect(one.status).toBe(204)
+      expect(await countOf(user)).toBe(2)
+
+      const all = await send(user, 'delete', '/api/notifications')
+      expect(all.status).toBe(204)
+      expect(await countOf(user)).toBe(0)
+    },
+  )
+
+  test('removes only that one, and the unread number follows', async () => {
+    const user = await createVolunteer()
+    const [read, unread, last] = await createNotifications(user, 3)
+    await Notification.updateOne({ _id: read?._id }, { read: true })
+    const getList = async () => {
+      const { body } = await send(user, 'get', '/api/notifications')
+      return {
+        ids: body.notifications.map(({ id }: { id: string }) => id),
+        unreadCount: body.unreadCount,
+      }
+    }
+
+    await send(user, 'delete', `/api/notifications/${unread?.id}`)
+    expect(await getList()).toEqual({
+      ids: [last?.id, read?.id],
+      unreadCount: 1,
+    })
+
+    await send(user, 'delete', `/api/notifications/${read?.id}`)
+    expect(await getList()).toEqual({ ids: [last?.id], unreadCount: 1 })
+  })
+
+  test("answers 404 for someone else's notification and keeps it", async () => {
+    const other = await createVolunteer()
+    const [notification] = await createNotifications(other, 1)
+
+    for (const user of [
+      await createVolunteer(),
+      await createUser({ role: 'admin' }),
+    ]) {
+      const response = await send(
+        user,
+        'delete',
+        `/api/notifications/${notification?.id}`,
+      )
+      expect(response.status).toBe(404)
+      expect(response.body).toEqual(NOT_FOUND)
+    }
+    expect(await countOf(other)).toBe(1)
+  })
+
+  test.each([UNKNOWN_ID, 'not-an-id'])('answers 404 for %s', async (id) => {
+    const user = await createVolunteer()
+    await createNotifications(user, 1)
+    const response = await send(user, 'delete', `/api/notifications/${id}`)
+
+    expect(response.status).toBe(404)
+    expect(response.body).toEqual(NOT_FOUND)
+    expect(await countOf(user)).toBe(1)
+  })
+
+  test('brings the next older one into a full list', async () => {
+    const user = await createVolunteer()
+    const all = await createNotifications(user, 51)
+    await send(user, 'delete', `/api/notifications/${all[50]?.id}`)
+
+    const { body } = await send(user, 'get', '/api/notifications')
+    expect(body.notifications).toHaveLength(50)
+    expect(body.notifications[49].message).toBe('Notification 1')
+  })
+
+  test("deletes all of the user's, and nobody else's", async () => {
+    const user = await createVolunteer()
+    const other = await createVolunteer()
+    // More than the list shows, and one that was read
+    const all = await createNotifications(user, 55)
+    await Notification.updateOne({ _id: all[0]?._id }, { read: true })
+    await createNotifications(other, 2)
+    const response = await send(user, 'delete', '/api/notifications')
+
+    expect(response.status).toBe(204)
+    expect(await countOf(user)).toBe(0)
+    expect(await countOf(other)).toBe(2)
+  })
+
+  test('deleting all with none answers 204', async () => {
+    const response = await send(
+      await createVolunteer(),
+      'delete',
+      '/api/notifications',
+    )
+
+    expect(response.status).toBe(204)
+  })
+
+  test("leaves the other person's notification of the same event", async () => {
+    const world = await createWorld()
+    await allowed(askForDelivery, world)
+    await Notification.deleteMany()
+    await allowed(accept, world)
+    const { body } = await send(world.donator, 'get', '/api/notifications')
+    const path = `/api/notifications/${body.notifications[0].id}`
+
+    expect((await send(world.donator, 'delete', path)).status).toBe(204)
+    const left = await written(world)
+    expect(left.map((notification) => notification.for)).toEqual(['recipient'])
+  })
+})
+
 test.each([
   ['get', '/api/notifications'],
   ['patch', `/api/notifications/${UNKNOWN_ID}/read`],
   ['patch', '/api/notifications/read-all'],
+  ['delete', `/api/notifications/${UNKNOWN_ID}`],
+  ['delete', '/api/notifications'],
 ] as const)('%s %s answers 401 without a login', async (method, path) => {
   expect((await send(null, method, path)).status).toBe(401)
 })

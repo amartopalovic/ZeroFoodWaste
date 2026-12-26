@@ -2,16 +2,18 @@ import { useLayoutEffect, useRef } from 'react'
 import Button from '../../components/ui/Button.tsx'
 import FormError from '../../components/ui/FormError.tsx'
 import LoadError from '../../components/ui/LoadError.tsx'
+import QuestionButton from '../../components/ui/QuestionButton.tsx'
 import { useKeepFocus } from '../../hooks/useKeepFocus.ts'
 import {
   LIST_LENGTH,
+  useDeleteAllNotifications,
   useMarkAllAsRead,
   useMarkAsRead,
   useNotifications,
 } from '../../hooks/useNotifications.ts'
 import { usePageTitle } from '../../hooks/usePageTitle.ts'
 import { useRetryFocus } from '../../hooks/useRetryFocus.ts'
-import { getListStart } from '../../utils/focus.ts'
+import { focusOnce, getListStart } from '../../utils/focus.ts'
 import NotificationRow from './NotificationRow.tsx'
 
 function NotificationsPage() {
@@ -19,6 +21,7 @@ function NotificationsPage() {
   const { data, error, isFetching, refetch } = useNotifications()
   const markAsRead = useMarkAsRead()
   const markAllAsRead = useMarkAllAsRead()
+  const deleteAll = useDeleteAllNotifications()
   const notifications = data?.notifications ?? []
   const hasUnread = data !== undefined && data.unreadCount > 0
 
@@ -40,6 +43,22 @@ function NotificationsPage() {
     wasPressed.current = false
   }, [hasUnread])
 
+  // A deleted row takes the keyboard with it. It then continues at the row that has taken its
+  // place, at the last one, or at the title when none is left. Not when it has moved on.
+  const deletedIds = useRef(new Set<string>())
+  const shownIds = useRef<string[]>([])
+  useLayoutEffect(() => {
+    if (!data) return
+    const ids = data.notifications.map(({ id }) => id)
+    const place = shownIds.current.findIndex(
+      (id) => deletedIds.current.has(id) && !ids.includes(id),
+    )
+    shownIds.current = ids
+    if (place === -1 || document.activeElement !== document.body) return
+    const rows = listRef.current?.querySelectorAll('li')
+    focusOnce(rows?.[Math.min(place, ids.length - 1)] ?? heading.current)
+  }, [data])
+
   let message = ''
   if (!data) {
     if (!error) message = 'Loading notifications…'
@@ -57,24 +76,45 @@ function NotificationsPage() {
         >
           Notifications
         </h1>
-        {hasUnread && (
-          <Button
-            variant="ghost"
-            size="small"
-            disabled={markAllAsRead.isPending}
-            onClick={() => {
-              wasPressed.current = true
-              markAllAsRead.mutate()
-            }}
-          >
-            Mark all as read
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {hasUnread && (
+            <Button
+              variant="ghost"
+              size="small"
+              disabled={markAllAsRead.isPending}
+              onClick={() => {
+                wasPressed.current = true
+                markAllAsRead.mutate()
+              }}
+            >
+              Mark all as read
+            </Button>
+          )}
+          {notifications.length > 0 && (
+            <QuestionButton
+              label="Delete all"
+              question="Delete all your notifications?"
+              confirmText="Yes, delete"
+              keepText="Keep them"
+              isPending={deleteAll.isPending}
+              onConfirm={() => {
+                for (const { id } of notifications) deletedIds.current.add(id)
+                deleteAll.mutate()
+              }}
+              onKeep={deleteAll.reset}
+            />
+          )}
+        </div>
       </div>
 
       {hasUnread && markAllAsRead.error && (
         <div className="mb-4">
           <FormError message={markAllAsRead.error.message} />
+        </div>
+      )}
+      {notifications.length > 0 && deleteAll.error && (
+        <div className="mb-4">
+          <FormError message={deleteAll.error.message} />
         </div>
       )}
       {error && (
@@ -99,6 +139,7 @@ function NotificationsPage() {
             onOpen={() => {
               if (!notification.read) markAsRead.mutate(notification.id)
             }}
+            onDelete={() => deletedIds.current.add(notification.id)}
           />
         ))}
       </ul>

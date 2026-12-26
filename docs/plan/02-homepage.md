@@ -2,6 +2,7 @@
 
 Status: plan approved by Amar on 2026-12-16. Navbar text style gets its final check on screen.
 The hero's side decorations and headline sizing were added on 2026-12-21 (step 19).
+The navbar's Donate button and the 980px width were approved on 2026-12-26 (step 21, 29).
 Source: `ZeroFoodWaste/landing-hero.html` (plain HTML, one file). The rewritten page must
 look the same as the prototype, plus the approved additions below. It is the visual
 reference for every other page.
@@ -22,7 +23,7 @@ reference for every other page.
   the package and brings it to you."
 - **How it works layout**: the intro on top, then the three steps in one full-width
   row, then the buttons. (The prototype had the intro on the left and two steps on
-  the right.) At 870px and below the steps are in one column, the same point where
+  the right.) At 980px and below the steps are in one column, the same point where
   the navbar switches to the Menu button.
 - **Button text**: every button, large and small, uses the navbar button style:
   semibold, slightly condensed.
@@ -65,14 +66,16 @@ used in the navbar; the icon file stays the favicon.
 
 ## Navbar (approved 2026-12-16)
 - **Contents**: links "How it works", "For businesses", "For organizations", then
-  "Log in" (ghost button) and "Sign up" (primary button). "Reserve a package" leaves
-  the navbar and stays in the How it works buttons.
+  "Log in" (ghost button), "Sign up" (primary button) and, since 2026-12-26, "Donate"
+  (primary button, the last one). "Reserve a package" leaves the navbar and stays in
+  the How it works buttons. In the Menu panel the order is the same.
 - **Text style**: links at 15px, medium weight; buttons at 15px, semibold, slightly
   condensed width to match the headline. Amar confirms or adjusts it on screen after
   it is built.
-- **Menu button** (decided 2026-12-16): the navbar switches to the Menu button at 870px
-  and below, because its content needs about 900px to fit on one line. Everything else
-  on the page, including the logo size, keeps the 720px phone layout.
+- **Menu button** (changed 2026-12-26): the navbar switches to the Menu button at 980px
+  and below, because its content needs about 975px to fit on one line with the Donate
+  button. Everything else on the page, including the logo size, keeps the 720px phone
+  layout.
 
 ## Open points (settled in the page-structure plan)
 - Decided 2026-12-16: "Log in" leads to `/login`, "Sign up" to `/signup`; "Reserve a

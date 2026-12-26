@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query'
 import type { NotificationType } from '@zfw/shared'
 import { useMatch } from 'react-router'
-import { api } from '../utils/api.ts'
+import { api, ApiError } from '../utils/api.ts'
 import { autoRefresh, REFRESH_INTERVAL_MS } from './usePackages.ts'
 
 export type Notification = {
@@ -96,6 +96,62 @@ export function useMarkAllAsRead() {
   return useMutation<void, Error>({
     mutationFn: () => api('/notifications/read-all', { method: 'PATCH' }),
     onSettled: refresh,
+    networkMode: 'always',
+  })
+}
+
+// What a deletion has left shows at once in the list and on the bell. The list from the server
+// then follows, with the older ones that were not in it before.
+function useShowDeleted() {
+  const queryClient = useQueryClient()
+  const refresh = useRefreshNotifications()
+
+  return async (getRest: (list: NotificationList) => NotificationList) => {
+    // An answer that was already on its way must not bring the deleted ones back.
+    await queryClient.cancelQueries({ queryKey: listOptions.queryKey })
+    queryClient.setQueryData(
+      listOptions.queryKey,
+      (list) => list && getRest(list),
+    )
+    void refresh()
+  }
+}
+
+// One that no longer exists on the server counts as deleted.
+export function useDeleteNotification(id: string) {
+  const showDeleted = useShowDeleted()
+
+  return useMutation<void, Error>({
+    mutationFn: async () => {
+      try {
+        await api(`/notifications/${id}`, { method: 'DELETE' })
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404)) throw error
+      }
+    },
+    onSuccess: () =>
+      showDeleted(({ notifications, unreadCount }) => {
+        const deleted = notifications.find(
+          (notification) => notification.id === id,
+        )
+        return {
+          notifications: notifications.filter(
+            (notification) => notification !== deleted,
+          ),
+          unreadCount: deleted?.read === false ? unreadCount - 1 : unreadCount,
+        }
+      }),
+    networkMode: 'always',
+  })
+}
+
+// Also those that are not in the list
+export function useDeleteAllNotifications() {
+  const showDeleted = useShowDeleted()
+
+  return useMutation<void, Error>({
+    mutationFn: () => api('/notifications', { method: 'DELETE' }),
+    onSuccess: () => showDeleted(() => ({ notifications: [], unreadCount: 0 })),
     networkMode: 'always',
   })
 }

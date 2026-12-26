@@ -94,10 +94,13 @@ as admin, the admin is created by a setup script (03); a blocked user cannot log
 
 ## Logged-in navbar and protected pages (approved 2026-12-16)
 - **Navbar when logged in**: the links Packages, Dashboard and Settings, then the
-  user's name and a "Log out" button, all visible in a row. No dropdown menu. On
-  narrow screens the same items are in the Menu panel.
+  user's name, a "Log out" button and, since 2026-12-26, a solid orange "Donate" button
+  as the last item (29), all visible in a row. No dropdown menu. On narrow screens the
+  same items are in the Menu panel.
 - **Marketing links** ("How it works", "For businesses", "For organizations") are
-  hidden when logged in, and the logo leads to `/packages`.
+  hidden when logged in.
+- **The logo** leads to the homepage for everyone (changed 2026-12-26; before, it led a
+  logged-in user to `/packages`).
 - **Homepage** stays visible to a logged-in user who opens it.
 - **Footer**: the "Log in" link is hidden when logged in.
 - **Protected pages**: a logged-out visitor is sent to `/login` and, after logging in,
