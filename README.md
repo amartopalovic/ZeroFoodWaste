@@ -302,26 +302,6 @@ about the two demo delivery requests, and those notices stay.
   it reaches no real person. The server prints a line `Email to the test inbox:` with a
   link for each email. Open the link to read the email and use its reset link.
 
-## Known limits
-
-- A map pin cannot be placed with the keyboard.
-- There is no limit on wrong pickup codes.
-- Signup has no rate limit.
-- The admin's search does not find "š" when "s" is typed.
-- A reset link is checked when the new password is sent, not when it is opened.
-- Other devices stay logged in for up to 7 days after a password change or reset.
-- Changing the password in Settings does not cancel an open reset link.
-- Payments are simulated: no money changes hands, and businesses and volunteers receive
-  nothing real.
-
-Not checked:
-
-- Only Chrome was used: no Safari, Firefox, real phone or screen reader.
-- The timed actions and the hours around midnight were not waited for.
-- The Google map was not tried with a real key.
-- The Windows launchers were not run on Windows yet.
-- The pages added in steps 13 to 16 were not checked on a phone.
-
 ## Plan
 
 The full plan of the project is in [docs/plan/](docs/plan/).

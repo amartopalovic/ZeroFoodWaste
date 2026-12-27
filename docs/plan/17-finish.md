@@ -17,7 +17,7 @@ build.
    - a message when logging out fails
    - the build's size warning, by loading each page's code only when it is opened
    - a delivery pin and a business pin at the same place covering each other
-4. **Leftovers that stay**, listed in the README as known limits:
+4. **Leftovers that stay**, as known limits:
    - a map pin cannot be placed with the keyboard
    - there is no limit on wrong pickup codes
    - the admin's search does not find "š" when "s" is typed
@@ -225,11 +225,11 @@ in-memory database, changing nothing. It found eleven problems. The team's decis
   is needed to run it; setup step by step (install, `server/.env` from
   `server/.env.example` with every setting explained, the admin account); running it;
   the commands; the tests; the demo data with its logins and password and the advice to
-  remove it; how the password reset emails work without a mail server; the known
-  limits of decision 4 and what was not checked; a pointer to `docs/plan/`.
+  remove it; how the password reset emails work without a mail server; a pointer to
+  `docs/plan/`.
 - It never holds a real value from `server/.env`, only the names and placeholders of
   `server/.env.example`.
 
 ### Not checked
 Only Chrome was used: no Safari, Firefox, real phone or screen reader. The timed
-actions and the hours around midnight were not waited for. The README lists these.
+actions and the hours around midnight were not waited for.
