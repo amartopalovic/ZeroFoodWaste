@@ -171,11 +171,3 @@ follows the pages that exist.
   is refused with "Enter a pickup deadline."
 - **After "Yes, remove"** the keyboard goes to "View" of the next row, or to the chosen
   filter button when the list is empty.
-
-## Build order inside step 11
-| Prompt | Builds |
-|---|---|
-| 11.1 | Server: the users list, editing a user, blocking and unblocking, with tests |
-| 11.2 | Server: the packages list, removing a package and the statistics, with tests |
-| 11.3 | Client: the three tabs, the Statistics tab and the Users tab |
-| 11.4 | Client: the Packages tab |

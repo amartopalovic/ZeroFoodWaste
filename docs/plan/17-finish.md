@@ -233,14 +233,3 @@ in-memory database, changing nothing. It found eleven problems. The team's decis
 ### Not checked
 Only Chrome was used: no Safari, Firefox, real phone or screen reader. The timed
 actions and the hours around midnight were not waited for. The README lists these.
-
-## Build order inside step 12
-| Prompt | Builds |
-|---|---|
-| 12.1 | Client: the not-found page and the message when logging out fails |
-| 12.2 | Client: each page's code loads when it is opened; pins at the same place |
-| 12.3 | Server: the demo data script and the command that removes it, with tests |
-| 12.4 | A check of every page: loading, empty and error states, phone layout |
-| 12.5 | Client: the failed login check, the waits, the connection messages, the strip |
-| 12.6 | Client: the keyboard fixes and the long user name |
-| 12.7 | The README |

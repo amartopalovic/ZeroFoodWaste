@@ -1,7 +1,7 @@
 # 29 — Navbar changes and deleting notifications (step 21)
 
 Status: decisions 1 to 6 approved by the team on 2026-12-26. 21.1 and 21.2 are built and
-reviewed. The build order below tracks each prompt.
+reviewed.
 
 ## Approved decisions
 1. **Donate is a solid orange button**, the same as "Sign up". For visitors it stands
@@ -31,12 +31,6 @@ reviewed. The build order below tracks each prompt.
 ## Project folder
 The current project, with every step so far, is the folder "Zero Food Waste V1" on
 a team member's Mac (confirmed by the team on 2026-12-26). Step 21 is built there.
-
-## Build order inside step 21
-| Prompt | Builds | State |
-|---|---|---|
-| 21.1 | Client: the Donate button, the logo and the width of the Menu button | Built, reviewed and committed on 2026-12-26 (d3561c1) |
-| 21.2 | Server and client: deleting one notification and all of them, with tests | Built and reviewed on 2026-12-26 |
 
 ## Review of 21.2
 - All criteria are met. `QuestionButton` moved from `pages/packages/` to

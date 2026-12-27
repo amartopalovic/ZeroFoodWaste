@@ -142,11 +142,3 @@ collecting and delivery, is step 7: in step 6 every reservation is collected in 
   Status part. It has no buttons for the steps or the code.
 - The donator never gets the pickup code from the server; they type what the recipient
   tells them.
-
-## Build order inside step 6
-| Prompt | Builds |
-|---|---|
-| 6.1 | Server: reserving with the limits, cancelling, the pickup code, the status changes, with tests |
-| 6.2 | Client: "Reserve" on the package's page, the pickup code and "Cancel reservation" |
-| 6.3 | Client: the recipient's dashboard with their reservations and history |
-| 6.4 | Client: the donator's side, with "Preparing", "Ready" and confirming the pickup code |

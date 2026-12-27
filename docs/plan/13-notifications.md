@@ -169,10 +169,3 @@ rest follows the Settings page as it is (09).
   | "New delivery requests" | "When someone asks for a delivery." |
   | "Updates on my deliveries" | "When the package of your delivery is ready or the delivery is cancelled." |
   | "Sponsored packages" | "When a package you sponsored is collected." |
-
-## Build order inside step 8
-| Prompt | Builds |
-|---|---|
-| 8.1 | Server: the Notification model, writing a notification at each event, the three routes and the preferences, with tests |
-| 8.2 | Client: the bell with the number of unread notifications, and the notifications page |
-| 8.3 | Client: the Notifications section in Settings |

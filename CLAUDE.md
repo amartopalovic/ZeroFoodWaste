@@ -19,17 +19,16 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 05-permissions-and-api.md: who can do what, all API endpoints
 - 06-build-order.md: build steps 0 to 19
 - 07-role-pages.md: structure and texts of the three role pages
-- 08-authentication.md: signup and login rules, cookie, build order of step 3
-- 09-settings.md: what each role can edit, the Settings page, build order of step 4
-- 10-packages.md: package fields and rules, the main page, build order of step 5
-- 11-reservations.md: reservation rules, who sees what, build order of step 6
-- 12-delivery.md: delivery rules, who sees what, build order of step 7
-- 13-notifications.md: who is told what, the texts, the switches, build order of step 8
-- 14-timed-actions.md: expiry, the 10-minute notice, build order of step 9
-- 15-password-reset.md: reset rules, the email, the two pages, build order of step 10
-- 16-admin.md: the admin's rules, lists, texts, build order of step 11
-- 17-finish.md: the not-found page, demo data, leftovers, README, build order of
-  step 12
+- 08-authentication.md: signup and login rules, cookie
+- 09-settings.md: what each role can edit, the Settings page
+- 10-packages.md: package fields and rules, the main page
+- 11-reservations.md: reservation rules, who sees what
+- 12-delivery.md: delivery rules, who sees what
+- 13-notifications.md: who is told what, the texts, the switches
+- 14-timed-actions.md: expiry, the 10-minute notice
+- 15-password-reset.md: reset rules, the email, the two pages
+- 16-admin.md: the admin's rules, lists, texts
+- 17-finish.md: the not-found page, demo data, leftovers, README
 - 18-volunteer-verification.md: the admin's in-person check before a volunteer
   delivers, built as step 13
 - 19-meal-sponsorship.md: sponsoring a package through a simulated payment, built as
@@ -46,8 +45,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 25-public-donate.md: the Donate page for visitors, built as step 14
 - 26-local-demo-data.md: the extra accounts and meals of the local database, built
   as step 17
-- 27-review-fixes.md: the decisions and fixes after the review of steps 13 to 17,
-  build order of step 18
+- 27-review-fixes.md: the decisions and fixes after the review of steps 13 to 17
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

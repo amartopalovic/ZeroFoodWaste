@@ -91,10 +91,3 @@ Sections, top to bottom, each with its own Save button:
 - Page title: "Settings".
 - The "Delete my account" button is outlined in the error red. This is the one use of
   that colour outside error messages.
-
-## Build order inside step 4
-| Prompt | Builds |
-|---|---|
-| 4.1 | Server: edit profile, change password, delete account, with tests |
-| 4.2 | Client: the Settings page with those forms, without the maps |
-| 4.3 | Client: the map for the pickup pin and the delivery pin |

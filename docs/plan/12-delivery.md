@@ -220,12 +220,3 @@ notifications in step 8.
 - When the volunteer's account no longer exists, the texts with a name are left out.
 - On the package's page the text stands below "Reserved by ...", for the owner and the
   admin.
-
-## Build order inside step 7
-| Prompt | Builds |
-|---|---|
-| 7.1 | Server: the choice of delivery, open requests, accepting, giving up, In delivery and Delivered, with tests |
-| 7.2 | Client: the recipient chooses collect or delivery, and sees the volunteer |
-| 7.3 | Client: the volunteer finds requests on the main page, and accepts and follows a delivery on the package's page |
-| 7.4 | Client: the volunteer's dashboard, with the active delivery and the history |
-| 7.5 | Client: the donator's side of a delivery |

@@ -1,8 +1,8 @@
 # 27 — Fixes after the review of steps 13 to 17 (step 18)
 
 Status: decisions 1 to 8 approved by the team on 2026-12-21. The points under "Open
-points" are not decided. The build order is the working order; every prompt is approved
-on its own. All six prompts of step 18 were built and reviewed on 2026-12-21.
+points" are not decided. Every prompt is approved on its own. All six prompts of step 18
+were built and reviewed on 2026-12-21.
 
 ## What happened
 Steps 13 to 17 (documents 18 to 26) were built by the team in a copy of the project. On
@@ -95,13 +95,3 @@ approved.
 2. **The Windows launchers** were written on a Mac in step 18.5 and have not been run
    on Windows yet (24).
 3. **The client changes of step 18.4** have not been checked in a browser yet.
-
-## Build order inside step 18
-| Prompt | Builds |
-|---|---|
-| 18.1 | Server: sponsoring by the admin is refused; the sponsor's notification with its switch, which Settings shows at once; the missing sponsorship tests. Built and reviewed on 2026-12-21 |
-| 18.2 | Server: finishing a collected delivery without the verification; the verified demo volunteer; the admin's name-lock message; the missing verification tests. Built and reviewed on 2026-12-21 |
-| 18.3 | Server and client: the answers and the validation of templates, donations and the verification review; the missing fund and template tests. Built and reviewed on 2026-12-21 |
-| 18.4 | Client: the in-page questions; the theme colours; the small client fixes; no "Sponsor a meal" for the admin; the delivery of a volunteer who is no longer verified. Built and reviewed on 2026-12-21, not yet checked in a browser |
-| 18.5 | The launchers for Windows and macOS, and what they need. Built and reviewed on 2026-12-21; the Windows files are not yet run on Windows |
-| 18.6 | CLAUDE.md, the README and `client/.env.example`. Built and reviewed on 2026-12-21 |

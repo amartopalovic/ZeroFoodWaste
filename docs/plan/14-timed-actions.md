@@ -57,9 +57,3 @@ notifications (13).
   recipient's dashboard, and an expired delivery under Finished as "Expired" on the
   volunteer's. The package's page shows "The pickup deadline has passed.", as for every
   expired package.
-
-## Build order inside step 9
-| Prompt | Builds |
-|---|---|
-| 9.1 | Server: the timer, expiry, the 10-minute notice, and deleting a user's notifications with their account, with tests |
-| 9.2 | Client: expired reservations and deliveries shown as finished |

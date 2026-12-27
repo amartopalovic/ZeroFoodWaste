@@ -75,9 +75,3 @@ sent with Nodemailer (01); the password rule of signup (08).
   one."
 - Both pages are public and look like the login page. A logged-in user who opens them
   is sent to the main page, as on the login page.
-
-## Build order inside step 10
-| Prompt | Builds |
-|---|---|
-| 10.1 | Server: asking for a link, the email, setting the new password, with tests |
-| 10.2 | Client: the two pages and the link on the login page |

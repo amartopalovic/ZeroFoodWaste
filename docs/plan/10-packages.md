@@ -161,11 +161,3 @@ Set by the server, not by the donator:
     "Close".
   - Empty texts: Active "You have no active packages."; Finished "Nothing here yet."
   - The list checks for changes every 15 seconds.
-
-## Build order inside step 5
-| Prompt | Builds |
-|---|---|
-| 5.1 | Server: Package model, posting, listing, details, editing and cancelling, with tests |
-| 5.2 | Client: the main page with the map and the list |
-| 5.3 | Client: the package details page with the status bar |
-| 5.4 | Client: the donator's dashboard, with the form to post packages and their own list |
