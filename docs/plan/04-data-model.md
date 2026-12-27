@@ -1,6 +1,6 @@
 # 04 — Data model
 
-Status: approved by Amar on 2026-12-16. Field names are a naming detail and may be
+Status: approved by the team on 2026-12-16. Field names are a naming detail and may be
 adjusted during the build; collections, relations and rules are not changed without
 approval.
 

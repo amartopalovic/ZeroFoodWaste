@@ -1,16 +1,15 @@
 # 27 — Fixes after the review of steps 13 to 17 (step 18)
 
-Status: decisions 1 to 8 approved by Amar on 2026-12-21. The points under "Open points"
-are not decided. The build order is the working order; every prompt is approved on its
-own. All six prompts of step 18 were built and reviewed on 2026-12-21.
+Status: decisions 1 to 8 approved by the team on 2026-12-21. The points under "Open
+points" are not decided. The build order is the working order; every prompt is approved
+on its own. All six prompts of step 18 were built and reviewed on 2026-12-21.
 
 ## What happened
-Steps 13 to 17 (documents 18 to 26) were built by a colleague in a copy of the project,
-without this Project. On 2026-12-21 the work was reviewed here and by Claude Code: lint,
-type check, the client build and all 828 tests in 20 files pass. It is committed as
-built, as Steps 13.1 to 17.1, on top of Step 12.8. The checks ran on the final state
-only, so the commits in between were not checked one by one. Step 18 fixes what the
-review found.
+Steps 13 to 17 (documents 18 to 26) were built by the team in a copy of the project. On
+2026-12-21 the work was reviewed here and by Claude Code: lint, type check, the client
+build and all 828 tests in 20 files pass. It is committed as built, as Steps 13.1 to
+17.1, on top of Step 12.8. The checks ran on the final state only, so the commits in
+between were not checked one by one. Step 18 fixes what the review found.
 
 ## Approved decisions
 | # | Subject | Decision |

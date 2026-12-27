@@ -1,6 +1,6 @@
 # 15 — Password reset
 
-Status: decisions approved by Amar on 2026-12-17. The "Details" sections hold
+Status: decisions approved by the team on 2026-12-17. The "Details" sections hold
 implementation details that follow from the decisions and may be adjusted during the
 build.
 

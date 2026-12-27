@@ -1,6 +1,6 @@
 # 05 — Permissions and API
 
-Status: permissions and API both approved by Amar on 2026-12-16. Delivery additions
+Status: permissions and API both approved by the team on 2026-12-16. Delivery additions
 (giving up a delivery) approved on 2026-12-17, see 12. Verification, donations
 and templates were added in steps 13 to 15 and accepted on 2026-12-21, with the changes
 of 27. Deleting notifications was approved and built on 2026-12-26 (step 21).

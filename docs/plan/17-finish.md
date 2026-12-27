@@ -1,6 +1,6 @@
 # 17 — The finish (step 12)
 
-Status: decisions approved by Amar on 2026-12-17. The "Details" sections hold
+Status: decisions approved by the team on 2026-12-17. The "Details" sections hold
 implementation details that follow from the decisions and may be adjusted during the
 build.
 
@@ -8,10 +8,10 @@ build.
 1. **An unknown address** shows a page with the heading "Page not found", the line
    "This page does not exist." and a button "Go to the homepage". It replaces the
    "coming soon" page.
-2. **The demo data script**: Amar runs it himself, on his own database, shortly before
-   the demo, because packages expire two hours after their pickup deadline. It creates
-   six businesses around Sarajevo with map pins, two recipients, one volunteer and
-   about eight packages for today. All of them are marked as demo accounts with one
+2. **The demo data script**: a team member runs it, on their own database, shortly
+   before the demo, because packages expire two hours after their pickup deadline. It
+   creates six businesses around Sarajevo with map pins, two recipients, one volunteer
+   and about eight packages for today. All of them are marked as demo accounts with one
    shared password, and a second command removes them again.
 3. **Leftovers that step 12 fixes**:
    - a message when logging out fails
@@ -78,7 +78,7 @@ script (06).
    delivered, so that the dashboards and the statistics are not empty.
 
 ### Details
-- **Commands**, run by Amar in the server folder like `npm run create-admin`:
+- **Commands**, run by a team member in the server folder like `npm run create-admin`:
   `npm run demo-data` and `npm run remove-demo-data`. They use the database of
   `server/.env`. Claude Code never runs them on that database.
 - **Accounts** (the user's name, then what belongs to it):
@@ -136,7 +136,7 @@ script (06).
 
 ## The check of every page (step 12.4) and its fixes, approved 2026-12-17
 Claude Code checked every page for every role at 390, 768 and 1280 px against an
-in-memory database, changing nothing. It found eleven problems. Amar's decisions:
+in-memory database, changing nothing. It found eleven problems. The team's decisions:
 1. **All eleven are fixed.**
 2. **When the login check fails**, the page shows the error's message, such as
    "Something went wrong. Try again in a moment.", with "Try again" in the page's

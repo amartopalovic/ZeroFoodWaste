@@ -1,7 +1,7 @@
 # 22 — Reusable meal templates
 
-Status: built by a colleague as step 15, outside this Project. Reviewed on
-2026-12-21 and accepted by Amar the same day, with the changes written in 27.
+Status: built by the team as step 15. Reviewed on 2026-12-21 and accepted by the team
+the same day, with the changes written in 27.
 
 ## How it works
 

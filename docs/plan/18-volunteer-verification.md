@@ -1,7 +1,7 @@
 # 18 — Volunteer verification
 
-Status: built by a colleague as step 13, outside this Project. Reviewed on
-2026-12-21 and accepted by Amar the same day, with the changes written in 27.
+Status: built by the team as step 13. Reviewed on 2026-12-21 and accepted by the team
+the same day, with the changes written in 27.
 
 ## Purpose
 
@@ -32,8 +32,8 @@ in-person identity check can use these features.
   an ID automatically or perform a background check.
 - Suspension reopens waiting deliveries, changes the code, and notifies the
   recipient. A collected package stays assigned, and the volunteer can still see
-  that one delivery and mark it delivered, so that it is not stuck (decided by Amar on
-  2026-12-21, built in step 18.2). Everything else stays blocked until approved again.
+  that one delivery and mark it delivered, so that it is not stuck (decided by the team
+  on 2026-12-21, built in step 18.2). Everything else stays blocked until approved again.
 - The server checks access on each new request. An open volunteer page checks
   status every 30 seconds while active. Previously seen information cannot be
   recalled. Refresh the admin user list to see new requests.

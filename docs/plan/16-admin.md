@@ -1,6 +1,6 @@
 # 16 — The admin's dashboard
 
-Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
+Status: decisions approved by the team on 2026-12-17. The "Details" section holds
 implementation details that follow from the decisions and may be adjusted during the
 build.
 
@@ -68,8 +68,8 @@ administrator." (08); the admin account is created by a script and cannot delete
 - **Editing a user**: the name and the phone, for a donator also the business name, the
   closing time and the address text, for an organization also its name, with the rules
   of Settings. Not the map pins, not the notification switches, and not a recipient's
-  delivery address, which the admin does not see either (chosen by Amar during the
-  build of step 11.1).
+  delivery address, which the admin does not see either (chosen by the team during
+  the build of step 11.1).
 - **Removing a package**: an open package is cancelled first with the texts of a
   cancellation by the admin, then the package and its reservations are deleted. A
   package In delivery is refused.

@@ -1,6 +1,6 @@
 # 07 — Role pages (For businesses, For organizations, For volunteers)
 
-Status: structure and texts approved by Amar on 2026-12-16. Step 1 of "For volunteers"
+Status: structure and texts approved by the team on 2026-12-16. Step 1 of "For volunteers"
 was changed in step 13 and accepted on 2026-12-21 (18).
 
 Three short public pages, each explaining the platform to one kind of user and ending

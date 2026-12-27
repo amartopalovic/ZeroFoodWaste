@@ -1,6 +1,6 @@
 # 11 — Reservations
 
-Status: decisions approved by Amar on 2026-12-17 (decision 5 confirmed by building it
+Status: decisions approved by the team on 2026-12-17 (decision 5 confirmed by building it
 as written). The "Details" sections hold implementation details that follow from the
 decisions and may be adjusted during the build.
 

@@ -1,8 +1,9 @@
 # 02 — Homepage (rewrite of the prototype)
 
-Status: plan approved by Amar on 2026-12-16. Navbar text style gets its final check on screen.
-The hero's side decorations and headline sizing were added on 2026-12-21 (step 19).
-The navbar's Donate button and the 980px width were approved on 2026-12-26 (step 21, 29).
+Status: plan approved by the team on 2026-12-16. Navbar text style gets its final check
+on screen. The hero's side decorations and headline sizing were added on 2026-12-21
+(step 19). The navbar's Donate button and the 980px width were approved on 2026-12-26
+(step 21, 29).
 Source: `ZeroFoodWaste/landing-hero.html` (plain HTML, one file). The rewritten page must
 look the same as the prototype, plus the approved additions below. It is the visual
 reference for every other page.
@@ -29,7 +30,8 @@ reference for every other page.
   semibold, slightly condensed.
 - **"Become a volunteer" button** next to "Reserve a package" and "Announce a package".
 - **Login and signup buttons in the navbar.**
-- **Better-looking navbar button text** (Amar: the current button font does not look good).
+- **Better-looking navbar button text** (the team: the current button font does not
+  look good).
 - **Side decorations** (2026-12-21): fruit, leaves and sparks drawn at both sides of the
   headline, on desktop only, in the style of the bag. They drift slowly up and down,
   stand still with reduced motion, and are hidden from screen readers.
@@ -70,8 +72,8 @@ used in the navbar; the icon file stays the favicon.
   (primary button, the last one). "Reserve a package" leaves the navbar and stays in
   the How it works buttons. In the Menu panel the order is the same.
 - **Text style**: links at 15px, medium weight; buttons at 15px, semibold, slightly
-  condensed width to match the headline. Amar confirms or adjusts it on screen after
-  it is built.
+  condensed width to match the headline. The team confirms or adjusts it on screen
+  after it is built.
 - **Menu button** (changed 2026-12-26): the navbar switches to the Menu button at 980px
   and below, because its content needs about 975px to fit on one line with the Donate
   button. Everything else on the page, including the logo size, keeps the 720px phone

@@ -1,7 +1,7 @@
 # 26 — Local demo accounts and meals
 
-Status: built by a colleague as step 17, outside this Project. Reviewed on
-2026-12-21 and accepted by Amar the same day, with the changes written in 27.
+Status: built by the team as step 17. Reviewed on 2026-12-21 and accepted by the team
+the same day, with the changes written in 27.
 
 Created three local test accounts through signup in V1 updated. The volunteer
 starts unverified for review testing. The organization and citizen are recipients.

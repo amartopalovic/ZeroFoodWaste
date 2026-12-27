@@ -1,6 +1,6 @@
 # 12 — Delivery
 
-Status: decisions 1–9 approved by Amar on 2026-12-17. The three rules about a package
+Status: decisions 1–9 approved by the team on 2026-12-17. The three rules about a package
 In delivery (cancelling, a second reservation, deleting an account) were confirmed by
 building step 7.1 as written. The "Details" section holds implementation details that
 follow from the decisions and may be adjusted during the build.
@@ -182,8 +182,8 @@ notifications in step 8.
 - The address and the phone numbers are shown when they exist.
 - **A delivery that was cancelled** while the volunteer had it: when the package itself
   was cancelled, the page shows "This package was cancelled." When the recipient
-  cancelled their reservation, it shows "This delivery was cancelled." (chosen by Amar
-  during the build of step 7.3).
+  cancelled their reservation, it shows "This delivery was cancelled." (chosen by the
+  team during the build of step 7.3).
 - **Look**: a request's pin is dark with a light house. On the package's page the label
   "Pickup" is above its pin and "Deliver to" below its pin, so both can be read when
   the places are close. "Yes, delivered" is a filled orange button; "Yes, give up" has

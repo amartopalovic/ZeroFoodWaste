@@ -1,6 +1,6 @@
 # 13 — Notifications
 
-Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
+Status: decisions approved by the team on 2026-12-17. The "Details" section holds
 implementation details that follow from the decisions and may be adjusted during the
 build.
 
@@ -97,11 +97,11 @@ as the recipient and "Emir K." as the volunteer.
 - A notification that cannot be written never undoes the action that caused it.
 - **A late cancellation**: when the recipient cancels after the pickup deadline, the
   donator's text ends after "... cancelled their reservation of Bread bag." without
-  "It is available again.", because the package has expired (chosen by Amar during the
-  build of step 8.1).
+  "It is available again.", because the package has expired (chosen by the team during
+  the build of step 8.1).
 - A text never ends in two full stops after a name such as "Amar T.".
-- **Deleting an account** deletes that user's notifications with it (approved by Amar
-  on 2026-12-17, built with the server part of step 9).
+- **Deleting an account** deletes that user's notifications with it (approved by the
+  team on 2026-12-17, built with the server part of step 9).
 - **Names in the code**: the switches are `packageReservations` and `packageDeliveries`
   (donator), `reservationUpdates` and `deliveryUpdates` (recipient), `deliveryRequests`
   and `acceptedDeliveries` (volunteer), and `sponsoredPackages` for all three (step

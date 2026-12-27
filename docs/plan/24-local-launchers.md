@@ -1,9 +1,9 @@
 # 24 — Local launchers for Windows and macOS
 
-Status: built by a colleague as step 17, outside this Project. Reviewed on 2026-12-21.
-Amar decided the same day that the launchers for both systems stay, because the team
-works on Windows and on macOS (27). Step 18.5 added the Windows files, removed the need
-for a folder outside the repository and explained the launchers in the README.
+Status: built by the team as step 17. Reviewed on 2026-12-21. The team decided the same
+day that the launchers for both systems stay, because the team works on Windows and on
+macOS (27). Step 18.5 added the Windows files, removed the need for a folder outside the
+repository and explained the launchers in the README.
 
 ## Usage
 - **macOS**: double-click `Start ZeroFoodWaste.command`.
@@ -47,9 +47,9 @@ Enter in the Start window.
   formatted with Prettier.
 
 ## Checks
-- By the colleague: started and stopped twice with automatic browser opening disabled,
+- By the team: started and stopped twice with automatic browser opening disabled,
   with HTTP 200, a connected database and a clean exit on each run.
-- In step 18.5, on Amar's Mac without a `runtime` folder: the launcher started with the
-  tests' MongoDB (8.3.16) on the existing `LocalData/`, `/api/health` answered 200 with
-  a connected database through the site and the API, and Stop ended it cleanly with the
-  three ports free again.
+- In step 18.5, on a team member's Mac without a `runtime` folder: the launcher started
+  with the tests' MongoDB (8.3.16) on the existing `LocalData/`, `/api/health` answered
+  200 with a connected database through the site and the API, and Stop ended it cleanly
+  with the three ports free again.

@@ -1,7 +1,7 @@
 # 19 — Meal sponsorship
 
-Status: built by a colleague as step 14, outside this Project. Reviewed on
-2026-12-21 and accepted by Amar the same day, with the changes written in 27.
+Status: built by the team as step 14. Reviewed on 2026-12-21 and accepted by the team
+the same day, with the changes written in 27.
 
 ## How it works
 

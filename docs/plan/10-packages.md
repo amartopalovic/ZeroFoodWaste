@@ -1,6 +1,6 @@
 # 10 — Packages and the main page
 
-Status: decisions approved by Amar on 2026-12-16. The "Details" sections hold
+Status: decisions approved by the team on 2026-12-16. The "Details" sections hold
 implementation details that follow from them and may be adjusted during the build.
 
 ## Approved decisions

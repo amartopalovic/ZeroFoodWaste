@@ -1,6 +1,6 @@
 # 14 — Timed actions
 
-Status: decisions approved by Amar on 2026-12-17. The "Details" section holds
+Status: decisions approved by the team on 2026-12-17. The "Details" section holds
 implementation details that follow from the decisions and may be adjusted during the
 build.
 

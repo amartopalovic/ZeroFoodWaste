@@ -1,6 +1,6 @@
 # 08 — Authentication
 
-Status: decisions approved by Amar on 2026-12-16. The "Details" section holds
+Status: decisions approved by the team on 2026-12-16. The "Details" section holds
 implementation details that follow from them and may be adjusted during the build.
 
 ## Approved decisions

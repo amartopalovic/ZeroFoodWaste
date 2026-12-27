@@ -1,7 +1,8 @@
 # 03 — Pages and features
 
-Status: decisions below approved by Amar on 2026-12-16. The page map and status flow are
-the working draft Amar accepted the same day; items under "Open points" are not decided.
+Status: decisions below approved by the team on 2026-12-16. The page map and status flow
+are the working draft the team accepted the same day; items under "Open points" are not
+decided.
 Decisions 3 and 4 were extended on 2026-12-21, when the Donate page, volunteer
 verification, meal templates and nearby meals were accepted (18 to 23, 25).
 

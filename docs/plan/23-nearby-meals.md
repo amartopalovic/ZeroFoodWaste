@@ -1,7 +1,7 @@
 # 23 — Nearby meals and Google Maps
 
-Status: built by a colleague as step 16, outside this Project. Reviewed on
-2026-12-21 and accepted by Amar the same day, with the changes written in 27.
+Status: built by the team as step 16. Reviewed on 2026-12-21 and accepted by the team
+the same day, with the changes written in 27.
 
 ## Finding food
 
@@ -27,7 +27,7 @@ the haversine formula, independent of walking or driving routes.
 
 ## Map configuration
 
-Google Maps was approved as a service by Amar on 2026-12-21 (27). The two variables
+Google Maps was approved as a service by the team on 2026-12-21 (27). The two variables
 below are added to `client/.env.example` in step 18.6.
 
 Google Maps directions work without a site API key. The embedded pickup map

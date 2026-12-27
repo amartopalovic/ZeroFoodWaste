@@ -1,11 +1,11 @@
 # 06 — Build order
 
-Status: approved by Amar on 2026-12-16. There is no time pressure: every step is built,
-nothing is dropped. All thirteen steps, 0 to 12, were built and reviewed by 2026-12-18.
-Steps 13 to 17 were built by a colleague outside this Project, reviewed on 2026-12-21
-and committed as built. Step 18 fixes what the review found (27).
-Step 19 brought the finished hero of the homepage over from Amar's own folder (02).
-The details of each step are in the other plan documents.
+Status: approved by the team on 2026-12-16. There is no time pressure: every step is
+built, nothing is dropped. All thirteen steps, 0 to 12, were built and reviewed by
+2026-12-18. Steps 13 to 17 were built by the team, reviewed on 2026-12-21 and committed
+as built. Step 18 fixes what the review found (27). Step 19 brought the finished hero of
+the homepage over from a team member's own folder (02). The details of each step are in
+the other plan documents.
 
 Each step is built through several small Claude Code prompts (one prompt = one small,
 testable step) and reviewed here before the next one starts.
@@ -44,4 +44,4 @@ testable step) and reviewed here before the next one starts.
 - Notifications and timed actions come after the events they react to exist.
 
 ## Working rhythm
-- After each step Amar approves: a git commit, pushed to the private GitHub repo.
+- After each step the team approves: a git commit, pushed to the private GitHub repo.

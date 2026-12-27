@@ -1,6 +1,6 @@
 # 29 — Navbar changes and deleting notifications (step 21)
 
-Status: decisions 1 to 6 approved by Amar on 2026-12-26. 21.1 and 21.2 are built and
+Status: decisions 1 to 6 approved by the team on 2026-12-26. 21.1 and 21.2 are built and
 reviewed. The build order below tracks each prompt.
 
 ## Approved decisions
@@ -30,7 +30,7 @@ reviewed. The build order below tracks each prompt.
 
 ## Project folder
 The current project, with every step so far, is the folder "Zero Food Waste V1" on
-Amar's Mac (confirmed by Amar on 2026-12-26). Step 21 is built there.
+a team member's Mac (confirmed by the team on 2026-12-26). Step 21 is built there.
 
 ## Build order inside step 21
 | Prompt | Builds | State |
@@ -43,8 +43,8 @@ Amar's Mac (confirmed by Amar on 2026-12-26). Step 21 is built there.
   `components/ui/`, because a second page uses it now, as the folder rule says (01).
 - Not checked: Safari, Firefox, real phones, a real screen reader, and the moved
   question button on the volunteer's delivery page.
-- Known and left as it is (decided by Amar on 2026-12-26): with a fast server, an
-  accidental double-click on "Delete" also deletes the next notification, because the
+- Known and left as it is (decided by the team on 2026-12-26): with a fast server,
+  an accidental double-click on "Delete" also deletes the next notification, because the
   rows move up under the pointer.
 
 ## Review of 21.1
