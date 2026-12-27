@@ -225,6 +225,21 @@ an email either.
 
 On 27 December 2026, all 941 tests in 22 files passed.
 
+## Postman collection
+
+[ZeroFoodWaste.postman_collection.json](docs/postman/ZeroFoodWaste.postman_collection.json)
+has the main API requests, not all of them. To use it:
+
+1. Start the website with the [local launcher](#local-launchers).
+2. Import the file into Postman. The collection variable `baseUrl` is already set to
+   `http://127.0.0.1:3018/api`.
+3. Send the requests one by one. Copy the id of a new package into the collection
+   variable `packageId`, and the id of a new reservation into `reservationId`.
+
+The login token is kept in a cookie, so no Bearer token is needed.
+
+Use the collection only with the local database, not with the live site.
+
 ## Demo data
 
 To show the website with some life in it, run this in the `server/` folder:

@@ -1,0 +1,1521 @@
+{
+  "info": {
+    "_postman_id": "408f3b02-7dac-46bd-a77c-c165c1fa44aa",
+    "name": "ZeroFoodWaste",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "61079165",
+    "_collection_link": "https://go.postman.co/collection/61079165-408f3b02-7dac-46bd-a77c-c165c1fa44aa?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Donator",
+      "item": [
+        {
+          "name": "DonatorLogin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"business1@demo.zerofoodwaste.test\",\n    \"password\": \"DemoPass2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in as a business. The login token (JWT) is saved in a cookie."
+          },
+          "response": []
+        },
+        {
+          "name": "DonatorPackage",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"New Bread\",\n  \"category\": \"bakery\",\n  \"priceType\": \"free\",\n  \"count\": 1,\n  \"pickupUntil\": \"2026-12-27T20:00:00+01:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "packages"
+              ]
+            },
+            "description": "Creates a new package with a title, category, price and pickup time. Donator only."
+          },
+          "response": [
+            {
+              "name": "DonatorPackage",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Fresh Bread\",\n  \"category\": \"bakery\",\n  \"priceType\": \"free\",\n  \"count\": 1,\n  \"pickupUntil\": \"2026-12-27T20:00:00+01:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "packages"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "391"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"187-2uxMPJJKlpdrhSyAcrrBuX2Om+s\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:49:18 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"packages\": [\n    {\n      \"id\": \"6b31256eee93ebf01b9b6beb\",\n      \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n      \"title\": \"Fresh Bread\",\n      \"category\": \"bakery\",\n      \"priceType\": \"free\",\n      \"price\": 0,\n      \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n      \"status\": \"announced\",\n      \"businessName\": \"Demo Pekara Baščaršija\",\n      \"address\": \"Baščaršija, Sarajevo\",\n      \"pickupPin\": {\n        \"latitude\": 43.8594,\n        \"longitude\": 18.4311\n      },\n      \"createdAt\": \"2026-12-27T14:49:18.436Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "MarkPackageStatus",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ready\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/packages/{{packageId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "packages",
+                "{{packageId}}",
+                "status"
+              ]
+            },
+            "description": "Changes a reserved package to \"preparing\" or \"ready\". Only the business that owns it."
+          },
+          "response": [
+            {
+              "name": "MarkPackageStatus",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"ready\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/packages/{{packageId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "packages",
+                    "{{packageId}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "486"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"1e6-NW/uG1EY3N7vC0hsO9YhNHU5jhk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:55:25 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"package\": {\n    \"id\": \"6b31256eee93ebf01b9b6beb\",\n    \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n    \"title\": \"Fresh Bread\",\n    \"category\": \"bakery\",\n    \"priceType\": \"free\",\n    \"price\": 0,\n    \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n    \"status\": \"ready\",\n    \"businessName\": \"Demo Pekara Baščaršija\",\n    \"address\": \"Baščaršija, Sarajevo\",\n    \"pickupPin\": {\n      \"latitude\": 43.8594,\n      \"longitude\": 18.4311\n    },\n    \"createdAt\": \"2026-12-27T14:49:18.436Z\",\n    \"reservation\": {\n      \"id\": \"6b312614ee93ebf01b9b6bec\",\n      \"method\": \"collect\",\n      \"recipientName\": \"Demo Recipient 3\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "ConfirmPickup",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupCode\": \"2276\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/confirm-pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "confirm-pickup"
+              ]
+            },
+            "description": "Confirms the pickup with the recipient's 4-digit code. Only the business that owns the package."
+          },
+          "response": [
+            {
+              "name": "New Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pickupCode\": \"2276\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/reservations/{{reservationId}}/confirm-pickup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reservations",
+                    "{{reservationId}}",
+                    "confirm-pickup"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "489"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"1e9-eK9JYCh9d1lggoOCkGEv7YDlYPw\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 15:01:36 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"package\": {\n    \"id\": \"6b31256eee93ebf01b9b6beb\",\n    \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n    \"title\": \"Fresh Bread\",\n    \"category\": \"bakery\",\n    \"priceType\": \"free\",\n    \"price\": 0,\n    \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n    \"status\": \"pickedUp\",\n    \"businessName\": \"Demo Pekara Baščaršija\",\n    \"address\": \"Baščaršija, Sarajevo\",\n    \"pickupPin\": {\n      \"latitude\": 43.8594,\n      \"longitude\": 18.4311\n    },\n    \"createdAt\": \"2026-12-27T14:49:18.436Z\",\n    \"reservation\": {\n      \"id\": \"6b312614ee93ebf01b9b6bec\",\n      \"method\": \"collect\",\n      \"recipientName\": \"Demo Recipient 3\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recipient",
+      "item": [
+        {
+          "name": "CollectReservation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"collect\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/packages/{{packageId}}/reservation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "packages",
+                "{{packageId}}",
+                "reservation"
+              ]
+            },
+            "description": "Reserves a package for pickup and returns the pickup code. Only one active reservation at a time."
+          },
+          "response": [
+            {
+              "name": "CollectReservation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"collect\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/packages/{{packageId}}/reservation",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "packages",
+                    "{{packageId}}",
+                    "reservation"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "639"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"27f-v4iMLNjXB9E5N9/5hmywgDsr+XY\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:52:04 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reservation\": {\n    \"id\": \"6b312614ee93ebf01b9b6bec\",\n    \"method\": \"collect\",\n    \"status\": \"reserved\",\n    \"statusHistory\": [\n      {\n        \"status\": \"reserved\",\n        \"at\": \"2026-12-27T14:52:04.417Z\"\n      }\n    ],\n    \"pickupCode\": \"2276\",\n    \"businessPhone\": \"+387 00 000 001\",\n    \"createdAt\": \"2026-12-27T14:52:04.428Z\",\n    \"package\": {\n      \"id\": \"6b31256eee93ebf01b9b6beb\",\n      \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n      \"title\": \"Fresh Bread\",\n      \"category\": \"bakery\",\n      \"priceType\": \"free\",\n      \"price\": 0,\n      \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n      \"status\": \"reserved\",\n      \"businessName\": \"Demo Pekara Baščaršija\",\n      \"address\": \"Baščaršija, Sarajevo\",\n      \"pickupPin\": {\n        \"latitude\": 43.8594,\n        \"longitude\": 18.4311\n      },\n      \"createdAt\": \"2026-12-27T14:49:18.436Z\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "RecipientLogin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recipient3@demo.zerofoodwaste.test\",\n  \"password\": \"DemoPass2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in as a recipient. It replaces the previous login."
+          },
+          "response": []
+        },
+        {
+          "name": "RecipientPackages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "packages"
+              ]
+            },
+            "description": "Returns all packages that can be reserved now. Any logged-in user."
+          },
+          "response": [
+            {
+              "name": "RecipientPackages",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "packages"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1137"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"471-3DDy/YDEBiDhmh9rSuHHX+TYUHM\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:50:02 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"packages\": [\n    {\n      \"id\": \"6b311e65ee93ebf01b9b6be6\",\n      \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n      \"title\": \"Bread bag\",\n      \"category\": \"bakery\",\n      \"priceType\": \"free\",\n      \"price\": 0,\n      \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n      \"status\": \"announced\",\n      \"businessName\": \"Demo Pekara Baščaršija\",\n      \"address\": \"Baščaršija, Sarajevo\",\n      \"pickupPin\": {\n        \"latitude\": 43.8594,\n        \"longitude\": 18.4311\n      },\n      \"createdAt\": \"2026-12-27T14:19:17.220Z\"\n    },\n    {\n      \"id\": \"6b312319ee93ebf01b9b6bea\",\n      \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n      \"title\": \"Bread\",\n      \"category\": \"bakery\",\n      \"priceType\": \"free\",\n      \"price\": 0,\n      \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n      \"status\": \"announced\",\n      \"businessName\": \"Demo Pekara Baščaršija\",\n      \"address\": \"Baščaršija, Sarajevo\",\n      \"pickupPin\": {\n        \"latitude\": 43.8594,\n        \"longitude\": 18.4311\n      },\n      \"createdAt\": \"2026-12-27T14:39:21.928Z\"\n    },\n    {\n      \"id\": \"6b31256eee93ebf01b9b6beb\",\n      \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n      \"title\": \"Fresh Bread\",\n      \"category\": \"bakery\",\n      \"priceType\": \"free\",\n      \"price\": 0,\n      \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n      \"status\": \"announced\",\n      \"businessName\": \"Demo Pekara Baščaršija\",\n      \"address\": \"Baščaršija, Sarajevo\",\n      \"pickupPin\": {\n        \"latitude\": 43.8594,\n        \"longitude\": 18.4311\n      },\n      \"createdAt\": \"2026-12-27T14:49:18.436Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "GetReservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "mine"
+              ]
+            },
+            "description": "Returns the recipient's own reservations, newest first."
+          },
+          "response": [
+            {
+              "name": "GetReservation",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/reservations/mine",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reservations",
+                    "mine"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "669"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"29d-vWsp2EeuDQOL+YViVTOKKsvj9Hs\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:43:02 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reservations\": [\n    {\n      \"id\": \"6b311fb7ee93ebf01b9b6be7\",\n      \"method\": \"collect\",\n      \"status\": \"cancelled\",\n      \"statusHistory\": [\n        {\n          \"status\": \"reserved\",\n          \"at\": \"2026-12-27T14:24:55.407Z\"\n        },\n        {\n          \"status\": \"cancelled\",\n          \"at\": \"2026-12-27T14:30:18.352Z\"\n        }\n      ],\n      \"cancelledBy\": \"recipient\",\n      \"createdAt\": \"2026-12-27T14:24:55.417Z\",\n      \"package\": {\n        \"id\": \"6b311e65ee93ebf01b9b6be6\",\n        \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n        \"title\": \"Bread bag\",\n        \"category\": \"bakery\",\n        \"priceType\": \"free\",\n        \"price\": 0,\n        \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n        \"status\": \"announced\",\n        \"businessName\": \"Demo Pekara Baščaršija\",\n        \"address\": \"Baščaršija, Sarajevo\",\n        \"pickupPin\": {\n          \"latitude\": 43.8594,\n          \"longitude\": 18.4311\n        },\n        \"createdAt\": \"2026-12-27T14:19:17.220Z\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "CancelReservation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancels the recipient's own reservation. Not possible once the package is ready."
+          },
+          "response": [
+            {
+              "name": "CancelReservation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reservations",
+                    "{{reservationId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "58"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"3a-SBGa4RRa7H2tZ9ucDE3N1DFvYW0\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Sun, 27 Dec 2026 14:43:45 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"This reservation can no longer be cancelled.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volunteer",
+      "item": [
+        {
+          "name": "SignUpVolunteer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Volunteer\",\n  \"email\": \"volunteer.test@example.com\",\n  \"password\": \"TestPass2026\",\n  \"role\": \"volunteer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Creates a volunteer account. A new volunteer starts as unverified."
+          },
+          "response": []
+        },
+        {
+          "name": "LoginVolunteer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"volunteer1@demo.zerofoodwaste.test\",\n  \"password\": \"DemoPass2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in as a volunteer who is already verified."
+          },
+          "response": []
+        },
+        {
+          "name": "OpenDeliveries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/deliveries/open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deliveries",
+                "open"
+              ]
+            },
+            "description": "Returns the delivery requests that wait for a volunteer. Only verified volunteers; others get 403."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "HealthCheck",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Checks that the server is running and connected to the database. No login needed."
+      },
+      "response": [
+        {
+          "name": "HealthCheck",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Resource-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Origin-Agent-Cluster",
+              "value": "?1"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-DNS-Prefetch-Control",
+              "value": "off"
+            },
+            {
+              "key": "X-Download-Options",
+              "value": "noopen"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Permitted-Cross-Domain-Policies",
+              "value": "none"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "38"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"26-G5LxOYyjFUYa+WPP6EvZ1P788Mo\""
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 27 Dec 2026 14:12:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": \"ok\",\n  \"database\": \"connected\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "description": "Returns the logged-in user. Without a login it returns 401."
+      },
+      "response": [
+        {
+          "name": "Auth",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Resource-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Origin-Agent-Cluster",
+              "value": "?1"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-DNS-Prefetch-Control",
+              "value": "off"
+            },
+            {
+              "key": "X-Download-Options",
+              "value": "noopen"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Permitted-Cross-Domain-Policies",
+              "value": "none"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "33"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"21-AAQYPB+zFdP5yfhppc+KV/Oj7ZI\""
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 27 Dec 2026 14:13:31 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"You need to log in.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GetAdminUsers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/admin/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "admin",
+            "users"
+          ]
+        },
+        "description": "Returns the list of users. Admin only; any other role gets 403."
+      },
+      "response": [
+        {
+          "name": "GetAdminUsers",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Resource-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Origin-Agent-Cluster",
+              "value": "?1"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-DNS-Prefetch-Control",
+              "value": "off"
+            },
+            {
+              "key": "X-Download-Options",
+              "value": "noopen"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Permitted-Cross-Domain-Policies",
+              "value": "none"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "51"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"33-F7Svi/9ZyNv4QHfFBmgfj7IQGWQ\""
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 27 Dec 2026 14:31:39 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Your role does not allow this action.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "PackageInfo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/packages/{{packageId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "packages",
+            "{{packageId}}"
+          ]
+        },
+        "description": "Returns the details and status of one package. Any logged-in user."
+      },
+      "response": [
+        {
+          "name": "PackageInfo",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/packages/{{packageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "packages",
+                "{{packageId}}"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: https://tile.openstreetmap.org;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Resource-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Origin-Agent-Cluster",
+              "value": "?1"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-DNS-Prefetch-Control",
+              "value": "off"
+            },
+            {
+              "key": "X-Download-Options",
+              "value": "noopen"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Permitted-Cross-Domain-Policies",
+              "value": "none"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "382"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"17e-auq1wpy/HeWlQBRvO7O+g+9dv/g\""
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 27 Dec 2026 14:41:42 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"package\": {\n    \"id\": \"6b312319ee93ebf01b9b6bea\",\n    \"donatorId\": \"6b281b03b1670b52ba24d8f7\",\n    \"title\": \"Bread\",\n    \"category\": \"bakery\",\n    \"priceType\": \"free\",\n    \"price\": 0,\n    \"pickupUntil\": \"2026-12-27T19:00:00.000Z\",\n    \"status\": \"announced\",\n    \"businessName\": \"Demo Pekara Baščaršija\",\n    \"address\": \"Baščaršija, Sarajevo\",\n    \"pickupPin\": {\n      \"latitude\": 43.8594,\n      \"longitude\": 18.4311\n    },\n    \"createdAt\": \"2026-12-27T14:39:21.928Z\"\n  }\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+  {
+    "key": "baseUrl",
+    "value": "http://127.0.0.1:3018/api"
+  },
+  {
+    "key": "packageId",
+    "value": ""
+  },
+  {
+    "key": "reservationId",
+    "value": ""
+  }
+]
+}
