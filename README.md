@@ -8,6 +8,16 @@ before they can deliver.
 
 It was built as a course project for web application development.
 
+## Live site
+
+The website runs at <https://zerofoodwaste-5r1m.onrender.com>, hosted on
+[Render](https://render.com).
+
+- The first load can take about a minute, because the server goes to sleep when nobody
+  uses it.
+- Password reset emails are not sent on the live site. To try the password reset, run
+  the project locally (see [Password reset emails](#password-reset-emails)).
+
 ## Roles
 
 - **Donator**: a bakery, restaurant or shop that posts surprise packages and hands them over.
