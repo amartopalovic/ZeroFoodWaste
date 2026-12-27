@@ -17,7 +17,7 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 03-pages-and-features.md: pages, routes, features, status flow
 - 04-data-model.md: collections and the rules they enforce
 - 05-permissions-and-api.md: who can do what, all API endpoints
-- 06-build-order.md: build steps 0 to 19
+- 06-build-order.md: build steps 0 to 21
 - 07-role-pages.md: structure and texts of the three role pages
 - 08-authentication.md: signup and login rules, cookie
 - 09-settings.md: what each role can edit, the Settings page
@@ -46,6 +46,8 @@ The approved plan is in docs/plan/. Read the relevant document before working:
 - 26-local-demo-data.md: the extra accounts and meals of the local database, built
   as step 17
 - 27-review-fixes.md: the decisions and fixes after the review of steps 13 to 17
+- 29-navbar-and-deleting-notifications.md: the Donate button and the logo in the navbar,
+  and deleting notifications, built as step 21
 Never edit docs/plan/. If the plan and a prompt disagree, stop and ask.
 
 ## Stack

@@ -11,7 +11,7 @@ It was built as a course project for web application development.
 ## Live site
 
 The website runs at <https://zerofoodwaste-5r1m.onrender.com>, hosted on
-[Render](https://render.com).
+[Render](https://render.com). It has been live since 26 December 2026.
 
 - The first load can take about a minute, because the server goes to sleep when nobody
   uses it.
@@ -223,6 +223,8 @@ The tests never touch the database of `server/.env`. If the database setting poi
 anywhere else than the in-memory database, they stop before running. They never send
 an email either.
 
+On 27 December 2026, all 941 tests in 22 files passed.
+
 ## Demo data
 
 To show the website with some life in it, run this in the `server/` folder:
@@ -289,6 +291,7 @@ about the two demo delivery requests, and those notices stay.
 
 - A map pin cannot be placed with the keyboard.
 - There is no limit on wrong pickup codes.
+- Signup has no rate limit.
 - The admin's search does not find "š" when "s" is typed.
 - A reset link is checked when the new password is sent, not when it is opened.
 - Other devices stay logged in for up to 7 days after a password change or reset.

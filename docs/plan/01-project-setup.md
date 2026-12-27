@@ -94,7 +94,9 @@ client/src/
 - **Node**: version 26 (LTS), with npm 11. It is the default in new terminals.
 - **Database**: MongoDB Atlas free cloud database. Nothing installed locally.
   The launchers start a local database instead, for the team on Windows and macOS (24).
-- **Hosting**: none. The app runs on a team member's computer for the demo.
+- **Hosting**: the site and the API run as one web service on Render, at
+  <https://zerofoodwaste-5r1m.onrender.com>. Decided on 2026-12-24 and live since
+  2026-12-26.
 - **Automated tests**: a small set of backend tests for login and the reservation
   rules, written with Vitest and Supertest against a temporary in-memory database, so
   tests never touch real data.
@@ -105,7 +107,7 @@ client/src/
 - **Code checks and formatting**: ESLint and Prettier. Prettier style: no semicolons,
   single quotes (one config file at the repository root).
 - **TypeScript version**: 6.0 in both apps, strict mode on.
-- **Git**: a commit after every step the team approves, pushed to a private GitHub
+- **Git**: a commit after every step the team approves, pushed to a public GitHub
   repo as a backup (`amartopalovic/ZeroFoodWaste`).
 
 ## Workspace (approved 2026-12-16)

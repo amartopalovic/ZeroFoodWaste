@@ -32,7 +32,7 @@ testable step) and reviewed here before the next one starts.
 | 17 | Local launchers | Start and Stop files that run the site with a local database (24, 26) |
 | 18 | Fixes after the review | The decisions of 2026-12-21 and the fixes that bring steps 13 to 17 back to the conventions (27) |
 | 19 | Homepage hero | The decorations at both sides of the headline, wider letters on desktop and a headline that fits the first screen (02) |
-| 20 | Hosting | The site and the API run as one web service on Render (28). The code (20.1) is built; the first deploy and 20.2 are not done |
+| 20 | Hosting | The site and the API run as one web service on Render. The code was built on 2026-12-24 (20.1), and the site has been live since 2026-12-26. The README describes it |
 | 21 | Navbar and deleting notifications | The orange Donate button, the logo that leads to the homepage, and deleting one or all notifications (29). Built and reviewed on 2026-12-26 |
 
 ## Why this order
@@ -44,4 +44,4 @@ testable step) and reviewed here before the next one starts.
 - Notifications and timed actions come after the events they react to exist.
 
 ## Working rhythm
-- After each step the team approves: a git commit, pushed to the private GitHub repo.
+- After each step the team approves: a git commit, pushed to the public GitHub repo.
