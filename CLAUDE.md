@@ -13,7 +13,7 @@ Roles: Admin, Donator, Recipient (citizen or organization), Volunteer.
 ## The plan is the source of truth
 The approved plan is in docs/plan/. Read the relevant document before working:
 - 01-project-setup.md: folders, stack, libraries, environment, conventions
-- 02-homepage.md: homepage rewrite from landing-hero.html
+- 02-homepage.md: homepage rewrite from the original prototype
 - 03-pages-and-features.md: pages, routes, features, status flow
 - 04-data-model.md: collections and the rules they enforce
 - 05-permissions-and-api.md: who can do what, all API endpoints

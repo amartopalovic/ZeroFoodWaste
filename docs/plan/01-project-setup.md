@@ -13,7 +13,6 @@ ZeroFoodWaste/
   shared/          Zod rules and TypeScript types used by both client and server
   brand-assets/    four brand SVG files (icon, wordmark, two logos)
   docs/plan/       copy of the plan documents, for Claude Code to read
-  landing-hero.html   original homepage prototype (reference only)
   CLAUDE.md        rules for Claude Code, written in step 0.1
   windows.mjs      starts the site with a local database; run by the launchers (24)
   Start / Stop ZeroFoodWaste   launchers for macOS (.command) and Windows (.cmd)
